@@ -1,0 +1,36 @@
+/** Демо-история заказов (v1). При сборке попадает в kabinet/orders.json. CRM: заменить источник. */
+export const mockOrders = [
+  {
+    id: "demo-2409-014",
+    number: "2409-014",
+    date: "2024-09-12",
+    pieces: 320,
+    sumRub: 384000,
+    status: "выполнен",
+    individualDiscountPercent: 3,
+    cashbackPercent: 5,
+    cashbackRub: 18624,
+  },
+  {
+    id: "demo-2411-002",
+    number: "2411-002",
+    date: "2024-11-03",
+    pieces: 150,
+    sumRub: 180000,
+    status: "выполнен",
+    individualDiscountPercent: 3,
+    cashbackPercent: 3,
+    cashbackRub: 5238,
+  },
+  {
+    id: "demo-2501-008",
+    number: "2501-008",
+    date: "2025-01-18",
+    pieces: 100,
+    sumRub: 120000,
+    status: "в работе",
+    individualDiscountPercent: 3,
+    cashbackPercent: 2,
+    cashbackRub: 2332,
+  },
+];

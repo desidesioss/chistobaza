@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Личный кабинет оптового покупателя — Чистобаза</title>
-  <meta name="description" content="Регистрация компании для оптовой закупки бытовой химии. Первый заказ, кроме фуры, со скидкой 7%. Отправленная заявка приходит менеджеру письмом.">
+  <meta name="description" content="Кабинет B2B: профиль компании, история заказов, бонусы и заявка из каталога. Демо входа и заказов в браузере до подключения CRM.">
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#f4efe6">
   <link rel="canonical" href="/kabinet/">
   <meta property="og:title" content="Личный кабинет оптового покупателя — Чистобаза">
-  <meta property="og:description" content="Регистрация компании для оптовой закупки бытовой химии. Первый заказ, кроме фуры, со скидкой 7%. Отправленная заявка приходит менеджеру письмом.">
+  <meta property="og:description" content="Кабинет B2B: профиль компании, история заказов, бонусы и заявка из каталога. Демо входа и заказов в браузере до подключения CRM.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:url" content="/kabinet/">
@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/site.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Личный кабинет оптового покупателя — Чистобаза","description":"Регистрация компании для оптовой закупки бытовой химии. Первый заказ, кроме фуры, со скидкой 7%. Отправленная заявка приходит менеджеру письмом.","inLanguage":"ru-RU","url":"/kabinet/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"/"},{"@type":"ListItem","position":2,"name":"Кабинет","item":"/kabinet/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Личный кабинет оптового покупателя — Чистобаза","description":"Кабинет B2B: профиль компании, история заказов, бонусы и заявка из каталога. Демо входа и заказов в браузере до подключения CRM.","inLanguage":"ru-RU","url":"/kabinet/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"/"},{"@type":"ListItem","position":2,"name":"Кабинет","item":"/kabinet/"}]}]}</script>
 </head>
 <body>
   <a class="skip" href="#content">К содержанию</a>
@@ -38,44 +38,19 @@
   </header>
   <main id="content">
     <noscript><p class="shell hint">Каталог, условия заказа и тексты разделов доступны без JavaScript. Калькулятор и сохранение кабинета работают при включённом JavaScript.</p></noscript>
-    <header class="page-hero"><div class="shell"><nav class="crumbs" aria-label="Хлебные крошки"><a href="../index.html">Главная</a> <span aria-hidden="true">/</span> <span aria-current="page">Кабинет</span></nav>
+    <div class="demo-mode-banner shell" id="demo-mode-banner" role="status" hidden>Демо-режим: данные только в этом браузере. В проде — вход через сервер/CRM</div>
+  <p class="shell hint" id="cabinet-auth-gate">Проверяем вход…</p>
+  <header class="page-hero"><div class="shell"><nav class="crumbs" aria-label="Хлебные крошки"><a href="../index.html">Главная</a> <span aria-hidden="true">/</span> <span aria-current="page">Кабинет</span></nav>
     <p class="kicker">Личный кабинет</p>
     <h1 class="display">Кабинет компании</h1>
-    <p class="lede">После регистрации первая отгрузка, кроме фуры и квартальной фиксации, идёт со скидкой 7%. Отправленная заявка приходит менеджеру письмом и партию не бронирует.</p>
+    <p class="lede">История заказов, бонусы и заявка из каталога. В демо вход и заказы хранятся только в этом браузере.</p>
     
   </div></header>
   <section class="section"><div class="shell split">
     <div class="form-card">
-      <h2 id="cabinet-title">Регистрация, с которой начинается скидка</h2>
-      <p class="lede" id="cabinet-lede">Компания, ИНН и тип объекта. Комментарий можно не заполнять.</p>
-      <form class="register" id="register" method="post" novalidate>
-    <div class="form-alert" id="form-alert" role="alert" hidden></div>
-    <div class="form-grid">
-      <label class="field">Компания<input class="field-input" name="company" autocomplete="organization" maxlength="200" aria-required="true"></label>
-      <label class="field">ИНН<input class="field-input" name="inn" inputmode="numeric" maxlength="16" aria-required="true"></label>
-      <label class="field">Контактное лицо<input class="field-input" name="person" autocomplete="name" maxlength="120" aria-required="true"></label>
-      <label class="field">Телефон<input class="field-input" name="phone" inputmode="tel" autocomplete="tel" maxlength="20" aria-required="true"></label>
-      <label class="field">Почта<input class="field-input" name="email" type="email" autocomplete="email" maxlength="120" aria-required="true"></label>
-      <label class="field">Кто заказывает
-        <select class="field-input" name="segment" aria-required="true">
-          <option value="">Выберите сегмент</option>
-          <option value="hotel">Отель</option><option value="restaurant">Ресторан</option><option value="inn">Гостиница</option><option value="factory">Производство</option><option value="dryclean">Химчистка</option><option value="laundry">Прачечная самообслуживания</option><option value="social">Социальное учреждение</option><option value="other">Другое</option>
-        </select>
-      </label>
-      <label class="field">Ожидаемый объём
-        <select class="field-input" name="volume" aria-required="true">
-          <option value="">Выберите объём</option>
-          <option value="small">50–99 штук, мелкий опт</option><option value="pallets">1–4 палеты</option><option value="wholesale">от 5 палет</option><option value="truck">фура, 127 палет</option><option value="unsure">пока считаю объём</option>
-        </select>
-      </label>
-      <label class="field field-wide">Комментарий, если нужен<textarea class="field-input" name="comment" rows="3" maxlength="1000"></textarea></label>
-    </div>
-    <label class="checkline"><input type="checkbox" name="consent" aria-required="true"><span>Согласен сохранить заявку в этом браузере, чтобы открыть кабинет.</span></label>
-    <p class="hint">Что сохранится и как стереть — на странице <a href="../dannye/index.html">данные заявки</a>. На сервер форма не отправляется.</p>
-    <button class="btn btn-primary" type="submit" id="register-submit">Зарегистрировать компанию</button>
-    <button class="btn btn-ghost" type="button" id="cancel-edit" hidden>Оставить как есть</button>
-  </form>
-  <div class="account" id="account" hidden></div>
+      <h2 id="cabinet-title">Заявка и профиль</h2>
+      <p class="lede" id="cabinet-lede">Отправка заявки по-прежнему идёт менеджеру письмом. История заказов — демо до подключения CRM.</p>
+      <div class="account" id="account" hidden></div>
   <div class="request" id="order">
     <h3 id="order-heading" tabindex="-1">Заявка</h3>
     <p class="hint">Заявку собирают из каталога. В миксе сумма равна 100 штук на каждую палету, хвоста нет.</p>
@@ -137,6 +112,68 @@
       <a class="text-link" href="../bonusy/index.html">Полные правила бонусов</a>
     </div>
   </div></section>
+  <section class="section dashboard-section" id="client-dashboard" hidden>
+  <div class="shell">
+    <div class="dashboard-head">
+      <div>
+        <p class="kicker">Дашборд</p>
+        <h2>Сводка компании</h2>
+      </div>
+      <dl class="dashboard-summary" id="dashboard-summary" hidden>
+        <div><dt>Инд. скидка</dt><dd id="summary-discount">0%</dd></div>
+        <div><dt>Бонусный баланс</dt><dd id="summary-balance">0 ₽</dd></div>
+        <div><dt>Заказов в истории</dt><dd id="summary-orders">0</dd></div>
+        <div><dt>Выполнено</dt><dd id="summary-completed">0</dd></div>
+      </dl>
+    </div>
+    <div class="form-alert" id="dashboard-alert" role="alert" hidden></div>
+    <div class="form-grid dashboard-profile">
+      <label class="field">Инд. скидка, %<input class="field-input" id="profile-discount" inputmode="decimal" maxlength="6" autocomplete="off"></label>
+      <label class="field">Кэшбэк от 3001 шт, %<input class="field-input" id="profile-custom-bonus" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="по договору"></label>
+    </div>
+    <p class="hint">Скидку и инд. тариф пока вводят вручную (демо до CRM).</p>
+    <button class="btn btn-ghost" type="button" id="save-profile-bonuses">Сохранить скидку и тариф</button>
+    <div class="actions demo-order-actions">
+      <button class="btn btn-ghost" type="button" id="demo-add-order">Добавить демо-заказ</button>
+      <button class="btn btn-ghost" type="button" id="demo-complete-order">Отметить следующий как выполненный</button>
+    </div>
+    <h3>История заказов</h3>
+    <p class="hint" id="orders-empty" hidden>Пока нет заказов: демо-строки появятся после регистрации, новые — после отправки заявки.</p>
+    <div id="orders-history" hidden>
+      <div class="table-scroll">
+        <table class="orders-table" id="orders-table">
+          <thead><tr><th>№</th><th>Дата</th><th>Шт</th><th>Сумма</th><th>Статус</th><th>Инд. скидка</th><th>Кэшбэк %</th><th>Кэшбэк ₽</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="orders-cards" id="orders-cards"></div>
+    </div>
+    <div class="split dashboard-split">
+      <div>
+        <h3>Калькулятор кэшбэка</h3>
+        <p class="lede">Штуки и сумма до скидки — процент кэшбэка, к оплате и начисление на баланс.</p>
+        <form class="calc" id="bonus-calc-form" method="post">
+          <label class="field" for="bonus-pieces">Штук в заказе<input class="field-input" id="bonus-pieces" inputmode="numeric" value="150" autocomplete="off"></label>
+          <label class="field" for="bonus-sum">Сумма до инд. скидки, ₽<input class="field-input" id="bonus-sum" inputmode="numeric" value="180000" autocomplete="off"></label>
+          <div class="calc-result" id="bonus-calc-result" aria-live="polite">
+            <p class="calc-title" id="bonus-calc-title">Заполните поля</p>
+            <p id="bonus-calc-detail"></p>
+            <p id="bonus-calc-hint" hidden></p>
+          </div>
+        </form>
+      </div>
+      <div>
+        <h3>Ступени кэшбэка</h3>
+        <p class="lede">После первого выполненного заказа: 10% при отгрузке от 50 шт, дальше — по объёму одной поставки.</p>
+        <table class="orders-table bonus-tier-table">
+          <thead><tr><th>Объём заказа</th><th>Кэшбэк</th><th>Примечание</th></tr></thead>
+          <tbody><tr><td>0–100 шт</td><td>2%</td><td>со второго выполненного заказа</td></tr><tr><td>101–300 шт</td><td>3%</td><td></td></tr><tr><td>301–500 шт</td><td>5%</td><td></td></tr><tr><td>501–1000 шт</td><td>7%</td><td></td></tr><tr><td>1001–3000 шт</td><td>10%</td><td></td></tr><tr><td>от 3001 шт</td><td>инд.</td><td>инд. тариф в профиле кабинета</td></tr></tbody>
+        </table>
+        <a class="text-link" href="../bonusy/index.html">Правила палет и первой скидки −7%</a>
+      </div>
+    </div>
+  </div>
+</section>
   </main>
   <footer class="site-footer">
     <div class="shell footer-grid">

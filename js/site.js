@@ -1,6 +1,36 @@
 import { arrivals, categories } from "../data/content.js";
 import { CATEGORIES, MANAGER_EMAIL, SEGMENTS, VOLUMES } from "../data/options.js";
+import {
+  accountFromProfile,
+  DEMO_MODE_BANNER_TEXT,
+  getSessionProfile,
+  logoutUser,
+  seedDemoUserIfNeeded,
+  updateUserProfile,
+} from "./auth-demo.js";
+import { addDemoOrder, completeNextOpenOrder, writeUserOrders } from "./cabinet-store.js";
 import { buildOrderSubmission, submissionResult } from "./order-mail.js";
+import {
+  initCabinetDashboard,
+  recordCabinetOrderOnSend,
+  refreshCabinetDashboard,
+} from "./cabinet-dashboard.js";
+import {
+  browserStorage,
+  DRAFTS_KEY,
+  ORDER_KEY,
+  readDrafts as readDraftsStorage,
+  readJson as readJsonStorage,
+  readOrder as readOrderStorage,
+  storageGet,
+  storageRemove,
+  storageSet,
+  writeDrafts,
+  writeJson as writeJsonStorage,
+  writeOrder as writeOrderStorage,
+} from "./local-store.js";
+import { clampPercent } from "./bonuses.js";
+import { labelOf } from "./site-account.js";
 import {
   describeQuote,
   formatNumber,
@@ -11,9 +41,7 @@ import {
   quote,
 } from "./pricing.js";
 
-const ACCOUNT_KEY = "belizna.account.v1";
-const ORDER_KEY = "belizna.order.v1";
-const DRAFTS_KEY = "belizna.requests.v1";
+const storage = browserStorage();
 const LAUNDRY_SLUG = "sredstva-dlya-stirki";
 const LOGGED_TITLE = "Кабинет компании";
 
@@ -42,51 +70,12 @@ function assertNever(value) {
   throw new Error("Неизвестный вариант: " + value);
 }
 
-function storageGet(key) {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function storageSet(key, value) {
-  try {
-    localStorage.setItem(key, value);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function storageRemove(key) {
-  try {
-    localStorage.removeItem(key);
-    return localStorage.getItem(key) === null;
-  } catch {
-    return false;
-  }
-}
-
 function readJson(key) {
-  const raw = storageGet(key);
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw);
-  } catch {
-    storageRemove(key);
-    return null;
-  }
+  return storage ? readJsonStorage(storage, key) : null;
 }
 
 function writeJson(key, value) {
-  let json;
-  try {
-    json = JSON.stringify(value);
-  } catch {
-    return false;
-  }
-  return storageSet(key, json);
+  return storage ? writeJsonStorage(storage, key, value) : false;
 }
 
 function asText(value) {
@@ -118,16 +107,18 @@ function newDraftId() {
   return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-function labelOf(list, value) {
-  const found = list.find((item) => item.value === value || item.slug === value);
-  return found ? found.label || found.name : "";
-}
-
 function loggedLede(account) {
   if (account.secondOrder) {
     return "Следующие заявки считаются как второй заказ: бонус вместо скидки 7%. Это пометка в браузере, не статус у поставщика.";
   }
   return "Следующая заявка считается первой: скидка 7%, кроме фуры и квартальной фиксации. Это пометка в браузере, не статус у поставщика.";
+}
+
+function parseOptionalStoredPercent(value) {
+  if (value == null || value === "") return null;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return null;
+  return clampPercent(n);
 }
 
 function accountRecord(account) {
@@ -142,25 +133,16 @@ function accountRecord(account) {
     comment: account.comment,
     registeredAt: account.registeredAt,
     secondOrder: account.secondOrder === true,
+    individualDiscountPercent: clampPercent(account.individualDiscountPercent ?? 0),
+    customVolumeBonusPercent: account.customVolumeBonusPercent == null
+      ? null
+      : parseOptionalStoredPercent(account.customVolumeBonusPercent),
   };
 }
 
 function readAccount() {
-  const data = readJson(ACCOUNT_KEY);
-  if (!data || typeof data !== "object" || Array.isArray(data)) return null;
-  if (registrationErrorsFromFields(data, false).length) return null;
-  return {
-    company: asText(data.company).trim(),
-    inn: normalizeInn(data.inn),
-    person: asText(data.person).trim(),
-    phone: asText(data.phone).trim(),
-    email: asText(data.email).trim(),
-    segment: asText(data.segment),
-    volume: asText(data.volume),
-    comment: asText(data.comment).trim(),
-    registeredAt: asText(data.registeredAt),
-    secondOrder: data.secondOrder === true,
-  };
+  if (!storage) return null;
+  return getSessionProfile(storage);
 }
 
 function mergeLines(lines) {
@@ -179,19 +161,11 @@ function mergeLines(lines) {
 }
 
 function readOrder() {
-  const data = readJson(ORDER_KEY);
-  if (!data || typeof data !== "object" || Array.isArray(data)) return { lines: [], comment: "" };
-  return {
-    lines: mergeLines(data.lines),
-    comment: asText(data.comment).slice(0, 1000),
-  };
+  return storage ? readOrderStorage(storage) : { lines: [], comment: "" };
 }
 
 function writeOrder(order) {
-  return writeJson(ORDER_KEY, {
-    lines: order.lines.map((line) => ({ productId: line.productId, pieces: line.pieces })),
-    comment: asText(order.comment).slice(0, 1000),
-  });
+  return storage ? writeOrderStorage(storage, order) : false;
 }
 
 function isLineList(lines) {
@@ -207,18 +181,7 @@ function isLineList(lines) {
 }
 
 function readDrafts() {
-  const data = readJson(DRAFTS_KEY);
-  if (!Array.isArray(data)) return [];
-  return data.filter((item) => {
-    if (!item || typeof item !== "object" || Array.isArray(item)) return false;
-    if (typeof item.id !== "string" || !item.id) return false;
-    if (item.comment != null && typeof item.comment !== "string") return false;
-    if (item.title != null && typeof item.title !== "string") return false;
-    if (Array.isArray(item.lines)) return isLineList(item.lines);
-    if (!Number.isInteger(item.pieces) || item.pieces < 0 || item.pieces > 999999) return false;
-    if (item.category != null && typeof item.category !== "string") return false;
-    return true;
-  });
+  return storage ? readDraftsStorage(storage) : [];
 }
 
 function closeMobileNav() {
@@ -393,7 +356,7 @@ function renderAccount(account, focus) {
   accountEl.replaceChildren();
   const kicker = document.createElement("p");
   kicker.className = "kicker";
-  kicker.textContent = "Кабинет открыт в этом браузере";
+  kicker.textContent = "Профиль компании";
   const heading = document.createElement("h3");
   heading.id = "account-heading";
   heading.tabIndex = -1;
@@ -409,6 +372,10 @@ function renderAccount(account, focus) {
     ["Ожидаемый объём", labelOf(VOLUMES, account.volume)],
   ];
   if (account.comment) rows.push(["Комментарий", account.comment]);
+  rows.push(["Инд. скидка", `${formatNumber(account.individualDiscountPercent ?? 0)}%`]);
+  if (account.customVolumeBonusPercent != null) {
+    rows.push(["Кэшбэк от 3001 шт", `${formatNumber(account.customVolumeBonusPercent)}%`]);
+  }
   rows.forEach(([title, value]) => {
     const wrap = document.createElement("div");
     const term = document.createElement("dt");
@@ -425,40 +392,35 @@ function renderAccount(account, focus) {
     : "Заявка хранится в этом браузере и на сервер не отправляется.";
   const actions = document.createElement("div");
   actions.className = "actions";
-  const edit = document.createElement("button");
-  edit.type = "button";
-  edit.className = "btn btn-ghost";
-  edit.textContent = "Исправить данные";
-  edit.addEventListener("click", () => {
-    const current = readAccount();
-    if (current) startEdit(current);
-  });
   const logout = document.createElement("button");
   logout.type = "button";
   logout.className = "btn btn-ghost";
-  logout.textContent = "Стереть данные этого браузера";
-  logout.addEventListener("click", eraseBrowserData);
-  actions.append(edit, logout);
+  logout.textContent = "Выйти из кабинета";
+  logout.addEventListener("click", () => {
+    if (storage) logoutUser(storage);
+    window.location.href = new URL("login/index.html", window.location.href).href;
+  });
+  const erase = document.createElement("button");
+  erase.type = "button";
+  erase.className = "btn btn-ghost";
+  erase.textContent = "Стереть черновик заявки";
+  erase.addEventListener("click", eraseOrderDraft);
+  actions.append(logout, erase);
   accountEl.append(kicker, heading, list, note, actions);
   accountEl.hidden = false;
   if (focus) heading.focus();
 }
 
-function eraseBrowserData() {
-  const confirmed = window.confirm("Стереть компанию, заявку и черновики в этом браузере?");
-  if (!confirmed) return;
-  const accountGone = storageRemove(ACCOUNT_KEY);
-  const orderGone = storageRemove(ORDER_KEY);
-  const draftsGone = storageRemove(DRAFTS_KEY);
-  if (!accountGone || !orderGone || !draftsGone) {
+function eraseOrderDraft() {
+  const confirmed = window.confirm("Стереть текущую заявку и черновики в этом браузере? Аккаунты кабинета останутся.");
+  if (!confirmed || !storage) return;
+  const orderGone = storageRemove(storage, ORDER_KEY);
+  const draftsGone = storageRemove(storage, DRAFTS_KEY);
+  if (!orderGone || !draftsGone) {
     showAlert("order-alert", ["Браузер не дал стереть данные в этом устройстве."]);
-    editing = false;
-    paint({ resetForm: !readAccount() });
     return;
   }
-  editing = false;
   showAlert("order-alert", []);
-  showAlert("form-alert", []);
   paint({ resetForm: true });
   renderCalc();
 }
@@ -483,7 +445,18 @@ function cancelEdit() {
 function paint({ resetForm = false, focusAccount = false } = {}) {
   const account = readAccount();
   const form = document.getElementById("register");
-  if (!form) return;
+  if (!form) {
+    if (account) renderAccount(account, focusAccount);
+    renderSecond(account);
+    renderOrderLines();
+    syncComment();
+    renderOrderQuote();
+    renderDrafts();
+    renderCalc();
+    renderAddStatus();
+    refreshCabinetDashboard(account ? accountFromProfile(account) : null);
+    return;
+  }
   if (!account) editing = false;
   const title = document.getElementById("cabinet-title");
   const lede = document.getElementById("cabinet-lede");
@@ -524,41 +497,12 @@ function paint({ resetForm = false, focusAccount = false } = {}) {
   renderDrafts();
   renderCalc();
   renderAddStatus();
+  refreshCabinetDashboard(account ? accountFromProfile(account) : null);
 }
 
 function onRegister(event) {
   event.preventDefault();
-  const form = document.getElementById("register");
-  if (!form) return;
-  const data = new FormData(form);
-  const errors = registrationErrors(data);
-  setInvalid(new Set(errors.map(([name]) => name)));
-  showAlert("form-alert", errors.map(([, message]) => message));
-  if (errors.length) {
-    const first = field(errors[0][0]);
-    if (first) first.focus();
-    return;
-  }
-  const previous = readAccount();
-  const account = accountRecord({
-    company: String(data.get("company")).trim(),
-    inn: normalizeInn(data.get("inn")),
-    person: String(data.get("person")).trim(),
-    phone: String(data.get("phone")).trim(),
-    email: String(data.get("email")).trim(),
-    segment: String(data.get("segment")),
-    volume: String(data.get("volume")),
-    comment: String(data.get("comment") || "").trim(),
-    registeredAt: editing && previous ? previous.registeredAt : new Date().toISOString(),
-    secondOrder: editing && previous ? previous.secondOrder === true : false,
-  });
-  if (!writeJson(ACCOUNT_KEY, account)) {
-    showAlert("form-alert", ["Браузер не дал сохранить кабинет. Проверьте, что хранилище сайта не заблокировано."]);
-    return;
-  }
-  editing = false;
-  showAlert("form-alert", []);
-  paint({ focusAccount: true });
+  window.location.href = new URL("register/index.html", window.location.href).href;
 }
 
 function pendingArrivals(productId, now = new Date()) {
@@ -768,16 +712,16 @@ function renderSecond(account) {
 
 function toggleSecondOrder() {
   const account = readAccount();
-  if (!account) return;
-  account.secondOrder = !account.secondOrder;
-  if (!writeJson(ACCOUNT_KEY, accountRecord(account))) {
+  if (!account || !storage) return;
+  if (!updateUserProfile(storage, account.email, { secondOrder: !account.secondOrder })) {
     showAlert("order-alert", ["Браузер не дал сохранить пометку в этом устройстве."]);
     return;
   }
   showAlert("order-alert", []);
   const lede = document.getElementById("cabinet-lede");
-  if (lede && !editing) lede.textContent = loggedLede(account);
-  renderSecond(account);
+  const fresh = readAccount();
+  if (lede && fresh && !editing) lede.textContent = loggedLede(fresh);
+  renderSecond(readAccount());
   renderOrderQuote();
 }
 
@@ -822,7 +766,7 @@ async function sendOrder() {
   const view = orderQuote(order, account);
   const errors = orderProblems(order, view);
   const inbox = managerAddress();
-  if (!account) errors.unshift("Сначала зарегистрируйте компанию: менеджеру нужны название и контакты.");
+  if (!account) errors.unshift("Сначала войдите в кабинет: менеджеру нужны название и контакты.");
   if (!inbox) errors.push("Почта менеджера на сайте не указана, письмо отправить некуда.");
   if (errors.length) {
     showAlert("order-alert", errors);
@@ -877,6 +821,7 @@ async function sendOrder() {
     switch (result.kind) {
       case "sent":
         showAlert("order-alert", []);
+        recordCabinetOrderOnSend();
         {
           const status = document.getElementById("order-status");
           if (status) status.textContent = result.message;
@@ -916,7 +861,7 @@ function saveDraft() {
     comment,
     title: view.described.title,
   });
-  if (!writeJson(DRAFTS_KEY, drafts.slice(0, 20))) {
+  if (!writeDrafts(storage, drafts.slice(0, 20))) {
     showAlert("order-alert", ["Браузер не дал сохранить черновик в этом устройстве."]);
     return;
   }
@@ -961,7 +906,7 @@ function removeDraftButton(draft) {
   remove.className = "btn btn-ghost";
   remove.textContent = "Удалить черновик";
   remove.addEventListener("click", () => {
-    const saved = writeJson(DRAFTS_KEY, readDrafts().filter((entry) => entry.id !== draft.id));
+    const saved = writeDrafts(storage, readDrafts().filter((entry) => entry.id !== draft.id));
     if (!saved) {
       showAlert("order-alert", ["Браузер не дал удалить черновик в этом устройстве."]);
       return;
@@ -1085,7 +1030,8 @@ function initAddToOrder() {
 
 function initCabinet() {
   const form = document.getElementById("register");
-  if (!form) return;
+  const hasOrder = document.getElementById("order");
+  if (!form && !hasOrder) return;
   const title = document.getElementById("cabinet-title");
   const lede = document.getElementById("cabinet-lede");
   if (title) title.dataset.default = title.textContent;
@@ -1111,11 +1057,73 @@ function initCabinet() {
       clearOrderStatus();
     });
   }
-  form.addEventListener("submit", onRegister);
+  form?.addEventListener("submit", onRegister);
   paint();
 }
 
-closeMobileNav();
-initCalc();
-initAddToOrder();
-initCabinet();
+function wireCabinetDemoActions() {
+  document.getElementById("demo-add-order")?.addEventListener("click", () => {
+    const profile = readAccount();
+    if (!profile || !storage) return;
+    addDemoOrder(storage, profile.email, accountFromProfile(profile));
+    showAlert("dashboard-alert", []);
+    refreshCabinetDashboard(accountFromProfile(readAccount()));
+  });
+  document.getElementById("demo-complete-order")?.addEventListener("click", () => {
+    const profile = readAccount();
+    if (!profile || !storage) return;
+    const done = completeNextOpenOrder(storage, profile.email, accountFromProfile(profile));
+    if (!done) {
+      showAlert("dashboard-alert", ["Нет заказа со статусом «новый» или «в работе»."]);
+      return;
+    }
+    showAlert("dashboard-alert", [`Заказ № ${done.number} отмечен как выполненный.`]);
+    paint({ focusAccount: false });
+  });
+}
+
+async function boot() {
+  const kabinetGate = document.getElementById("cabinet-auth-gate");
+  if (kabinetGate && storage) {
+    await seedDemoUserIfNeeded(storage);
+    const profile = readAccount();
+    if (!profile) {
+      window.location.replace(new URL("login/index.html", window.location.href).href);
+      return;
+    }
+    kabinetGate.hidden = true;
+    const banner = document.getElementById("demo-mode-banner");
+    if (banner) {
+      banner.textContent = DEMO_MODE_BANNER_TEXT;
+      banner.hidden = false;
+    }
+    wireCabinetDemoActions();
+  }
+
+  closeMobileNav();
+  initCalc();
+  initAddToOrder();
+  initCabinet();
+  const profile = readAccount();
+  initCabinetDashboard({
+    storage,
+    email: profile?.email ?? "",
+    readAccount: () => {
+      const current = readAccount();
+      return current ? accountFromProfile(current) : null;
+    },
+    readOrder,
+    readJson,
+    writeJson,
+    writeUserOrders,
+    writeAccount: (account) => {
+      const current = readAccount();
+      if (!current || !storage) return false;
+      return updateUserProfile(storage, current.email, account);
+    },
+    paint,
+    showAlert,
+  });
+}
+
+boot();

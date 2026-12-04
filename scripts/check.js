@@ -119,16 +119,27 @@ for (const file of files) {
 }
 
 const cabinet = fs.readFileSync(path.join(root, "kabinet", "index.html"), "utf8");
+const cabinetLogin = fs.readFileSync(path.join(root, "kabinet", "login", "index.html"), "utf8");
+const cabinetRegister = fs.readFileSync(path.join(root, "kabinet", "register", "index.html"), "utf8");
 SEGMENTS.forEach((segment) => {
-  if (!cabinet.includes(`value="${segment.value}"`)) fail(`кабинет без сегмента ${segment.value}`);
+  if (!cabinetRegister.includes(`value="${segment.value}"`)) fail(`регистрация без сегмента ${segment.value}`);
 });
 VOLUMES.forEach((volume) => {
-  if (!cabinet.includes(`value="${volume.value}"`)) fail(`кабинет без объёма ${volume.value}`);
+  if (!cabinetRegister.includes(`value="${volume.value}"`)) fail(`регистрация без объёма ${volume.value}`);
 });
 if (!cabinet.includes('id="order-lines"')) fail("кабинет без списка заявки");
 if (!cabinet.includes("Сохранить черновик")) fail("кабинет без сохранения черновика");
 if (!cabinet.includes("Отправить заявку")) fail("кабинет без отправки заявки");
 if (!cabinet.includes("noindex")) fail("кабинет попал в индекс");
+if (!cabinet.includes('id="client-dashboard"')) fail("кабинет без дашборда");
+if (!cabinet.includes('id="orders-table"')) fail("кабинет без истории заказов");
+if (!cabinet.includes("demo-mode-banner")) fail("кабинет без баннера демо");
+if (!cabinet.includes('id="demo-add-order"')) fail("кабинет без добавления демо-заказа");
+if (!cabinetLogin.includes('id="login-form"')) fail("вход без формы");
+if (!cabinetLogin.includes("demo@chistobaza.ru")) fail("вход без подсказки демо-логина");
+if (!cabinetRegister.includes('id="register-form"')) fail("регистрация без формы");
+if (!fs.existsSync(path.join(root, "js", "auth-demo.js"))) fail("нет js/auth-demo.js");
+if (!fs.existsSync(path.join(root, "js", "cabinet-store.js"))) fail("нет js/cabinet-store.js");
 categories.forEach((category) => {
   const page = fs.readFileSync(path.join(root, "katalog", category.slug, "index.html"), "utf8");
   if (!page.includes("В заявку")) fail(`каталог ${category.slug} без «В заявку»`);

@@ -142,35 +142,81 @@ function optionsHtml(list, valueKey, labelKey) {
   return list.map((item) => `<option value="${e(item[valueKey])}">${e(item[labelKey])}</option>`).join("");
 }
 
-export function cabinetMarkup(dir) {
-  return `<form class="register" id="register" method="post" novalidate>
-    <div class="form-alert" id="form-alert" role="alert" hidden></div>
-    <div class="form-grid">
-      <label class="field">Компания<input class="field-input" name="company" autocomplete="organization" maxlength="200" aria-required="true"></label>
-      <label class="field">ИНН<input class="field-input" name="inn" inputmode="numeric" maxlength="16" aria-required="true"></label>
-      <label class="field">Контактное лицо<input class="field-input" name="person" autocomplete="name" maxlength="120" aria-required="true"></label>
-      <label class="field">Телефон<input class="field-input" name="phone" inputmode="tel" autocomplete="tel" maxlength="20" aria-required="true"></label>
-      <label class="field">Почта<input class="field-input" name="email" type="email" autocomplete="email" maxlength="120" aria-required="true"></label>
-      <label class="field">Кто заказывает
-        <select class="field-input" name="segment" aria-required="true">
-          <option value="">Выберите сегмент</option>
-          ${optionsHtml(SEGMENTS, "value", "label")}
-        </select>
-      </label>
-      <label class="field">Ожидаемый объём
-        <select class="field-input" name="volume" aria-required="true">
-          <option value="">Выберите объём</option>
-          ${optionsHtml(VOLUMES, "value", "label")}
-        </select>
-      </label>
-      <label class="field field-wide">Комментарий, если нужен<textarea class="field-input" name="comment" rows="3" maxlength="1000"></textarea></label>
+export function demoModeBannerMarkup() {
+  return `<div class="demo-mode-banner shell" id="demo-mode-banner" role="status" hidden>Демо-режим: данные только в этом браузере. В проде — вход через сервер/CRM</div>`;
+}
+
+export function cabinetDashboardMarkup(dir, tiers) {
+  const tierRows = tiers.map((tier) => {
+    const percent = tier.percent == null ? "инд." : `${tier.percent}%`;
+    return `<tr><td>${e(tier.label)}</td><td>${e(percent)}</td><td>${e(tier.note || "")}</td></tr>`;
+  }).join("");
+  return `<section class="section dashboard-section" id="client-dashboard" hidden>
+  <div class="shell">
+    <div class="dashboard-head">
+      <div>
+        <p class="kicker">Дашборд</p>
+        <h2>Сводка компании</h2>
+      </div>
+      <dl class="dashboard-summary" id="dashboard-summary" hidden>
+        <div><dt>Инд. скидка</dt><dd id="summary-discount">0%</dd></div>
+        <div><dt>Бонусный баланс</dt><dd id="summary-balance">0 ₽</dd></div>
+        <div><dt>Заказов в истории</dt><dd id="summary-orders">0</dd></div>
+        <div><dt>Выполнено</dt><dd id="summary-completed">0</dd></div>
+      </dl>
     </div>
-    <label class="checkline"><input type="checkbox" name="consent" aria-required="true"><span>Согласен сохранить заявку в этом браузере, чтобы открыть кабинет.</span></label>
-    <p class="hint">Что сохранится и как стереть — на странице <a href="${e(pageHref(dir, "dannye"))}">данные заявки</a>. На сервер форма не отправляется.</p>
-    <button class="btn btn-primary" type="submit" id="register-submit">Зарегистрировать компанию</button>
-    <button class="btn btn-ghost" type="button" id="cancel-edit" hidden>Оставить как есть</button>
-  </form>
-  <div class="account" id="account" hidden></div>
+    <div class="form-alert" id="dashboard-alert" role="alert" hidden></div>
+    <div class="form-grid dashboard-profile">
+      <label class="field">Инд. скидка, %<input class="field-input" id="profile-discount" inputmode="decimal" maxlength="6" autocomplete="off"></label>
+      <label class="field">Кэшбэк от 3001 шт, %<input class="field-input" id="profile-custom-bonus" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="по договору"></label>
+    </div>
+    <p class="hint">Скидку и инд. тариф пока вводят вручную (демо до CRM).</p>
+    <button class="btn btn-ghost" type="button" id="save-profile-bonuses">Сохранить скидку и тариф</button>
+    <div class="actions demo-order-actions">
+      <button class="btn btn-ghost" type="button" id="demo-add-order">Добавить демо-заказ</button>
+      <button class="btn btn-ghost" type="button" id="demo-complete-order">Отметить следующий как выполненный</button>
+    </div>
+    <h3>История заказов</h3>
+    <p class="hint" id="orders-empty" hidden>Пока нет заказов: демо-строки появятся после регистрации, новые — после отправки заявки.</p>
+    <div id="orders-history" hidden>
+      <div class="table-scroll">
+        <table class="orders-table" id="orders-table">
+          <thead><tr><th>№</th><th>Дата</th><th>Шт</th><th>Сумма</th><th>Статус</th><th>Инд. скидка</th><th>Кэшбэк %</th><th>Кэшбэк ₽</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="orders-cards" id="orders-cards"></div>
+    </div>
+    <div class="split dashboard-split">
+      <div>
+        <h3>Калькулятор кэшбэка</h3>
+        <p class="lede">Штуки и сумма до скидки — процент кэшбэка, к оплате и начисление на баланс.</p>
+        <form class="calc" id="bonus-calc-form" method="post">
+          <label class="field" for="bonus-pieces">Штук в заказе<input class="field-input" id="bonus-pieces" inputmode="numeric" value="150" autocomplete="off"></label>
+          <label class="field" for="bonus-sum">Сумма до инд. скидки, ₽<input class="field-input" id="bonus-sum" inputmode="numeric" value="180000" autocomplete="off"></label>
+          <div class="calc-result" id="bonus-calc-result" aria-live="polite">
+            <p class="calc-title" id="bonus-calc-title">Заполните поля</p>
+            <p id="bonus-calc-detail"></p>
+            <p id="bonus-calc-hint" hidden></p>
+          </div>
+        </form>
+      </div>
+      <div>
+        <h3>Ступени кэшбэка</h3>
+        <p class="lede">После первого выполненного заказа: 10% при отгрузке от 50 шт, дальше — по объёму одной поставки.</p>
+        <table class="orders-table bonus-tier-table">
+          <thead><tr><th>Объём заказа</th><th>Кэшбэк</th><th>Примечание</th></tr></thead>
+          <tbody>${tierRows}</tbody>
+        </table>
+        <a class="text-link" href="${e(pageHref(dir, "bonusy"))}">Правила палет и первой скидки −7%</a>
+      </div>
+    </div>
+  </div>
+</section>`;
+}
+
+export function cabinetOrderMarkup(dir) {
+  return `<div class="account" id="account" hidden></div>
   <div class="request" id="order">
     <h3 id="order-heading" tabindex="-1">Заявка</h3>
     <p class="hint">Заявку собирают из каталога. В миксе сумма равна 100 штук на каждую палету, хвоста нет.</p>
@@ -193,6 +239,51 @@ export function cabinetMarkup(dir) {
     <h3>Сохранённые черновики</h3>
     <ul class="drafts" id="drafts"></ul>
   </div>`;
+}
+
+export function registerFormMarkup(dir) {
+  return `<form class="register" id="register-form" method="post" novalidate>
+    <div class="form-alert" id="form-alert" role="alert" hidden></div>
+    <div class="form-grid">
+      <label class="field" data-field="company">Компания<input class="field-input" name="company" autocomplete="organization" maxlength="200" aria-required="true"></label>
+      <label class="field" data-field="inn">ИНН<input class="field-input" name="inn" inputmode="numeric" maxlength="16" aria-required="true"></label>
+      <label class="field" data-field="person">Контактное лицо<input class="field-input" name="person" autocomplete="name" maxlength="120" aria-required="true"></label>
+      <label class="field" data-field="phone">Телефон<input class="field-input" name="phone" inputmode="tel" autocomplete="tel" maxlength="20" aria-required="true"></label>
+      <label class="field" data-field="email">Почта (логин)<input class="field-input" name="email" type="email" autocomplete="email" maxlength="120" aria-required="true"></label>
+      <label class="field" data-field="password">Пароль<input class="field-input" name="password" type="password" autocomplete="new-password" maxlength="64" aria-required="true"></label>
+      <label class="field" data-field="passwordConfirm">Повтор пароля<input class="field-input" name="passwordConfirm" type="password" autocomplete="new-password" maxlength="64" aria-required="true"></label>
+      <label class="field" data-field="segment">Кто заказывает
+        <select class="field-input" name="segment" aria-required="true">
+          <option value="">Выберите сегмент</option>
+          ${optionsHtml(SEGMENTS, "value", "label")}
+        </select>
+      </label>
+      <label class="field" data-field="volume">Ожидаемый объём
+        <select class="field-input" name="volume" aria-required="true">
+          <option value="">Выберите объём</option>
+          ${optionsHtml(VOLUMES, "value", "label")}
+        </select>
+      </label>
+      <label class="field field-wide" data-field="comment">Комментарий, если нужен<textarea class="field-input" name="comment" rows="3" maxlength="1000"></textarea></label>
+    </div>
+    <label class="checkline"><input type="checkbox" name="consent" aria-required="true"><span>Согласен сохранить профиль и пароль (хэш) в этом браузере для демо-кабинета.</span></label>
+    <p class="hint">Черновик заявки из каталога по-прежнему в отдельных ключах localStorage — см. <a href="${e(pageHref(dir, "dannye"))}">данные заявки</a>.</p>
+    <button class="btn btn-primary" type="submit">Зарегистрировать и войти</button>
+    <p class="hint">Уже есть аккаунт? <a href="${e(pageHref(dir, "kabinet/login"))}">Войти</a></p>
+  </form>`;
+}
+
+export function loginFormMarkup(dir) {
+  return `<form class="register" id="login-form" method="post" novalidate>
+    <div class="form-alert" id="form-alert" role="alert" hidden></div>
+    <div class="form-grid">
+      <label class="field" data-field="email">Почта<input class="field-input" name="email" type="email" autocomplete="username" maxlength="120" aria-required="true"></label>
+      <label class="field" data-field="password">Пароль<input class="field-input" name="password" type="password" autocomplete="current-password" maxlength="64" aria-required="true"></label>
+    </div>
+    <button class="btn btn-primary" type="submit">Войти в кабинет</button>
+    <p class="hint" id="demo-credentials">Демо: demo@chistobaza.ru / demo</p>
+    <p class="hint">Нет аккаунта? <a href="${e(pageHref(dir, "kabinet/register"))}">Регистрация компании</a></p>
+  </form>`;
 }
 
 function header(dir, navId, rootLinks = false) {
@@ -255,6 +346,7 @@ export function renderPage({
   body,
   jsonLd = [],
   rootLinks = false,
+  moduleScript = "js/site.js",
 }) {
   const canon = absUrl(canonicalPath);
   const graph = {
@@ -302,7 +394,7 @@ export function renderPage({
     ${body}
   </main>
   ${footer(dir, rootLinks)}
-  <script type="module" src="${e(assetHref(dir, "js/site.js", rootLinks))}"></script>
+  <script type="module" src="${e(assetHref(dir, moduleScript, rootLinks))}"></script>
 </body>
 </html>
 `;

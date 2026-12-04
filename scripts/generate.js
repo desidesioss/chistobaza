@@ -11,13 +11,19 @@ import {
   promos,
   tiers,
 } from "../data/content.js";
+import { cabinetBonusTiers } from "../data/cabinetBonuses.js";
+import { mockOrders } from "../data/orders.js";
 import { formatNumber, MIN_ORDER, PALLET, TRUCK_PALLETS } from "../js/pricing.js";
 import {
   absUrl,
   actions,
   breadcrumbLd,
-  cabinetMarkup,
+  cabinetDashboardMarkup,
+  cabinetOrderMarkup,
   calculatorMarkup,
+  demoModeBannerMarkup,
+  loginFormMarkup,
+  registerFormMarkup,
   e,
   faqList,
   pageHero,
@@ -393,19 +399,21 @@ function bonusBody() {
 
 function cabinetBody() {
   const dir = "kabinet";
-  return `${pageHero({
+  return `${demoModeBannerMarkup()}
+  <p class="shell hint" id="cabinet-auth-gate">Проверяем вход…</p>
+  ${pageHero({
     dir,
     crumbs: [],
     current: "Кабинет",
     kicker: "Личный кабинет",
     title: "Кабинет компании",
-    lead: "После регистрации первая отгрузка, кроме фуры и квартальной фиксации, идёт со скидкой 7%. Отправленная заявка приходит менеджеру письмом и партию не бронирует.",
+    lead: "История заказов, бонусы и заявка из каталога. В демо вход и заказы хранятся только в этом браузере.",
   })}
   <section class="section"><div class="shell split">
     <div class="form-card">
-      <h2 id="cabinet-title">Регистрация, с которой начинается скидка</h2>
-      <p class="lede" id="cabinet-lede">Компания, ИНН и тип объекта. Комментарий можно не заполнять.</p>
-      ${cabinetMarkup(dir)}
+      <h2 id="cabinet-title">Заявка и профиль</h2>
+      <p class="lede" id="cabinet-lede">Отправка заявки по-прежнему идёт менеджеру письмом. История заказов — демо до подключения CRM.</p>
+      ${cabinetOrderMarkup(dir)}
     </div>
     <div>
       <p class="kicker">Прикидка объёма</p>
@@ -414,7 +422,36 @@ function cabinetBody() {
       ${calculatorMarkup()}
       <a class="text-link" href="${e(pageHref(dir, "bonusy"))}">Полные правила бонусов</a>
     </div>
-  </div></section>`;
+  </div></section>
+  ${cabinetDashboardMarkup(dir, cabinetBonusTiers)}`;
+}
+
+function cabinetLoginBody() {
+  const dir = "kabinet/login";
+  return `${demoModeBannerMarkup()}
+  ${pageHero({
+    dir: "kabinet",
+    crumbs: [{ dir: "kabinet", name: "Кабинет" }],
+    current: "Вход",
+    kicker: "Личный кабинет",
+    title: "Вход для оптовых клиентов",
+    lead: "Почта и пароль сохраняются в этом браузере (пароль — только как SHA-256 для демо UI, не для продакшена).",
+  })}
+  <section class="section"><div class="shell"><div class="form-card">${loginFormMarkup(dir)}</div></div></section>`;
+}
+
+function cabinetRegisterBody() {
+  const dir = "kabinet/register";
+  return `${demoModeBannerMarkup()}
+  ${pageHero({
+    dir: "kabinet",
+    crumbs: [{ dir: "kabinet", name: "Кабинет" }],
+    current: "Регистрация",
+    kicker: "Личный кабинет",
+    title: "Регистрация компании",
+    lead: "После регистрации первая отгрузка, кроме фуры и квартальной фиксации, идёт со скидкой 7% — по правилам на странице бонусов.",
+  })}
+  <section class="section"><div class="shell"><div class="form-card">${registerFormMarkup(dir)}</div></div></section>`;
 }
 
 function dataBody() {
@@ -429,7 +466,8 @@ function dataBody() {
   })}
   <section class="section"><div class="shell prose">
     <h2>Где лежат поля</h2>
-    <p>В локальном хранилище этого браузера лежат компания, ИНН, контактное лицо, телефон, почта, сегмент, ожидаемый объём, комментарий и признак «вторая заявка». Признак только меняет расчёт в этом браузере и не означает, что поставщик уже отгрузил заказ.</p>
+    <p>Кабинет B2B (демо): аккаунты и сессия — ключи <code>chistobaza_*</code>, пароль в хранилище только как SHA-256 для показа UI. Профиль компании, инд. скидка, инд. кэшбэк от 3001 шт и признак «вторая заявка» привязаны к почте (логину).</p>
+    <p>История заказов кабинета — по email (<code>chistobaza_orders.v1.*</code>) и записи после «Отправить заявку». Баланс — сумма кэшбэка по выполненным заказам (демо до CRM).</p>
     <p>Текущая заявка — строки с позицией каталога и числом штук, плюс комментарий. Черновик — снимок такой заявки: позиции, штуки, комментарий и дата. Старый черновик мог хранить группу и общее число штук. Черновик менеджеру не виден и партию не бронирует.</p>
     <h2>Как менеджер видит заявку</h2>
     <p>Кнопка «Отправить заявку» отправляет менеджеру название компании, контакты, позиции и расчёт. Письмо приходит таблицей, ответить можно на почту покупателя. Доставку делает сервис FormSubmit.</p>
@@ -627,13 +665,37 @@ pages.push(
   {
     dir: "kabinet",
     title: "Личный кабинет оптового покупателя — Чистобаза",
-    description: "Регистрация компании для оптовой закупки бытовой химии. Первый заказ, кроме фуры, со скидкой 7%. Отправленная заявка приходит менеджеру письмом.",
+    description: "Кабинет B2B: профиль компании, история заказов, бонусы и заявка из каталога. Демо входа и заказов в браузере до подключения CRM.",
     nav: "cabinet",
     canonicalPath: "/kabinet/",
     robots: "noindex, follow",
     crumbs: [],
     crumbName: "Кабинет",
     body: cabinetBody(),
+  },
+  {
+    dir: "kabinet/login",
+    title: "Вход в личный кабинет опта — Чистобаза",
+    description: "Вход для оптовых покупателей бытовой химии. Демо: demo@chistobaza.ru и пароль demo. Данные сессии только в этом браузере.",
+    nav: "cabinet",
+    canonicalPath: "/kabinet/login/",
+    robots: "noindex, follow",
+    crumbs: [{ dir: "kabinet", label: "Кабинет" }],
+    crumbName: "Вход",
+    body: cabinetLoginBody(),
+    moduleScript: "js/login.js",
+  },
+  {
+    dir: "kabinet/register",
+    title: "Регистрация в личном кабинете — Чистобаза",
+    description: "Регистрация компании для оптовой закупки бытовой химии: ИНН, контакты и пароль для демо-кабинета в браузере до CRM.",
+    nav: "cabinet",
+    canonicalPath: "/kabinet/register/",
+    robots: "noindex, follow",
+    crumbs: [{ dir: "kabinet", label: "Кабинет" }],
+    crumbName: "Регистрация",
+    body: cabinetRegisterBody(),
+    moduleScript: "js/register.js",
   },
   {
     dir: "dannye",
@@ -675,7 +737,8 @@ pages.forEach((page) => {
   if (page.crumbs && page.crumbName) {
     jsonLd.push(breadcrumbLd(page.crumbs, page.crumbName, page.canonicalPath));
   }
-  writePage({ ...page, jsonLd });
+  const { moduleScript, ...rest } = page;
+  writePage({ ...rest, jsonLd, moduleScript });
 });
 
 const origin = (process.env.SITE_ORIGIN || "").replace(/\/$/, "");
@@ -688,5 +751,7 @@ ${body}
 `;
 fs.writeFileSync(path.join(root, "sitemap.xml"), sitemap, "utf8");
 fs.writeFileSync(path.join(root, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${origin ? `${origin}/sitemap.xml` : "/sitemap.xml"}\n`, "utf8");
+
+fs.writeFileSync(path.join(root, "kabinet", "orders.json"), `${JSON.stringify(mockOrders, null, 2)}\n`, "utf8");
 
 console.log(`Страниц: ${pages.length}, в карте: ${urls.length}`);
