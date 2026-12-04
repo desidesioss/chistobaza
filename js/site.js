@@ -285,16 +285,18 @@ function showAlert(id, messages) {
   box.textContent = messages.join(" ");
 }
 
-function showFormAlert(form, message) {
+function showFormAlert(form, message, tone = "error") {
   const box = form.querySelector(".form-alert");
   if (!box) return;
   if (!message) {
     box.hidden = true;
     box.textContent = "";
+    box.classList.remove("form-alert--ok");
     return;
   }
   box.hidden = false;
   box.textContent = message;
+  box.classList.toggle("form-alert--ok", tone === "ok");
 }
 
 function clearOrderStatus() {
@@ -977,13 +979,32 @@ function renderDrafts() {
   drafts.forEach((draft) => list.append(renderDraftItem(draft)));
 }
 
+function orderTotalPieces(order) {
+  return order.lines.reduce((sum, line) => sum + line.pieces, 0);
+}
+
 function renderAddStatus() {
   const order = readOrder();
+  const total = orderTotalPieces(order);
   document.querySelectorAll("[data-order-count]").forEach((node) => {
     const id = node.getAttribute("data-order-count");
     const line = order.lines.find((item) => item.productId === id);
-    node.textContent = formatNumber(line ? line.pieces : 0);
+    const pieces = line ? line.pieces : 0;
+    node.textContent = formatNumber(pieces);
+    const foot = node.closest("[data-order-status]");
+    if (foot) foot.toggleAttribute("data-active", pieces > 0);
   });
+  document.querySelectorAll("[data-order-cabinet-hint]").forEach((node) => {
+    node.textContent = total > 0
+      ? `Сейчас в заявке ${formatNumber(total)} шт — отправить менеджеру`
+      : "Составить заявку и отправить";
+  });
+}
+
+function bumpQtyInput(input, delta) {
+  const current = Number(sanitizePieces(input.value)) || 0;
+  const next = Math.min(999999, Math.max(1, current + delta));
+  input.value = String(next);
 }
 
 function initAddToOrder() {
@@ -991,6 +1012,14 @@ function initAddToOrder() {
     const input = form.querySelector('input[name="pieces"]');
     if (!(input instanceof HTMLInputElement)) return;
     input.addEventListener("input", () => keepPiecesDigits(input));
+    form.querySelectorAll("[data-qty-delta]").forEach((control) => {
+      control.addEventListener("click", () => {
+        const delta = Number(control.getAttribute("data-qty-delta"));
+        if (!Number.isFinite(delta)) return;
+        bumpQtyInput(input, delta);
+        input.focus();
+      });
+    });
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const productId = form.getAttribute("data-product") || "";
@@ -1017,7 +1046,8 @@ function initAddToOrder() {
         showFormAlert(form, "Браузер не дал сохранить заявку в этом устройстве.");
         return;
       }
-      showFormAlert(form, "");
+      showFormAlert(form, `Добавлено — в позиции ${formatNumber(next)} шт.`, "ok");
+      window.setTimeout(() => showFormAlert(form, ""), 4000);
       renderAddStatus();
       if (document.getElementById("order-lines")) {
         renderOrderLines();

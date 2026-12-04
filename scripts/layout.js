@@ -97,6 +97,11 @@ export function faqList(items) {
   return `<div class="faq">${items.map((item) => `<details class="faq-item"><summary>${e(item.q)}</summary><p>${e(item.a)}</p></details>`).join("")}</div>`;
 }
 
+export function sectionFold(title, body, open = false) {
+  const openAttr = open ? " open" : "";
+  return `<details class="section-fold"${openAttr}><summary class="section-fold-summary">${e(title)}</summary><div class="section-fold-body">${body}</div></details>`;
+}
+
 export function stepsList(items, textKey = "text") {
   return `<ol class="steps">${items.map((item) => {
     const id = item.anchor ? ` id="${e(item.anchor)}"` : "";

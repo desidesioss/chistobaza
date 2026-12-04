@@ -26,6 +26,7 @@ import {
   registerFormMarkup,
   e,
   faqList,
+  sectionFold,
   pageHero,
   pageHref,
   renderPage,
@@ -90,12 +91,32 @@ function arrivalList(dir, list) {
 }
 
 function orderRules(dir) {
-  return `<ul class="meta-row">
-    <li>Минимум ${e(formatNumber(MIN_ORDER))} штук</li>
-    <li>Палета ${e(formatNumber(PALLET))} штук</li>
-    <li>Фура ${e(formatNumber(TRUCK_PALLETS))} палет, ${e(formatNumber(truckPieces))} штук</li>
-    <li><a href="${e(pageHref(dir, "bonusy"))}">Бонусы и микс</a></li>
+  return `<ul class="order-facts" aria-label="Условия заказа">
+    <li><span class="order-facts-label">Минимум</span><strong>${e(formatNumber(MIN_ORDER))} шт</strong></li>
+    <li><span class="order-facts-label">Палета</span><strong>${e(formatNumber(PALLET))} шт</strong></li>
+    <li><span class="order-facts-label">Фура</span><strong>${e(formatNumber(TRUCK_PALLETS))} пал · ${e(formatNumber(truckPieces))} шт</strong></li>
+    <li class="order-facts-link"><a href="${e(pageHref(dir, "bonusy"))}">Бонусы и микс</a></li>
   </ul>`;
+}
+
+function productCard(dir, product) {
+  return `<article class="product" id="${e(product.id)}">
+    <div class="product-layout">
+      ${productPhotos(dir, product)}
+      <div class="product-main">
+        <header class="product-head">
+          <p class="kicker">${e(product.pack)}</p>
+          <h3 class="product-title" title="${e(product.name)}">${e(product.name)}</h3>
+          <p class="product-fit">${e(product.fit)}</p>
+        </header>
+        <details class="product-more">
+          <summary>Описание позиции</summary>
+          <p>${e(product.text)}</p>
+        </details>
+        ${addToOrderForm(dir, product)}
+      </div>
+    </div>
+  </article>`;
 }
 
 function writePage(page) {
@@ -126,7 +147,7 @@ function homeBody() {
         <div>
           <p class="kicker">Оптовая бытовая химия</p>
           <h1 class="display">Бытовая химия оптом для объектов</h1>
-          <p class="lede">Стирка, посуда, дезинфекция и уборка поверхностей. Для отелей, ресторанов, прачечных, производств и социальных учреждений.</p>
+          <p class="lede">Опт для отелей, кухонь и прачечных. Стирка, посуда, дезинфекция, уборка — от 50 канистр.</p>
           ${actions("", [
             { dir: "katalog", label: "Смотреть группы", primary: true },
             { dir: "klienty", label: "Кому поставляем" },
@@ -185,11 +206,11 @@ function homeBody() {
       <div class="shell split">
         <div>
           <p class="kicker">Объём до отгрузки</p>
-          <h2>Соберите количество, потом регистрируйтесь</h2>
+          <h2>Калькулятор палет</h2>
           ${calculatorMarkup()}
         </div>
-        <div>
-          ${faqList(homeFaq)}
+        <div class="stack-gap">
+          ${sectionFold("Частые вопросы о заказе", faqList(homeFaq))}
           ${actions("", [
             { dir: "bonusy", label: "Все правила бонусов" },
             { dir: "kabinet", label: "Открыть кабинет", primary: true },
@@ -208,7 +229,7 @@ function catalogBody() {
     current: "Каталог",
     kicker: "Каталог",
     title: "Четыре группы бытовой химии",
-    lead: "Стирка, посуда, дезинфекция и уборка поверхностей. Другого ассортимента нет: так проще держать палету и не раздувать хвост заказа.",
+    lead: "Четыре группы SKU. Без раздувания хвоста заказа.",
   })}
   <section class="section"><div class="shell">
     <div class="editorial-list">${list}</div>
@@ -220,32 +241,69 @@ function catalogBody() {
   </div></section>`;
 }
 
+function assetHref(fromDir, file) {
+  const from = fromDir || ".";
+  return path.relative(from, path.join(root, file)).split(path.sep).join("/");
+}
+
+function productPhotos(dir, product) {
+  if (!product.imageFront || !product.imageBack) return "";
+  const front = assetHref(dir, product.imageFront);
+  const back = assetHref(dir, product.imageBack);
+  const alt = e(product.name);
+  return `<figure class="product-photos" aria-label="Фото товара">
+    <img src="${e(front)}" alt="${alt} — этикетка" width="480" height="480" loading="lazy" decoding="async">
+    <img src="${e(back)}" alt="${alt} — состав и применение" width="480" height="480" loading="lazy" decoding="async">
+  </figure>`;
+}
+
 function addToOrderForm(dir, product) {
   const id = product.id;
-  return `<form class="add-line" method="post" data-product="${e(id)}">
-    <p class="form-alert" id="add-alert-${e(id)}" role="alert" hidden></p>
-    <label class="field" for="add-pieces-${e(id)}">Штук<input class="field-input" id="add-pieces-${e(id)}" name="pieces" inputmode="numeric" value="50" maxlength="6" autocomplete="off"></label>
-    <button class="btn btn-primary" type="submit">В заявку</button>
-    <p class="hint">В заявке <span data-order-count="${e(id)}">0</span> шт. <a href="${e(pageHref(dir, "kabinet"))}">Открыть кабинет</a></p>
-  </form>`;
+  const cabinet = pageHref(dir, "kabinet");
+  return `<div class="product-order">
+    <form class="add-line product-order-form" method="post" data-product="${e(id)}">
+      <div class="product-order-row">
+        <div class="field product-order-qty">
+          <label class="field-label" for="add-pieces-${e(id)}">Добавить, шт</label>
+          <div class="qty-stepper">
+            <button class="qty-step" type="button" data-qty-delta="-5" aria-label="Минус 5 штук">−5</button>
+            <input class="field-input qty-input" id="add-pieces-${e(id)}" name="pieces" inputmode="numeric" value="50" maxlength="6" autocomplete="off">
+            <button class="qty-step" type="button" data-qty-delta="5" aria-label="Плюс 5 штук">+5</button>
+          </div>
+        </div>
+        <button class="btn btn-primary product-order-submit" type="submit">В заявку</button>
+      </div>
+      <p class="form-alert" id="add-alert-${e(id)}" role="alert" hidden></p>
+    </form>
+    <aside class="product-order-foot" data-order-status="${e(id)}">
+      <div class="product-order-summary">
+        <span class="product-order-summary-kicker">В заявке по позиции</span>
+        <p class="product-order-summary-qty"><span data-order-count="${e(id)}">0</span> шт</p>
+      </div>
+      <a class="btn btn-ghost product-order-cabinet" href="${e(cabinet)}">
+        <span class="product-order-cabinet-title">Перейти в кабинет</span>
+        <span class="product-order-cabinet-hint" data-order-cabinet-hint>Составить заявку и отправить</span>
+      </a>
+    </aside>
+  </div>`;
 }
 
 function categoryBody(category) {
   const dir = `katalog/${category.slug}`;
-  const cards = category.products.map((product) => `<article class="product" id="${e(product.id)}">
-      <p class="kicker">${e(product.pack)}</p>
-      <h3>${e(product.name)}</h3>
-      <p>${e(product.text)}</p>
-      <ul class="meta-row"><li>Штука: ${e(product.unit)}</li><li>${e(product.fit)}</li></ul>
-      ${addToOrderForm(dir, product)}
-    </article>`).join("");
+  const cards = category.products.length
+    ? category.products.map((product) => productCard(dir, product)).join("")
+    : `<p class="hint">Позиции готовим к публикации. Напишите в заявке, что нужно — подберём SKU.</p>`;
   const related = category.clients.map((slug) => {
     const client = clientBySlug(slug);
     return `<li><a href="${e(pageHref(dir, `klienty/${client.slug}`))}">${e(client.name)}</a></li>`;
   }).join("");
   const batch = arrivals.filter((item) => productById(item.productId).category.slug === category.slug);
   const batchBlock = batch.length
-    ? `<h2>Ближайшие партии этой группы</h2>${arrivalList(dir, batch)}`
+    ? `<div class="fold-block"><h3 class="fold-heading">Ближайшие партии</h3>${arrivalList(dir, batch)}</div>`
+    : "";
+  const foldBody = `<ul class="chip-list">${related}</ul>${batchBlock}<div class="faq-compact">${faqList(category.faqs)}</div>`;
+  const countNote = category.products.length
+    ? `<p class="section-note">${e(formatNumber(category.products.length))} позиций · штука — ${e(category.products[0].unit)}</p>`
     : "";
   return `${pageHero({
     dir,
@@ -256,14 +314,15 @@ function categoryBody(category) {
     lead: category.lead,
     extra: orderRules(dir),
   })}
-  <section class="section"><div class="shell">
-    <h2>Что лежит в группе</h2>
+  <section class="section section--catalog"><div class="shell shell--catalog">
+    <div class="section-head">
+      <h2>Позиции</h2>
+      ${countNote}
+    </div>
     <div class="product-grid">${cards}</div>
-    <h2>Кому это обычно нужно</h2>
-    <ul>${related}</ul>
-    ${batchBlock}
-    <h2>Короткие ответы</h2>
-    ${faqList(category.faqs)}
+  </div></section>
+  <section class="section section--after"><div class="shell shell--narrow">
+    ${sectionFold("Кому подходит и ответы", foldBody)}
     ${actions(dir, [
       { dir: "kabinet", label: "Зарегистрировать компанию", primary: true },
       { dir: "bonusy", label: "Посчитать объём" },
@@ -279,7 +338,7 @@ function clientsBody() {
     current: "Клиенты",
     kicker: "С кем работаем",
     title: "Один поставщик на разные объекты",
-    lead: "Отели, рестораны, гостиницы, производства, химчистки, прачечные самообслуживания и социальные учреждения. Частным лицам от одной канистры не отгружаем.",
+    lead: "Семь типов B2B-объектов. Розница и частные лица — не наш формат.",
   })}
   <section class="section"><div class="shell">
     <h2>Семь типов объектов</h2>
@@ -302,12 +361,12 @@ function clientBody(client) {
     title: client.h1,
     lead: client.lead,
   })}
-  <section class="section"><div class="shell prose">
-    ${paragraphs}
-    <h2>Какой объём обычно берут</h2>
-    <p>${e(client.volume)}</p>
-    <h2>Какие группы смотреть</h2>
-    <ul>${cats}</ul>
+  <section class="section"><div class="shell shell--narrow">
+    <dl class="fact-row fact-row--client">
+      <div><strong>Объём</strong><span>${e(client.volume)}</span></div>
+    </dl>
+    <ul class="chip-list chip-list--spaced">${cats}</ul>
+    ${sectionFold("Подробнее для закупки", `<div class="prose prose--tight">${paragraphs}</div>`)}
     ${actions(dir, [
       { dir: "kabinet", label: "Оставить заявку компании", primary: true },
       { dir: "bonusy", label: "Правила мелкого опта и опта" },
@@ -317,9 +376,10 @@ function clientBody(client) {
 
 function promosBody() {
   const dir = "aktsii";
-  const list = promos.map((promo) => `<article>
+  const list = promos.map((promo) => `<article class="promo-card">
       <p class="promo-figure">${e(promo.figure)}</p>
-      <div><h2>${e(promo.title)}</h2><ul>${promo.points.map((point) => `<li>${e(point)}</li>`).join("")}</ul></div>
+      <div><h2>${e(promo.title)}</h2><p class="promo-card-note">${e(promo.homeNote)}</p>
+      <details class="promo-details"><summary>Условия</summary><ul>${promo.points.map((point) => `<li>${e(point)}</li>`).join("")}</ul></details></div>
     </article>`).join("");
   return `${pageHero({
     dir,
@@ -343,12 +403,12 @@ function arrivalsBody() {
     current: "Поступления",
     kicker: "Ближайшие партии",
     title: "Что приедет на склад",
-    lead: "План склада, не остаток в наличии. Число — сколько штук будет в партии. Штука — канистра, мешок, ведро или короб. Опт от 500 штук получает приоритет, если партия меньше суммы заявок.",
+    lead: "План поставок, не остаток на полке. Приоритет у опта от 500 шт, если заявок больше, чем мест в партии.",
   })}
   <section class="section"><div class="shell">
     <h2>План склада</h2>
     ${arrivalList(dir, arrivals)}
-    <p class="hint">Если пятновыводителя или порошка нет в ближайшей партии, химчистке и прачечной лучше закрыть запас заранее.</p>
+    <p class="hint">Нужная позиция не в плане — напишите в заявке, попросим место в ближайшей машине.</p>
     ${actions(dir, [{ dir: "kabinet", label: "Попросить место в партии", primary: true }, { dir: "katalog", label: "Открыть группы" }])}
   </div></section>`;
 }
@@ -361,7 +421,7 @@ function bonusBody() {
     current: "Бонусы",
     kicker: "Мелкий опт и опт",
     title: "Сначала порог, потом бонус",
-    lead: `Продаём от ${formatNumber(MIN_ORDER)} штук. В палете ${formatNumber(PALLET)} штук, в фуре ${formatNumber(TRUCK_PALLETS)} палет — ${formatNumber(truckPieces)} штук. Первый заказ после регистрации: −7%. Дальше бонус, не вторая скидка.`,
+    lead: `От ${formatNumber(MIN_ORDER)} шт. Первый заказ −7%, дальше бонусы — без второй скидки сверху.`,
   })}
   <section class="section"><div class="shell">
     <dl class="fact-row">
@@ -387,12 +447,11 @@ function bonusBody() {
     <div>
       <p class="kicker">Калькулятор</p>
       <h2>Проверьте штуки до заявки</h2>
-      <p class="lede">Калькулятор не называет рублёвую цену: прайс живёт в счёте. Здесь уровень, скидка первого заказа и процент, который начислится со второго.</p>
+      <p class="lede">Без рублёвого прайса — только уровень, −7% на первый заказ и бонус со второго.</p>
       ${calculatorMarkup()}
     </div>
-    <div>
-      <h2>Вопросы, по которым спорят в заявке</h2>
-      ${faqList(bonusFaq)}
+    <div class="stack-gap">
+      ${sectionFold("Вопросы по заявке", faqList(bonusFaq))}
     </div>
   </div></section>`;
 }

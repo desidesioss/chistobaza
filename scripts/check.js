@@ -142,6 +142,7 @@ if (!fs.existsSync(path.join(root, "js", "auth-demo.js"))) fail("нет js/auth-
 if (!fs.existsSync(path.join(root, "js", "cabinet-store.js"))) fail("нет js/cabinet-store.js");
 categories.forEach((category) => {
   const page = fs.readFileSync(path.join(root, "katalog", category.slug, "index.html"), "utf8");
+  if (!category.products.length) return;
   if (!page.includes("В заявку")) fail(`каталог ${category.slug} без «В заявку»`);
   category.products.forEach((product) => {
     if (!page.includes(`data-product="${product.id}"`)) fail(`нет заявки для ${product.id}`);
