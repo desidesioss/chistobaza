@@ -1,4 +1,5 @@
-import { formatNumber } from "./pricing.js";
+import { pallets, palletProductId } from "../data/pallets.js";
+import { formatNumber, isPalletProductId } from "./pricing.js";
 import {
   bonusBalanceRubFromOrders,
   clampPercent,
@@ -54,6 +55,85 @@ function renderSummary(account) {
   if (count) count.textContent = formatNumber(orders.length);
   if (completed) completed.textContent = formatNumber(countCompletedOrders(orders));
   bar.hidden = false;
+}
+
+const PALLETS_BY_PRODUCT_ID = new Map(
+  pallets.map((pallet) => [palletProductId(pallet.id), pallet]),
+);
+
+function renderPalletReservations() {
+  const list = document.getElementById("pallet-reservations-list");
+  const empty = document.getElementById("pallet-reservations-empty");
+  if (!list || !empty || !state?.readOrder) return;
+
+  const order = state.readOrder();
+  const lines = (order?.lines ?? []).filter((line) => isPalletProductId(line.productId));
+  list.replaceChildren();
+
+  if (!lines.length) {
+    list.hidden = true;
+    empty.hidden = false;
+    return;
+  }
+  empty.hidden = true;
+  list.hidden = false;
+
+  lines.forEach((line) => {
+    const pallet = PALLETS_BY_PRODUCT_ID.get(line.productId);
+    const title = pallet?.title || line.productId;
+    const price = pallet?.priceRub;
+
+    const card = document.createElement("article");
+    card.className = "cabinet-pallet-card";
+    const head = document.createElement("h3");
+    head.className = "cabinet-pallet-card-title";
+    head.textContent = pallet ? `Паллет «${title}»` : title;
+    const dl = document.createElement("dl");
+    dl.className = "order-card-meta";
+    const rows = [
+      ["Статус", "В заявке, 1 паллет"],
+      ["Стоимость", price != null ? `${formatNumber(price)} ₽` : "По прайсу паллета"],
+    ];
+    rows.forEach(([dt, dd]) => {
+      const block = document.createElement("div");
+      const term = document.createElement("dt");
+      term.textContent = dt;
+      const desc = document.createElement("dd");
+      desc.textContent = dd;
+      block.append(term, desc);
+      dl.append(block);
+    });
+    card.append(head, dl);
+    list.append(card);
+  });
+}
+
+function renderBonusHistory() {
+  const empty = document.getElementById("bonus-history-empty");
+  const wrap = document.getElementById("bonus-history-wrap");
+  const tbody = document.getElementById("bonus-history-body");
+  if (!empty || !wrap || !tbody) return;
+
+  const orders = allOrders().filter((item) => item.status === "выполнен" && (Number(item.cashbackRub) || 0) > 0);
+  tbody.replaceChildren();
+
+  if (!orders.length) {
+    wrap.hidden = true;
+    empty.hidden = false;
+    return;
+  }
+  empty.hidden = true;
+  wrap.hidden = false;
+
+  orders.forEach((order) => {
+    const tr = document.createElement("tr");
+    [order.date, `№ ${order.number}`, formatMoney(order.cashbackRub)].forEach((text) => {
+      const td = document.createElement("td");
+      td.textContent = text;
+      tr.append(td);
+    });
+    tbody.append(tr);
+  });
 }
 
 function renderOrdersTable() {
@@ -166,6 +246,8 @@ export function refreshCabinetDashboard(account) {
   bindProfileFields(account);
   renderSummary(account);
   renderOrdersTable();
+  renderBonusHistory();
+  renderPalletReservations();
   renderBonusCalc(account);
 }
 

@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Данные заявки в браузере — Чистобаза</title>
+  <title>Данные заявки в браузере — СТОКНИК</title>
   <meta name="description" content="Кнопка «Отправить заявку» отправляет менеджеру компанию, контакты и позиции. Сайт свою копию не хранит и партию не бронирует.">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#f4efe6">
+  <meta name="theme-color" content="#f5f5f7">
   <link rel="canonical" href="/dannye/">
-  <meta property="og:title" content="Данные заявки в браузере — Чистобаза">
+  <meta property="og:title" content="Данные заявки в браузере — СТОКНИК">
   <meta property="og:description" content="Кнопка «Отправить заявку» отправляет менеджеру компанию, контакты и позиции. Сайт свою копию не хранит и партию не бронирует.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
@@ -17,78 +17,65 @@
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/site.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Данные заявки в браузере — Чистобаза","description":"Кнопка «Отправить заявку» отправляет менеджеру компанию, контакты и позиции. Сайт свою копию не хранит и партию не бронирует.","inLanguage":"ru-RU","url":"/dannye/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"/"},{"@type":"ListItem","position":2,"name":"Данные заявки","item":"/dannye/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Данные заявки в браузере — СТОКНИК","description":"Кнопка «Отправить заявку» отправляет менеджеру компанию, контакты и позиции. Сайт свою копию не хранит и партию не бронирует.","inLanguage":"ru-RU","url":"/dannye/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"/"},{"@type":"ListItem","position":2,"name":"Данные заявки","item":"/dannye/"}]}]}</script>
 </head>
 <body>
   <a class="skip" href="#content">К содержанию</a>
   <header class="site-header">
-    <div class="shell header-stack">
-      <div class="header-row">
-        <a class="logo" href="../index.html">Чистобаза<span>оптовая бытовая химия</span></a>
-        <p class="header-aside">Отели, рестораны, прачечные, производства</p>
-        <details class="mobile-nav">
-          <summary>Меню</summary>
-          <nav aria-label="Разделы"><a class="nav-link" href="../katalog/index.html">Каталог</a><a class="nav-link" href="../aktsii/index.html">Акции</a><a class="nav-link" href="../postupleniya/index.html">Поступления</a><a class="nav-link" href="../klienty/index.html">Клиенты</a><a class="nav-link" href="../bonusy/index.html">Бонусы</a><a class="nav-link" href="../kabinet/index.html">Кабинет</a></nav>
-        </details>
+    <div class="shell header-main">
+      <a class="logo logo-img" href="../index.html">
+        <img src="../images/logo-stoknik.svg" alt="СТОКНИК" width="148" height="72" decoding="async" fetchpriority="high">
+      </a>
+      <form class="header-search" role="search" action="../katalog/index.html" method="get">
+        <span class="header-search-icon"><svg class="header-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <label class="visually-hidden" for="catalog-search">Поиск по каталогу</label>
+        <input class="header-search-input" id="catalog-search" type="search" name="q" placeholder="Поиск по каталогу" autocomplete="off" enterkeyhint="search">
+      </form>
+      <div class="header-actions">
+        <a class="header-cabinet" href="../kabinet/index.html"><svg class="header-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M5 20c1.5-3.5 5-5 7-5s5.5 1.5 7 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Кабинет</span></a>
+        <a class="header-cart btn btn-primary" href="../kabinet/index.html#order" id="header-cart">
+          <span>Корзина</span>
+          <span class="header-cart-count" id="header-cart-count" aria-label="Штук в корзине">0</span>
+        </a>
       </div>
-      <nav class="desktop-nav" aria-label="Разделы"><a class="nav-link" href="../katalog/index.html">Каталог</a><a class="nav-link" href="../aktsii/index.html">Акции</a><a class="nav-link" href="../postupleniya/index.html">Поступления</a><a class="nav-link" href="../klienty/index.html">Клиенты</a><a class="nav-link" href="../bonusy/index.html">Бонусы</a><a class="nav-link" href="../kabinet/index.html">Кабинет</a></nav>
     </div>
+    <nav class="header-nav shell" aria-label="Разделы магазина"><a class="nav-link" href="../katalog/index.html">Каталог</a><a class="nav-link" href="../pallety-opt/index.html">Паллеты (Опт)</a><a class="nav-link" href="../aktsii/index.html">Акции</a><a class="nav-link" href="../postupleniya/index.html">Поступления</a><a class="nav-link" href="../bonusy/index.html">Бонусы</a><a class="nav-link" href="../voprosy-otvety/index.html">Вопросы и ответы</a></nav>
   </header>
   <main id="content">
-    <noscript><p class="shell hint">Каталог, условия заказа и тексты разделов доступны без JavaScript. Калькулятор и сохранение кабинета работают при включённом JavaScript.</p></noscript>
+    <noscript><p class="shell hint">Калькулятор и кабинет нужен JavaScript.</p></noscript>
     <header class="page-hero"><div class="shell"><nav class="crumbs" aria-label="Хлебные крошки"><a href="../index.html">Главная</a> <span aria-hidden="true">/</span> <span aria-current="page">Данные заявки</span></nav>
-    <p class="kicker">Данные</p>
-    <h1 class="display">Что происходит с заявкой</h1>
-    <p class="lede">Черновик остаётся в браузере. Кнопка «Отправить заявку» передаёт письмо менеджеру и партию не бронирует.</p>
+    
+    <h1 class="display">Данные заявки</h1>
+    
     
   </div></header>
-  <section class="section"><div class="shell prose">
-    <h2>Где лежат поля</h2>
-    <p>Кабинет B2B (демо): аккаунты и сессия — ключи <code>chistobaza_*</code>, пароль в хранилище только как SHA-256 для показа UI. Профиль компании, инд. скидка, инд. кэшбэк от 3001 шт и признак «вторая заявка» привязаны к почте (логину).</p>
-    <p>История заказов кабинета — по email (<code>chistobaza_orders.v1.*</code>) и записи после «Отправить заявку». Баланс — сумма кэшбэка по выполненным заказам (демо до CRM).</p>
-    <p>Текущая заявка — строки с позицией каталога и числом штук, плюс комментарий. Черновик — снимок такой заявки: позиции, штуки, комментарий и дата. Старый черновик мог хранить группу и общее число штук. Черновик менеджеру не виден и партию не бронирует.</p>
-    <h2>Как менеджер видит заявку</h2>
-    <p>Кнопка «Отправить заявку» отправляет менеджеру название компании, контакты, позиции и расчёт. Письмо приходит таблицей, ответить можно на почту покупателя. Доставку делает сервис FormSubmit.</p>
-    <p>Сайт свою копию заявки не хранит. Черновик в браузере менеджеру не виден. Партию письмо не бронирует.</p>
-    <h2>Чего на сайте нет</h2>
-    <ul>
-      <li>Нет cookie аналитики и рекламных пикселей.</li>
-      <li>Нет общей базы заявок, пока к сайту не подключён сервер.</li>
-      <li>Шрифты запрашиваются у Google Fonts. При открытии страницы браузер обращается к серверам Google.</li>
-    </ul>
-    <h2>Как стереть</h2>
-    <p>В кабинете кнопка «Стереть данные этого браузера» удаляет компанию, текущую заявку и черновики. Тот же эффект даёт очистка данных сайта в настройках браузера.</p>
-    <p>Не вводите данные компании, если компьютером пользуются другие люди: хранилище браузера видно на этом устройстве.</p>
-    <div class="actions"><a class="btn btn-primary" href="../kabinet/index.html">Вернуться в кабинет</a></div>
+  <section class="section section--page-faq"><div class="shell shell--narrow">
+    <h2 class="page-faq-heading">Справка</h2>
+    <div class="faq-accordion"><details class="faq-accordion-item"><summary class="faq-accordion-summary"><span>Где хранится кабинет</span></summary><div class="faq-accordion-body"><p>В localStorage браузера: аккаунты chistobaza_*, сессия, профиль по почте, история заказов, черновики заявки. Пароль в демо — только SHA-256 для UI.</p></div></details><details class="faq-accordion-item"><summary class="faq-accordion-summary"><span>Что уходит менеджеру</span></summary><div class="faq-accordion-body"><p>По кнопке «Отправить заявку» — компания, контакты, позиции и расчёт письмом через FormSubmit. Сайт копию не хранит, партию не бронирует.</p></div></details><details class="faq-accordion-item"><summary class="faq-accordion-summary"><span>Чего на сайте нет</span></summary><div class="faq-accordion-body"><p>Нет аналитических cookie и общей базы заявок без сервера. Подключаются шрифты Google Fonts.</p></div></details><details class="faq-accordion-item"><summary class="faq-accordion-summary"><span>Как стереть данные</span></summary><div class="faq-accordion-body"><p>Кнопка в кабинете «Стереть данные этого браузера» или очистка данных сайта в настройках браузера.</p></div></details></div>
+    <p class="hint faq-accordion-foot"><a href="../kabinet/index.html">В кабинет</a></p>
   </div></section>
   </main>
   <footer class="site-footer">
     <div class="shell footer-grid">
       <div>
-        <p class="logo">Чистобаза</p>
-        <p class="lede">Бытовая химия оптом для объектов, где чистота — часть работы.</p>
+        <p class="logo">СТОКНИК</p>
       </div>
       <nav aria-label="Каталог">
         <p class="kicker">Каталог</p>
-        <ul><li><a href="../katalog/sredstva-dlya-stirki/index.html">Средства для стирки</a></li><li><a href="../katalog/sredstva-dlya-posudy/index.html">Средства для посуды</a></li><li><a href="../katalog/dezinfitsiruyushchie-sredstva/index.html">Дезинфицирующие средства</a></li><li><a href="../katalog/uborka-poverhnostey/index.html">Средства для уборки поверхностей</a></li></ul>
+        <ul><li><a href="../katalog/sredstva-dlya-stirki/index.html">Средства для стирки</a></li><li><a href="../katalog/sredstva-dlya-posudy/index.html">Средства для посуды</a></li><li><a href="../katalog/dezinfitsiruyushchie-sredstva/index.html">Дезинфицирующие средства</a></li><li><a href="../katalog/uborka-poverhnostey/index.html">Средства для уборки поверхностей</a></li><li><a href="../katalog/dom-i-byt/index.html">Дом и быт</a></li><li><a href="../katalog/elektronika/index.html">Электроника</a></li><li><a href="../katalog/raznoe/index.html">Разное</a></li></ul>
       </nav>
-      <nav aria-label="Кому поставляем">
-        <p class="kicker">Кому поставляем</p>
-        <ul><li><a href="../klienty/oteli/index.html">Отели</a></li><li><a href="../klienty/restorany/index.html">Рестораны</a></li><li><a href="../klienty/gostinitsy/index.html">Гостиницы</a></li><li><a href="../klienty/proizvodstva/index.html">Производства</a></li><li><a href="../klienty/himchistki/index.html">Химчистки</a></li><li><a href="../klienty/prachechnye-samoobsluzhivaniya/index.html">Прачечные самообслуживания</a></li><li><a href="../klienty/sotsialnye-uchrezhdeniya/index.html">Социальные учреждения</a></li></ul>
-      </nav>
-      <nav aria-label="Покупателям">
-        <p class="kicker">Покупателям</p>
+      <nav aria-label="Сервис">
+        <p class="kicker">Сервис</p>
         <ul>
-          <li><a href="../aktsii/index.html">Акции</a></li>
-          <li><a href="../postupleniya/index.html">Поступления</a></li>
-          <li><a href="../bonusy/index.html">Бонусы</a></li>
+          <li><a href="../klienty/index.html">Типы объектов</a></li>
+          <li><a href="../pallety-opt/index.html">Паллеты (опт)</a></li>
+          <li><a href="../voprosy-otvety/index.html">Вопросы и ответы</a></li>
           <li><a href="../kabinet/index.html">Кабинет</a></li>
           <li><a href="index.html">Данные заявки</a></li>
           <li><a href="../karta-sayta/index.html">Карта сайта</a></li>
         </ul>
-        <p class="hint">Телефон, адрес склада и реквизиты сообщаем в ответе на заявку.</p>
       </nav>
     </div>
   </footer>

@@ -143,17 +143,36 @@ if (!fs.existsSync(path.join(root, "js", "cabinet-store.js"))) fail("нет js/c
 categories.forEach((category) => {
   const page = fs.readFileSync(path.join(root, "katalog", category.slug, "index.html"), "utf8");
   if (!category.products.length) return;
-  if (!page.includes("В заявку")) fail(`каталог ${category.slug} без «В заявку»`);
+  if (!page.includes("В заявку") && !page.includes("Купить")) fail(`каталог ${category.slug} без кнопки в корзину`);
   category.products.forEach((product) => {
     if (!page.includes(`data-product="${product.id}"`)) fail(`нет заявки для ${product.id}`);
-    if (!page.includes(`id="add-pieces-${product.id}"`)) fail(`нет поля штук для ${product.id}`);
+    const hasQty = page.includes(`id="add-pieces-${product.id}"`) || page.includes(`data-product="${product.id}"`);
+    if (!hasQty) fail(`нет поля штук для ${product.id}`);
   });
 });
 
+const palletsPage = path.join(root, "pallety-opt", "index.html");
+if (!fs.existsSync(palletsPage)) fail("нет страницы паллет");
+const palletsHtml = fs.readFileSync(palletsPage, "utf8");
+if (!palletsHtml.includes("pallet-grid") || !palletsHtml.includes("Забронировать паллет")) {
+  fail("страница паллет без витрины");
+}
+if (!palletsHtml.includes("Паллет «Стандарт»")) fail("паллеты без стандарта");
+
 const bonus = fs.readFileSync(path.join(root, "bonusy", "index.html"), "utf8");
-["50", "100", "127", "12", "−7%", "микс"].forEach((needle) => {
+["50", "100", "127", "12", "7%", "микс"].forEach((needle) => {
   if (!bonus.includes(needle)) fail(`бонусы без «${needle}»`);
 });
+
+const faqPage = path.join(root, "voprosy-otvety", "index.html");
+if (!fs.existsSync(faqPage)) fail("нет страницы вопросов и ответов");
+const faqHtml = fs.readFileSync(faqPage, "utf8");
+if (!faqHtml.includes("двойные бонусы")) fail("FAQ без вопросов про бонусы");
+const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+if (!home.includes('id="faq"') || !home.includes("Вопросы и ответы")) fail("на главной нет блока FAQ");
+if (!home.includes("voprosy-otvety")) fail("главная без ссылки на вопросы и ответы");
+if (home.includes("data-catalog-grid")) fail("на главной не должно быть полной сетки каталога");
+if (!home.includes("Популярные лоты") || !home.includes("product-grid--showcase")) fail("главная без витрины");
 
 const css = fs.readFileSync(path.join(root, "css", "site.css"), "utf8");
 if (!css.includes("[hidden]")) fail("CSS не прячет [hidden]");

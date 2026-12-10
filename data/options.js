@@ -24,4 +24,7 @@ export const CATEGORIES = [
   { slug: "sredstva-dlya-posudy", name: "Средства для посуды", short: "Посуда" },
   { slug: "dezinfitsiruyushchie-sredstva", name: "Дезинфицирующие средства", short: "Дезинфекция" },
   { slug: "uborka-poverhnostey", name: "Средства для уборки поверхностей", short: "Поверхности" },
+  { slug: "dom-i-byt", name: "Дом и быт", short: "Дом" },
+  { slug: "elektronika", name: "Электроника", short: "Техника" },
+  { slug: "raznoe", name: "Разное", short: "Разное" },
 ];

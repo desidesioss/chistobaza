@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Анкета для сайта Чистобаза</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f1ea;
+      --paper: #fffdf9;
+      --ink: #1d1a16;
+      --muted: #5e584f;
+      --line: #e4ddd2;
+      --accent: #1f6b4a;
+      --accent-ink: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 17px/1.45 "Segoe UI", sans-serif;
+    }
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 32px 18px 120px;
+    }
+    h1 {
+      font-size: 32px;
+      line-height: 1.15;
+      margin: 0 0 12px;
+    }
+    h2 {
+      font-size: 22px;
+      margin: 0 0 8px;
+    }
+    p { margin: 0 0 12px; }
+    .lead { color: var(--muted); max-width: 62ch; }
+    section {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 16px 0;
+    }
+    .num {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    label, .choice {
+      display: block;
+      margin: 14px 0 6px;
+      font-weight: 650;
+    }
+    .hint { color: var(--muted); font-size: 14px; font-weight: 400; }
+    input[type="text"], input[type="email"], input[type="tel"], textarea, select {
+      width: 100%;
+      font: inherit;
+      color: inherit;
+      background: #fff;
+      border: 1px solid #d9d1c5;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    textarea { min-height: 88px; resize: vertical; }
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 14px 0;
+    }
+    legend { font-weight: 650; padding: 0; margin-bottom: 8px; }
+    .options { display: grid; gap: 8px; }
+    .options label {
+      margin: 0;
+      font-weight: 450;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      background: #faf8f4;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .grid2 { display: grid; gap: 12px; }
+    @media (min-width: 700px) {
+      .grid2 { grid-template-columns: 1fr 1fr; }
+    }
+    .product {
+      border-top: 1px solid var(--line);
+      padding: 16px 0;
+    }
+    .product:first-of-type { border-top: 0; padding-top: 0; }
+    .product h3 { margin: 0 0 4px; font-size: 18px; }
+    .full { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+    .bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      padding: 12px;
+      background: rgba(244, 241, 234, 0.94);
+      border-top: 1px solid var(--line);
+    }
+    button {
+      font: inherit;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 12px 18px;
+      border: 1px solid var(--accent);
+      cursor: pointer;
+    }
+    .primary { background: var(--accent); color: var(--accent-ink); }
+    .ghost { background: #fff; color: var(--ink); }
+    #status { min-height: 1.2em; color: var(--accent); font-size: 14px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Анкета для сайта</h1>
+  <p class="lead">Нужны факты, без которых магазин опта уценённого стока нельзя открыть для заказов. Юридические тексты писать не надо. Если не знаете ответ, оставьте поле пустым или выберите «не знаю». В конце скачайте файл и пришлите его вместе с фото товаров с уценкой.</p>
+
+  <section>
+    <div class="num">1. Кто продавец</div>
+    <p class="hint">Это попадёт в подвал сайта: кто продаёт и как с ним связаться.</p>
+    <label>Фамилия, имя, отчество ИП
+      <input data-q="ФИО ИП" type="text">
+    </label>
+    <div class="grid2">
+      <label>ИНН
+        <input data-q="ИНН" type="text" inputmode="numeric">
+      </label>
+      <label>Город
+        <input data-q="Город" type="text">
+      </label>
+    </div>
+    <label>Адрес, откуда забирают товар
+      <input data-q="Адрес самовывоза" type="text">
+    </label>
+    <div class="grid2">
+      <label>В какие часы можно забрать
+        <input data-q="Часы самовывоза" type="text" placeholder="например, пн–сб 10:00–19:00">
+      </label>
+      <label>Телефон на сайте
+        <input data-q="Телефон на сайте" type="tel">
+      </label>
+    </div>
+    <label>Кто отвечает по заказу и в какие часы
+      <input data-q="Кто отвечает по заказу" type="text" placeholder="имя и часы">
+    </label>
+    <label>Почта, которую можно показать покупателю
+      <input data-q="Почта на сайте" type="email">
+    </label>
+  </section>
+
+  <section>
+    <div class="num">2. Кому продаём в первый месяц</div>
+    <fieldset>
+      <legend>Кто будет покупать</legend>
+      <div class="options">
+        <label><input type="radio" name="who" data-q="Кому продаём" value="Людям, по одной или нескольким канистрам"> Людям, по одной или нескольким канистрам</label>
+        <label><input type="radio" name="who" data-q="Кому продаём" value="Только компаниям, оптом"> Только компаниям, оптом</label>
+        <label><input type="radio" name="who" data-q="Кому продаём" value="И людям, и компаниям"> И людям, и компаниям</label>
+      </div>
+    </fieldset>
+    <div class="grid2">
+      <label>Минимум канистр для человека <span class="hint">если людям не продаёте, напишите «нет»</span>
+        <input data-q="Минимум для человека" type="text">
+      </label>
+      <label>Минимум канистр для компании <span class="hint">если компаниям не продаёте, напишите «нет»</span>
+        <input data-q="Минимум для компании" type="text">
+      </label>
+    </div>
+  </section>
+
+  <section>
+    <div class="num">3. Как отдаём товар</div>
+    <fieldset>
+      <legend>На старте</legend>
+      <div class="options">
+        <label><input type="radio" name="ship" data-q="Получение" value="Только самовывоз, бесплатно, на следующий день после подтверждения"> Только самовывоз, бесплатно, на следующий день после моего подтверждения</label>
+        <label><input type="radio" name="ship" data-q="Получение" value="Самовывоз плюс доставка по городу"> Самовывоз и доставка по городу</label>
+      </div>
+    </fieldset>
+    <label>Если есть доставка по городу: цена и на какой день везёте <span class="hint">если доставки нет, оставьте пустым</span>
+      <input data-q="Доставка по городу" type="text">
+    </label>
+    <p class="hint">Канистру без крышки, со сорванной пломбой или с вмятиной, из которой может потечь, посылкой не отправляем. Такие штуки только самовывоз или не продаём.</p>
+  </section>
+
+  <section>
+    <div class="num">4. Уценка</div>
+    <p>Причина одна на все канистры: мятая тара. Срок годности в порядке. Средство внутри целое. Просрочку, подделку и потёкшие канистры не продаём. На сайте так и напишем, здесь ничего заполнять не нужно.</p>
+  </section>
+
+  <section>
+    <div class="num">5. Если человек передумал</div>
+    <fieldset>
+      <legend>Товар с тем недостатком уценки, который был написан на сайте, назад не берём</legend>
+      <div class="options">
+        <label><input type="radio" name="back" data-q="Возврат если передумал" value="Да, назад не беру"> Да, так и напишите</label>
+        <label><input type="radio" name="back" data-q="Возврат если передумал" value="Хочу принимать назад"> Нет, я хочу принимать такой товар назад</label>
+      </div>
+    </fieldset>
+    <p class="hint">Если привезли не то или недостаток другой, чем на сайте, товар забираем и возвращаем деньги. Это в анкете менять не нужно.</p>
+  </section>
+
+  <section>
+    <div class="num">6. Деньги</div>
+    <fieldset>
+      <legend>Расчётный счёт ИП</legend>
+      <div class="options">
+        <label><input type="radio" name="bank" data-q="Расчётный счёт" value="Открыт"> Уже открыт</label>
+        <label><input type="radio" name="bank" data-q="Расчётный счёт" value="Ещё нет"> Ещё нет</label>
+      </div>
+    </fieldset>
+    <label>Банк <span class="hint">если счёт есть</span>
+      <input data-q="Банк" type="text">
+    </label>
+    <fieldset>
+      <legend>Как платит налог ИП</legend>
+      <div class="options">
+        <label><input type="radio" name="tax" data-q="Налог" value="Не знаю"> Не знаю</label>
+        <label><input type="radio" name="tax" data-q="Налог" value="Упрощёнка"> Упрощёнка</label>
+        <label><input type="radio" name="tax" data-q="Налог" value="Патент"> Патент</label>
+        <label><input type="radio" name="tax" data-q="Налог" value="Общая система"> Общая система</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Документы для компании с НДС</legend>
+      <div class="options">
+        <label><input type="radio" name="vat" data-q="НДС" value="Не знаю"> Не знаю</label>
+        <label><input type="radio" name="vat" data-q="НДС" value="Без НДС"> Без НДС</label>
+        <label><input type="radio" name="vat" data-q="НДС" value="С НДС"> С НДС</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Оплата от человека на сайте</legend>
+      <div class="options">
+        <label><input type="radio" name="pay" data-q="Оплата людей" value="Подключаем ЮKassa"> Подключаем ЮKassa: деньги на расчётный счёт, чек на почту покупателя</label>
+        <label><input type="radio" name="pay" data-q="Оплата людей" value="Уже есть другой договор"> Уже есть другой договор</label>
+        <label><input type="radio" name="pay" data-q="Оплата людей" value="Пока без оплаты на сайте"> Пока без оплаты на сайте, человек платит при получении</label>
+      </div>
+    </fieldset>
+    <label>Если другой договор: название сервиса
+      <input data-q="Другой сервис оплаты" type="text">
+    </label>
+    <p class="hint">Компаниям на старте счёт и закрывающие документы шлём вручную, отдельный кабинет для этого не делаем.</p>
+  </section>
+
+  <section>
+    <div class="num">7. Куда должен прийти заказ</div>
+    <label>Почта, на которую слать копию каждого заказа
+      <input data-q="Почта для заказов" type="email">
+    </label>
+    <fieldset>
+      <legend>RetailCRM — программа, где лежат заказы</legend>
+      <div class="options">
+        <label><input type="radio" name="crm" data-q="RetailCRM" value="Аккаунт уже есть"> Аккаунт уже есть</label>
+        <label><input type="radio" name="crm" data-q="RetailCRM" value="Ещё нет, надо завести"> Ещё нет, надо завести</label>
+        <label><input type="radio" name="crm" data-q="RetailCRM" value="Не знаю"> Не знаю</label>
+      </div>
+    </fieldset>
+    <label>Если аккаунт есть: адрес входа <span class="hint">пароль не пишите</span>
+      <input data-q="Адрес входа RetailCRM" type="text">
+    </label>
+    <label>Telegram для бота потом <span class="hint">номер или @имя. Самого бота пока не делаем</span>
+      <input data-q="Telegram для бота" type="text">
+    </label>
+  </section>
+
+  <section>
+    <div class="num">8. Код на канистре</div>
+    <fieldset>
+      <legend>ИП уже зарегистрирован в «Честном знаке»</legend>
+      <div class="options">
+        <label><input type="radio" name="cz" data-q="Регистрация в Честном знаке" value="Да"> Да</label>
+        <label><input type="radio" name="cz" data-q="Регистрация в Честном знаке" value="Нет"> Нет</label>
+        <label><input type="radio" name="cz" data-q="Регистрация в Честном знаке" value="Не знаю"> Не знаю</label>
+      </div>
+    </fieldset>
+    <p class="hint">Фото 2–3 мятых канистр пришлите тем же сообщением, что и файл ответов. В анкету фото не вкладываются.</p>
+  </section>
+
+  <section>
+    <div class="num">9. Цены</div>
+    <p class="hint">Напишите цену за одну канистру. Если это название сейчас не продаёте, оставьте поле пустым.</p>
+    <div id="products"></div>
+  </section>
+
+  <section>
+    <div class="num">10. Что ещё сказать</div>
+    <label>Комментарий
+      <textarea data-q="Комментарий"></textarea>
+    </label>
+    <p id="status" role="status"></p>
+  </section>
+</main>
+
+<div class="bar">
+  <button class="primary" type="button" id="download">Скачать ответы</button>
+  <button class="ghost" type="button" id="copy">Скопировать ответы</button>
+</div>
+
+<script>
+const products = [
+  ["Стирка", "Гель SYNERGETIC универсальный, 5 л", "Биоразлагаемый концентрированный гель для стирки SYNERGETIC универсальный 5л"],
+  ["Стирка", "Гель SYNERGETIC 2 в 1 без запаха, 5 л", "Биоразлагаемый гипоаллергенный гель для стирки SYNERGETIC 2 в 1 с пятновыводителем, без запаха, 5л"],
+  ["Стирка", "Гель SYNERGETIC детский, 5 л", "Средство моющее биоразлагаемое для стирки детского белья SYNERGETIC 5л"],
+  ["Стирка", "Гель SYNERGETIC 3 в 1, 5 л", "Биоразлагаемый концентрированный гель для стирки SYNERGETIC 3 IN 1, 5л"],
+  ["Стирка", "Кондиционер SYNERGETIC лавандовое поле, 5 л", "Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: лавандовое поле, 5л"],
+  ["Стирка", "Кондиционер SYNERGETIC аромамагия, 5 л", "Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: аромамагия, 5л"],
+  ["Стирка", "Кондиционер SYNERGETIC райский сад, 5 л", "Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: райский сад, 5л"],
+  ["Стирка", "Кондиционер SYNERGETIC магическая орхидея, 5 л", "Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC Магическая орхидея 5 л"],
+  ["Стирка", "Кондиционер SYNERGETIC бескрайний океан, 5 л", "Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC Бескрайний океан 5 л"],
+  ["Стирка", "Кондиционер SYNERGETIC миндальное молочко, 5 л", "Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: миндальное молочко, 5л"],
+  ["Стирка", "Кондиционер SYNERGETIC Emotions табак-ваниль, 5 л", "Кондиционер для белья концентрированный SYNERGETIC «EMOTIONS» Tobacco-Vanille / Табак-ваниль 5л"],
+  ["Стирка", "Кондиционер SMART FOX цветочная ваниль, 5 л", "Кондиционер для белья SMART FOX Цветочная ваниль, 5л"],
+  ["Посуда", "Гель для посуды SYNERGETIC Pure 0%, 5 л", "Биоразлагаемый гель-бальзам для мытья посуды, детских игрушек SYNERGETIC «Pure 0%» 5л"],
+  ["Посуда", "Гель для посуды SYNERGETIC алоэ, 5 л", "Средство биоразлагаемое для мытья посуды SYNERGETIC с ароматом алоэ, 5л"],
+  ["Посуда", "Гель для посуды SYNERGETIC лимон, 5 л", "Средство биоразлагаемое для мытья посуды SYNERGETIC с ароматом лимона, 5л"]
+];
+
+const box = document.getElementById("products");
+let group = "";
+for (const [section, title, full] of products) {
+  if (section !== group) {
+    group = section;
+    const heading = document.createElement("h2");
+    heading.textContent = section;
+    box.append(heading);
+  }
+  const card = document.createElement("article");
+  card.className = "product";
+  card.dataset.product = full;
+  card.innerHTML = `
+    <h3></h3>
+    <p class="full"></p>
+    <label>Цена за канистру, ₽<input data-field="Цена" type="text" inputmode="numeric"></label>`;
+  card.querySelector("h3").textContent = title;
+  card.querySelector(".full").textContent = full;
+  box.append(card);
+}
+
+function valueOf(node) {
+  if (node.type === "radio") return node.checked ? node.value : "";
+  if (node.type === "checkbox") return node.checked ? node.value : "";
+  return (node.value || "").trim();
+}
+
+function answers() {
+  const lines = [
+    "Анкета для сайта Чистобаза",
+    "Дата: " + new Date().toLocaleString("ru-RU"),
+    "",
+    "Уценка: мятая канистра. Срок годности в порядке. Средство целое.",
+    ""
+  ];
+  const seen = new Set();
+  document.querySelectorAll("[data-q]").forEach((node) => {
+    const key = node.dataset.q;
+    if (node.type === "radio") {
+      if (seen.has(key)) return;
+      seen.add(key);
+      const picked = document.querySelector(`[data-q="${CSS.escape(key)}"]:checked`);
+      lines.push(key + ": " + (picked ? picked.value : "—"));
+      return;
+    }
+    lines.push(key + ": " + (valueOf(node) || "—"));
+  });
+  lines.push("", "Цены");
+  document.querySelectorAll("[data-product]").forEach((card) => {
+    lines.push("");
+    lines.push(card.dataset.product);
+    card.querySelectorAll("[data-field]").forEach((node) => {
+      lines.push("  " + node.dataset.field + ": " + (valueOf(node) || "—"));
+    });
+  });
+  const comment = lines.join("\n");
+  return comment.endsWith("\n") ? comment : comment + "\n";
+}
+
+function setStatus(text) {
+  document.getElementById("status").textContent = text;
+}
+
+document.getElementById("download").addEventListener("click", () => {
+  const file = new Blob([answers()], { type: "text/plain;charset=utf-8" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = "anketa-chistobaza-otvety.txt";
+  link.click();
+  URL.revokeObjectURL(link.href);
+  setStatus("Файл скачан. Пришлите его вместе с фото канистр.");
+});
+
+document.getElementById("copy").addEventListener("click", async () => {
+  const text = answers();
+  try {
+    await navigator.clipboard.writeText(text);
+    setStatus("Ответы скопированы. Вставьте их в письмо или Telegram.");
+  } catch {
+    setStatus("Скопировать не удалось. Нажмите «Скачать ответы».");
+  }
+});
+</script>
+</body>
+</html>

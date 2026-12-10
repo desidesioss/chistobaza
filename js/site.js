@@ -1,4 +1,5 @@
 import { arrivals, categories } from "../data/content.js";
+import { pallets, palletProductId } from "../data/pallets.js";
 import { CATEGORIES, MANAGER_EMAIL, SEGMENTS, VOLUMES } from "../data/options.js";
 import {
   accountFromProfile,
@@ -30,11 +31,15 @@ import {
   writeOrder as writeOrderStorage,
 } from "./local-store.js";
 import { clampPercent } from "./bonuses.js";
+import { initCatalogFilters, initProductDetailToggles } from "./catalog-filters.js";
+import { initCabinetTabs } from "./cabinet-page.js";
+import { initPalletsPage } from "./pallets-page.js";
 import { labelOf } from "./site-account.js";
 import {
   describeQuote,
   formatNumber,
   innError,
+  isPalletProductId,
   linesLaundryMode,
   normalizeInn,
   orderLinesError,
@@ -43,7 +48,7 @@ import {
 
 const storage = browserStorage();
 const LAUNDRY_SLUG = "sredstva-dlya-stirki";
-const LOGGED_TITLE = "Кабинет компании";
+const LOGGED_TITLE = "Текущая заявка";
 
 const PRODUCTS = new Map();
 categories.forEach((category) => {
@@ -55,6 +60,17 @@ categories.forEach((category) => {
       categorySlug: category.slug,
       categoryName: category.name,
     });
+  });
+});
+
+pallets.forEach((pallet) => {
+  const id = palletProductId(pallet.id);
+  PRODUCTS.set(id, {
+    id,
+    name: `Паллет «${pallet.title}»`,
+    pack: `${formatNumber(pallet.priceRub)} ₽ · 1 паллет`,
+    categorySlug: "pallety-opt",
+    categoryName: "Паллеты (опт)",
   });
 });
 
@@ -210,9 +226,14 @@ function renderCalc() {
   const mixLine = document.getElementById("calc-mix");
   const result = document.getElementById("calc-result");
   if (title) title.textContent = described.title;
-  if (detail) detail.textContent = described.detail;
+  if (detail) {
+    detail.textContent = described.detail;
+    detail.hidden = !described.detail;
+  }
   if (bonus) bonus.textContent = described.bonus;
-  if (result) result.className = described.tone === "bad" ? "calc-result calc-result-bad" : "calc-result";
+  if (result) {
+    result.className = described.tone === "bad" ? "calc-result calc-result-bad" : "calc-result";
+  }
   const pallets = document.getElementById("m-pallets");
   const loose = document.getElementById("m-loose");
   const trucks = document.getElementById("m-trucks");
@@ -370,6 +391,7 @@ function renderAccount(account, focus) {
     ["Контакт", account.person],
     ["Телефон", account.phone],
     ["Почта", account.email],
+    ["Адрес доставки", "Не указан — менеджер уточнит при подтверждении заявки"],
     ["Сегмент", labelOf(SEGMENTS, account.segment)],
     ["Ожидаемый объём", labelOf(VOLUMES, account.volume)],
   ];
@@ -394,20 +416,12 @@ function renderAccount(account, focus) {
     : "Заявка хранится в этом браузере и на сервер не отправляется.";
   const actions = document.createElement("div");
   actions.className = "actions";
-  const logout = document.createElement("button");
-  logout.type = "button";
-  logout.className = "btn btn-ghost";
-  logout.textContent = "Выйти из кабинета";
-  logout.addEventListener("click", () => {
-    if (storage) logoutUser(storage);
-    window.location.href = new URL("login/index.html", window.location.href).href;
-  });
   const erase = document.createElement("button");
   erase.type = "button";
   erase.className = "btn btn-ghost";
   erase.textContent = "Стереть черновик заявки";
   erase.addEventListener("click", eraseOrderDraft);
-  actions.append(logout, erase);
+  actions.append(erase);
   accountEl.append(kicker, heading, list, note, actions);
   accountEl.hidden = false;
   if (focus) heading.focus();
@@ -469,14 +483,20 @@ function paint({ resetForm = false, focusAccount = false } = {}) {
     if (cancel) cancel.hidden = true;
     if (submit) submit.textContent = "Зарегистрировать компанию";
     if (title) title.textContent = LOGGED_TITLE;
-    if (lede) lede.textContent = loggedLede(account);
+    if (lede) {
+      lede.textContent = loggedLede(account);
+      lede.hidden = false;
+    }
     renderAccount(account, focusAccount);
   } else if (account && editing) {
     form.hidden = false;
     if (cancel) cancel.hidden = false;
     if (submit) submit.textContent = "Сохранить изменения";
     if (title) title.textContent = "Правка данных компании";
-    if (lede) lede.textContent = loggedLede(account);
+    if (lede) {
+      lede.textContent = loggedLede(account);
+      lede.hidden = false;
+    }
     renderAccount(account, false);
   } else {
     form.hidden = false;
@@ -545,7 +565,22 @@ function orderQuote(order, account) {
       mixError: "",
     };
   }
-  const enriched = order.lines.map((line) => {
+  const catalogLines = order.lines.filter((line) => !isPalletProductId(line.productId));
+  const palletLines = order.lines.filter((line) => isPalletProductId(line.productId));
+  if (palletLines.length && !catalogLines.length) {
+    const titles = palletLines.map((line) => PRODUCTS.get(line.productId)?.name || line.productId);
+    return {
+      title: palletLines.length === 1 ? "Бронь паллета" : "Бронь паллетов",
+      detail: titles.join(". "),
+      metrics: `Паллет в заявке: ${formatNumber(palletLines.length)}`,
+      bonus: "Стоимость по прайсу паллета. Менеджер подтвердит состав и отгрузку.",
+      mix: "",
+      bad: false,
+      described: null,
+      mixError: "",
+    };
+  }
+  const enriched = catalogLines.map((line) => {
     const product = PRODUCTS.get(line.productId);
     return {
       pieces: line.pieces,
@@ -553,7 +588,7 @@ function orderQuote(order, account) {
     };
   });
   const mixError = order.lines.length > 1 ? orderLinesError(order.lines) : "";
-  const described = describeQuote(order.lines.reduce((sum, line) => sum + line.pieces, 0), {
+  const described = describeQuote(catalogLines.reduce((sum, line) => sum + line.pieces, 0), {
     mix: order.lines.length > 1 && !mixError,
     firstOrder: !(account && account.secondOrder),
     registered: Boolean(account),
@@ -999,6 +1034,8 @@ function renderAddStatus() {
       ? `Сейчас в заявке ${formatNumber(total)} шт — отправить менеджеру`
       : "Составить заявку и отправить";
   });
+  const cartCount = document.getElementById("header-cart-count");
+  if (cartCount) cartCount.textContent = formatNumber(total);
 }
 
 function bumpQtyInput(input, delta) {
@@ -1133,6 +1170,9 @@ async function boot() {
   closeMobileNav();
   initCalc();
   initAddToOrder();
+  initCatalogFilters();
+  initProductDetailToggles();
+  initPalletsPage();
   initCabinet();
   const profile = readAccount();
   initCabinetDashboard({
@@ -1154,6 +1194,14 @@ async function boot() {
     paint,
     showAlert,
   });
+  if (kabinetGate && storage && readAccount()) {
+    initCabinetTabs({
+      onLogout: () => {
+        logoutUser(storage);
+        window.location.href = new URL("login/index.html", window.location.href).href;
+      },
+    });
+  }
 }
 
 boot();

@@ -82,9 +82,15 @@ function linePieces(line) {
   return Number.isInteger(pieces) ? pieces : null;
 }
 
+export function isPalletProductId(productId) {
+  return String(productId ?? "").startsWith("pallet-");
+}
+
 function orderKind(lines) {
   if (!Array.isArray(lines) || lines.length === 0) return "empty";
-  if (lines.length === 1) return "single";
+  if (lines.every((line) => isPalletProductId(line.productId))) return "pallets";
+  const catalogLines = lines.filter((line) => !isPalletProductId(line.productId));
+  if (catalogLines.length <= 1) return "single";
   return "mix";
 }
 
@@ -123,10 +129,15 @@ export function orderLinesError(lines) {
   switch (kind) {
     case "empty":
       return "Соберите заявку из каталога: добавьте хотя бы одну позицию.";
+    case "pallets":
+      return "";
     case "single":
       return "";
-    case "mix":
-      return mixLinesError(lines);
+    case "mix": {
+      const catalogLines = lines.filter((line) => !isPalletProductId(line.productId));
+      if (catalogLines.length <= 1) return "";
+      return mixLinesError(catalogLines);
+    }
     default:
       return assertNever(kind);
   }
