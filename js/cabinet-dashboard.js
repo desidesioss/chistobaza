@@ -158,6 +158,22 @@ function renderOrdersTable() {
   wrap.hidden = false;
 
   orders.forEach((order) => {
+    function repeatOrderToCart() {
+      if (!state?.writeOrder) return;
+      const lines = Array.isArray(order.lines) && order.lines.length
+        ? order.lines
+        : [{ productId: "synergetic-gel-universal-5l", pieces: Math.max(50, order.pieces) }];
+      const ok = state.writeOrder({ lines: lines.map((line) => ({ ...line })), comment: "" });
+      if (!ok) {
+        state.showAlert?.("dashboard-alert", ["Браузер не дал сохранить корзину."]);
+        return;
+      }
+      state.showAlert?.("dashboard-alert", [`Состав заказа № ${order.number} скопирован в корзину.`]);
+      state.renderAddStatus?.();
+      const cartUrl = new URL("../korzina/index.html", window.location.href);
+      window.location.href = cartUrl.href;
+    }
+
     const tr = document.createElement("tr");
     [
       order.number,
@@ -165,14 +181,19 @@ function renderOrdersTable() {
       formatNumber(order.pieces),
       formatMoney(order.sumRub),
       order.status,
-      formatPercent(order.individualDiscountPercent),
-      formatPercent(order.cashbackPercent),
-      formatMoney(order.cashbackRub),
     ].forEach((text) => {
       const td = document.createElement("td");
       td.textContent = text;
       tr.append(td);
     });
+    const repeat = document.createElement("td");
+    const repeatBtn = document.createElement("button");
+    repeatBtn.type = "button";
+    repeatBtn.className = "btn btn-ghost btn-repeat-order";
+    repeatBtn.textContent = "В корзину";
+    repeatBtn.addEventListener("click", repeatOrderToCart);
+    repeat.append(repeatBtn);
+    tr.append(repeat);
     tbody.append(tr);
 
     const card = document.createElement("article");
@@ -186,8 +207,6 @@ function renderOrdersTable() {
       ["Штук", formatNumber(order.pieces)],
       ["Сумма", formatMoney(order.sumRub)],
       ["Статус", order.status],
-      ["Инд. скидка", formatPercent(order.individualDiscountPercent)],
-      ["Кэшбэк", `${formatPercent(order.cashbackPercent)}, ${formatMoney(order.cashbackRub)}`],
     ].forEach(([dt, dd]) => {
       const block = document.createElement("div");
       const term = document.createElement("dt");
@@ -197,7 +216,12 @@ function renderOrdersTable() {
       block.append(term, desc);
       dl.append(block);
     });
-    card.append(title, dl);
+    const repeatCard = document.createElement("button");
+    repeatCard.type = "button";
+    repeatCard.className = "btn btn-ghost btn-repeat-order";
+    repeatCard.textContent = "Повторить в корзину";
+    repeatCard.addEventListener("click", repeatOrderToCart);
+    card.append(title, dl, repeatCard);
     cards.append(card);
   });
 }

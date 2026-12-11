@@ -6,6 +6,7 @@ import {
   seedDemoUserIfNeeded,
 } from "./auth-demo.js";
 import { browserStorage } from "./local-store.js";
+import { finishPreorderAfterAuth, preorderProductFromUrl } from "./preorder.js";
 
 function showAlert(id, messages) {
   const box = document.getElementById(id);
@@ -34,8 +35,8 @@ function setInvalid(names) {
   });
 }
 
-function redirectCabinet() {
-  window.location.href = new URL("../index.html", window.location.href).href;
+async function redirectCabinet(storage) {
+  window.location.href = await finishPreorderAfterAuth(storage);
 }
 
 export async function initLoginPage() {
@@ -53,6 +54,15 @@ export async function initLoginPage() {
     hint.textContent = `Демо: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`;
   }
 
+  const preorder = preorderProductFromUrl();
+  if (preorder) {
+    const hint = document.getElementById("preorder-hint");
+    if (hint instanceof HTMLElement) {
+      hint.hidden = false;
+      hint.textContent = `После входа откроем заявку с предзаказом: «${preorder.name}».`;
+    }
+  }
+
   const form = document.getElementById("login-form");
   if (!form) return;
   form.addEventListener("submit", async (event) => {
@@ -66,7 +76,7 @@ export async function initLoginPage() {
     }
     showAlert("form-alert", []);
     setInvalid(new Set());
-    redirectCabinet();
+    await redirectCabinet(storage);
   });
 }
 

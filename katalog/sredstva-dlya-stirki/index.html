@@ -7,6 +7,7 @@
   <meta name="description" content="Гели и кондиционеры SYNERGETIC и SMART FOX в канистрах 5 л для прачечных и отелей. Штука — канистра, заказ от 50 штук, палета 100.">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#f5f5f7">
+  <meta name="view-transition" content="same-origin">
   <link rel="canonical" href="/katalog/sredstva-dlya-stirki/">
   <meta property="og:title" content="Средства для стирки SYNERGETIC оптом — СТОКНИК">
   <meta property="og:description" content="Гели и кондиционеры SYNERGETIC и SMART FOX в канистрах 5 л для прачечных и отелей. Штука — канистра, заказ от 50 штук, палета 100.">
@@ -26,7 +27,7 @@
   <header class="site-header">
     <div class="shell header-main">
       <a class="logo logo-img" href="../../index.html">
-        <img src="../../images/logo-stoknik.svg" alt="СТОКНИК" width="148" height="72" decoding="async" fetchpriority="high">
+        <img src="../../images/logo-stoknik.svg" alt="СТОКНИК" width="220" height="88" decoding="async" fetchpriority="high">
       </a>
       <form class="header-search" role="search" action="../index.html" method="get">
         <span class="header-search-icon"><svg class="header-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
@@ -34,14 +35,15 @@
         <input class="header-search-input" id="catalog-search" type="search" name="q" placeholder="Поиск по каталогу" autocomplete="off" enterkeyhint="search">
       </form>
       <div class="header-actions">
+        <a class="header-contacts" href="../../kontakty/index.html">Контакты</a>
         <a class="header-cabinet" href="../../kabinet/index.html"><svg class="header-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M5 20c1.5-3.5 5-5 7-5s5.5 1.5 7 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Кабинет</span></a>
-        <a class="header-cart btn btn-primary" href="../../kabinet/index.html#order" id="header-cart">
+        <a class="header-cart btn btn-primary" href="../../korzina/index.html" id="header-cart">
           <span>Корзина</span>
           <span class="header-cart-count" id="header-cart-count" aria-label="Штук в корзине">0</span>
         </a>
       </div>
     </div>
-    <nav class="header-nav shell" aria-label="Разделы магазина"><a class="nav-link" href="../index.html" aria-current="page">Каталог</a><a class="nav-link" href="../../pallety-opt/index.html">Паллеты (Опт)</a><a class="nav-link" href="../../aktsii/index.html">Акции</a><a class="nav-link" href="../../postupleniya/index.html">Поступления</a><a class="nav-link" href="../../bonusy/index.html">Бонусы</a><a class="nav-link" href="../../voprosy-otvety/index.html">Вопросы и ответы</a></nav>
+    <nav class="header-nav shell" aria-label="Разделы магазина"><span class="nav-link nav-link--current" aria-current="page">Каталог</span><a class="nav-link" href="../../pallety-opt/index.html">Паллеты (Опт)</a><a class="nav-link" href="../../aktsii/index.html">Акции</a><a class="nav-link" href="../../postupleniya/index.html">Поступления</a><a class="nav-link" href="../../bonusy/index.html">Бонусы</a><a class="nav-link" href="../../voprosy-otvety/index.html">Вопросы и ответы</a></nav>
   </header>
   <main id="content">
     <noscript><p class="shell hint">Калькулятор и кабинет нужен JavaScript.</p></noscript>
@@ -61,299 +63,442 @@
       <span class="visually-hidden">Уценка</span>
       <select class="field-input catalog-filter-input" id="shop-reason-select" aria-label="Причина уценки"><option value="all">Все причины</option><option value="packaging">Повреждена упаковка</option><option value="expiry">Срок годности</option><option value="display">Витринный образец</option><option value="new-stock">Новый сток</option></select>
     </label>
+    <label class="catalog-filter-select">
+      <span class="visually-hidden">Сортировка</span>
+      <select class="field-input catalog-filter-input" id="shop-sort-select" aria-label="Сортировка"><option value="default">По умолчанию</option><option value="price-asc">Цена: по возрастанию</option><option value="price-desc">Цена: по убыванию</option><option value="discount-desc">Скидка: сначала больше</option><option value="stock-desc">Остаток: сначала больше</option></select>
+    </label>
+    <label class="checkline catalog-filter-instock">
+      <input type="checkbox" id="shop-instock-only"> Только в наличии
+    </label>
   </div>
     <p class="hint" id="catalog-empty" hidden>Ничего не найдено</p>
-    <div class="product-grid product-grid--stock" data-catalog-grid><article class="product product--stock" id="synergetic-gel-universal-5l"
+    <div class="product-grid product-grid--stock" data-catalog-grid><article class="product product--stock product--stock-card" id="synergetic-gel-universal-5l"
     data-shop-category="chem"
     data-discount-reason="packaging"
-    data-search="Биоразлагаемый концентрированный гель для стирки SYNERGETIC универсальный 5л Канистра 5 л Упаковка">
-    <button type="button" class="product-stock-media product-stock-open" data-product-detail="product-detail-synergetic-gel-universal-5l" aria-expanded="false" aria-controls="product-detail-synergetic-gel-universal-5l" aria-label="Описание: Биоразлагаемый концентрированный гель для стирки SYNERGETIC универсальный 5л">
-      <span class="stock-badge">−37%</span>
-      <img class="product-thumb" src="../../images/products/synergetic-gel-universal-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async">
-    </button>
+    data-product-pack="Канистра 5 л"
+    data-price-new="624"
+    data-discount-percent="37"
+    data-stock="24"
+    data-search="Биоразлагаемый концентрированный гель для стирки SYNERGETIC универсальный 5л Канистра 5 л">
+  <div class="product-stock-media">
+    <span class="stock-badge">−37%</span>
+    <a class="product-thumb-link" href="synergetic-gel-universal-5l/index.html"><img class="product-thumb" src="../../images/products/synergetic-gel-universal-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async"></a>
+  </div>
     <div class="product-stock-body">
-      <span class="stock-reason">Упаковка</span>
-      <h3 class="product-title">
-        <button type="button" class="product-title-open product-stock-open" data-product-detail="product-detail-synergetic-gel-universal-5l" aria-expanded="false" aria-controls="product-detail-synergetic-gel-universal-5l">Биоразлагаемый концентрированный гель для стирки SYNERGETIC универсальный 5л</button>
-      </h3>
-      <div class="product-prices"><span class="price-old">990 ₽</span><span class="price-new">624 ₽</span></div>
+      <h3 class="product-title"><a class="product-title-link" href="synergetic-gel-universal-5l/index.html">Биоразлагаемый концентрированный гель для стирки SYNERGETIC универсальный 5л</a></h3>
+      <div class="product-card-pills"><div class="product-pills"><span class="product-pill product-pill--muted">Канистра 5 л</span><span class="product-pill product-pill--warn"><svg class="product-pill-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5m0 3h.01M5 19h14L12 4 5 19z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Повреждена упаковка</span></span><span class="product-pill product-pill--stock"><span class="product-pill-dot" aria-hidden="true"></span><span>В наличии: 24 шт</span></span></div></div>
+      <div class="product-price-block" aria-label="Цена"><span class="price-new price-new--hero">624 ₽</span><span class="price-old price-old--hero">990 ₽</span><span class="price-discount-pill">−37%</span></div>
       <form class="add-line stock-buy" method="post" data-product="synergetic-gel-universal-5l">
-      <input type="hidden" name="pieces" value="1">
-      <button class="btn btn-primary btn-buy" type="submit">Купить</button>
+      <div class="product-order-row product-order-row--buy product-order-row--card">
+        <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество">
+          <button class="qty-step" type="button" data-qty-delta="-5" aria-label="Минус 5 штук">−5</button>
+          <label class="visually-hidden" for="card-qty-synergetic-gel-universal-5l">Штук</label>
+          <input class="field-input qty-input" id="card-qty-synergetic-gel-universal-5l" name="pieces" inputmode="numeric" value="50" maxlength="6" autocomplete="off">
+          <button class="qty-step" type="button" data-qty-delta="5" aria-label="Плюс 5 штук">+5</button>
+        </div>
+        <button class="btn btn-primary btn-buy product-order-submit" type="submit">В корзину</button>
+      </div>
       <p class="form-alert stock-buy-alert" id="add-alert-synergetic-gel-universal-5l" role="alert" hidden></p>
     </form>
-      <details class="product-detail" id="product-detail-synergetic-gel-universal-5l">
+      <details class="product-detail product-detail--seo" id="product-detail-synergetic-gel-universal-5l">
         <summary class="visually-hidden">Описание: Биоразлагаемый концентрированный гель для стирки SYNERGETIC универсальный 5л</summary>
         <p>Универсальный гипоаллергенный концентрат для всех типов тканей. Канистра 5 л — одна штука в заявке.</p>
       </details>
     </div>
-  </article><article class="product product--stock" id="synergetic-gel-2v1-bez-zapaha-5l"
+  </article><article class="product product--stock product--stock-card" id="synergetic-gel-2v1-bez-zapaha-5l"
     data-shop-category="chem"
     data-discount-reason="packaging"
-    data-search="Биоразлагаемый гипоаллергенный гель для стирки SYNERGETIC 2 в 1 с пятновыводителем, без запаха, 5л Канистра 5 л Упаковка">
-    <button type="button" class="product-stock-media product-stock-open" data-product-detail="product-detail-synergetic-gel-2v1-bez-zapaha-5l" aria-expanded="false" aria-controls="product-detail-synergetic-gel-2v1-bez-zapaha-5l" aria-label="Описание: Биоразлагаемый гипоаллергенный гель для стирки SYNERGETIC 2 в 1 с пятновыводителем, без запаха, 5л">
-      <span class="stock-badge">−37%</span>
-      <img class="product-thumb" src="../../images/products/synergetic-gel-2v1-bez-zapaha-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async">
-    </button>
+    data-product-pack="Канистра 5 л"
+    data-price-new="580"
+    data-discount-percent="37"
+    data-stock="39"
+    data-search="Биоразлагаемый гипоаллергенный гель для стирки SYNERGETIC 2 в 1 с пятновыводителем, без запаха, 5л Канистра 5 л">
+  <div class="product-stock-media">
+    <span class="stock-badge">−37%</span>
+    <a class="product-thumb-link" href="synergetic-gel-2v1-bez-zapaha-5l/index.html"><img class="product-thumb" src="../../images/products/synergetic-gel-2v1-bez-zapaha-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async"></a>
+  </div>
     <div class="product-stock-body">
-      <span class="stock-reason">Упаковка</span>
-      <h3 class="product-title">
-        <button type="button" class="product-title-open product-stock-open" data-product-detail="product-detail-synergetic-gel-2v1-bez-zapaha-5l" aria-expanded="false" aria-controls="product-detail-synergetic-gel-2v1-bez-zapaha-5l">Биоразлагаемый гипоаллергенный гель для стирки SYNERGETIC 2 в 1 с пятновыводителем, без запаха, 5л</button>
-      </h3>
-      <div class="product-prices"><span class="price-old">920 ₽</span><span class="price-new">580 ₽</span></div>
+      <h3 class="product-title"><a class="product-title-link" href="synergetic-gel-2v1-bez-zapaha-5l/index.html">Биоразлагаемый гипоаллергенный гель для стирки SYNERGETIC 2 в 1 с пятновыводителем, без запаха, 5л</a></h3>
+      <div class="product-card-pills"><div class="product-pills"><span class="product-pill product-pill--muted">Канистра 5 л</span><span class="product-pill product-pill--warn"><svg class="product-pill-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5m0 3h.01M5 19h14L12 4 5 19z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Повреждена упаковка</span></span><span class="product-pill product-pill--stock"><span class="product-pill-dot" aria-hidden="true"></span><span>В наличии: 39 шт</span></span></div></div>
+      <div class="product-price-block" aria-label="Цена"><span class="price-new price-new--hero">580 ₽</span><span class="price-old price-old--hero">920 ₽</span><span class="price-discount-pill">−37%</span></div>
       <form class="add-line stock-buy" method="post" data-product="synergetic-gel-2v1-bez-zapaha-5l">
-      <input type="hidden" name="pieces" value="1">
-      <button class="btn btn-primary btn-buy" type="submit">Купить</button>
+      <div class="product-order-row product-order-row--buy product-order-row--card">
+        <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество">
+          <button class="qty-step" type="button" data-qty-delta="-5" aria-label="Минус 5 штук">−5</button>
+          <label class="visually-hidden" for="card-qty-synergetic-gel-2v1-bez-zapaha-5l">Штук</label>
+          <input class="field-input qty-input" id="card-qty-synergetic-gel-2v1-bez-zapaha-5l" name="pieces" inputmode="numeric" value="50" maxlength="6" autocomplete="off">
+          <button class="qty-step" type="button" data-qty-delta="5" aria-label="Плюс 5 штук">+5</button>
+        </div>
+        <button class="btn btn-primary btn-buy product-order-submit" type="submit">В корзину</button>
+      </div>
       <p class="form-alert stock-buy-alert" id="add-alert-synergetic-gel-2v1-bez-zapaha-5l" role="alert" hidden></p>
     </form>
-      <details class="product-detail" id="product-detail-synergetic-gel-2v1-bez-zapaha-5l">
+      <details class="product-detail product-detail--seo" id="product-detail-synergetic-gel-2v1-bez-zapaha-5l">
         <summary class="visually-hidden">Описание: Биоразлагаемый гипоаллергенный гель для стирки SYNERGETIC 2 в 1 с пятновыводителем, без запаха, 5л</summary>
         <p>Гель 2 в 1 с пятновыводителем, без отдушки. Для чувствительной кожи и детского текстиля по регламенту объекта.</p>
       </details>
     </div>
-  </article><article class="product product--stock" id="synergetic-gel-detskiy-5l"
+  </article><article class="product product--stock product--stock-card" id="synergetic-gel-detskiy-5l"
     data-shop-category="chem"
     data-discount-reason="packaging"
-    data-search="Средство моющее биоразлагаемое для стирки детского белья SYNERGETIC 5л Канистра 5 л Упаковка">
-    <button type="button" class="product-stock-media product-stock-open" data-product-detail="product-detail-synergetic-gel-detskiy-5l" aria-expanded="false" aria-controls="product-detail-synergetic-gel-detskiy-5l" aria-label="Описание: Средство моющее биоразлагаемое для стирки детского белья SYNERGETIC 5л">
-      <span class="stock-badge">−45%</span>
-      <img class="product-thumb" src="../../images/products/synergetic-gel-detskiy-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async">
-    </button>
+    data-product-pack="Канистра 5 л"
+    data-price-new="506"
+    data-discount-percent="45"
+    data-stock="45"
+    data-search="Средство моющее биоразлагаемое для стирки детского белья SYNERGETIC 5л Канистра 5 л">
+  <div class="product-stock-media">
+    <span class="stock-badge">−45%</span>
+    <a class="product-thumb-link" href="synergetic-gel-detskiy-5l/index.html"><img class="product-thumb" src="../../images/products/synergetic-gel-detskiy-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async"></a>
+  </div>
     <div class="product-stock-body">
-      <span class="stock-reason">Упаковка</span>
-      <h3 class="product-title">
-        <button type="button" class="product-title-open product-stock-open" data-product-detail="product-detail-synergetic-gel-detskiy-5l" aria-expanded="false" aria-controls="product-detail-synergetic-gel-detskiy-5l">Средство моющее биоразлагаемое для стирки детского белья SYNERGETIC 5л</button>
-      </h3>
-      <div class="product-prices"><span class="price-old">920 ₽</span><span class="price-new">506 ₽</span></div>
+      <h3 class="product-title"><a class="product-title-link" href="synergetic-gel-detskiy-5l/index.html">Средство моющее биоразлагаемое для стирки детского белья SYNERGETIC 5л</a></h3>
+      <div class="product-card-pills"><div class="product-pills"><span class="product-pill product-pill--muted">Канистра 5 л</span><span class="product-pill product-pill--warn"><svg class="product-pill-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5m0 3h.01M5 19h14L12 4 5 19z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Повреждена упаковка</span></span><span class="product-pill product-pill--stock"><span class="product-pill-dot" aria-hidden="true"></span><span>В наличии: 45 шт</span></span></div></div>
+      <div class="product-price-block" aria-label="Цена"><span class="price-new price-new--hero">506 ₽</span><span class="price-old price-old--hero">920 ₽</span><span class="price-discount-pill">−45%</span></div>
       <form class="add-line stock-buy" method="post" data-product="synergetic-gel-detskiy-5l">
-      <input type="hidden" name="pieces" value="1">
-      <button class="btn btn-primary btn-buy" type="submit">Купить</button>
+      <div class="product-order-row product-order-row--buy product-order-row--card">
+        <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество">
+          <button class="qty-step" type="button" data-qty-delta="-5" aria-label="Минус 5 штук">−5</button>
+          <label class="visually-hidden" for="card-qty-synergetic-gel-detskiy-5l">Штук</label>
+          <input class="field-input qty-input" id="card-qty-synergetic-gel-detskiy-5l" name="pieces" inputmode="numeric" value="50" maxlength="6" autocomplete="off">
+          <button class="qty-step" type="button" data-qty-delta="5" aria-label="Плюс 5 штук">+5</button>
+        </div>
+        <button class="btn btn-primary btn-buy product-order-submit" type="submit">В корзину</button>
+      </div>
       <p class="form-alert stock-buy-alert" id="add-alert-synergetic-gel-detskiy-5l" role="alert" hidden></p>
     </form>
-      <details class="product-detail" id="product-detail-synergetic-gel-detskiy-5l">
+      <details class="product-detail product-detail--seo" id="product-detail-synergetic-gel-detskiy-5l">
         <summary class="visually-hidden">Описание: Средство моющее биоразлагаемое для стирки детского белья SYNERGETIC 5л</summary>
         <p>Линия Pure &amp; Nature, 0+. Без ароматизаторов и красителей на этикетке.</p>
       </details>
     </div>
-  </article><article class="product product--stock" id="synergetic-gel-3v1-5l"
+  </article><article class="product product--stock product--stock-card" id="synergetic-gel-3v1-5l"
     data-shop-category="chem"
     data-discount-reason="packaging"
-    data-search="Биоразлагаемый концентрированный гель для стирки SYNERGETIC 3 IN 1, 5л Канистра 5 л Упаковка">
-    <button type="button" class="product-stock-media product-stock-open" data-product-detail="product-detail-synergetic-gel-3v1-5l" aria-expanded="false" aria-controls="product-detail-synergetic-gel-3v1-5l" aria-label="Описание: Биоразлагаемый концентрированный гель для стирки SYNERGETIC 3 IN 1, 5л">
-      <span class="stock-badge">−41%</span>
-      <img class="product-thumb" src="../../images/products/synergetic-gel-3v1-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async">
-    </button>
+    data-product-pack="Канистра 5 л"
+    data-price-new="460"
+    data-discount-percent="41"
+    data-stock="33"
+    data-search="Биоразлагаемый концентрированный гель для стирки SYNERGETIC 3 IN 1, 5л Канистра 5 л">
+  <div class="product-stock-media">
+    <span class="stock-badge">−41%</span>
+    <a class="product-thumb-link" href="synergetic-gel-3v1-5l/index.html"><img class="product-thumb" src="../../images/products/synergetic-gel-3v1-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async"></a>
+  </div>
     <div class="product-stock-body">
-      <span class="stock-reason">Упаковка</span>
-      <h3 class="product-title">
-        <button type="button" class="product-title-open product-stock-open" data-product-detail="product-detail-synergetic-gel-3v1-5l" aria-expanded="false" aria-controls="product-detail-synergetic-gel-3v1-5l">Биоразлагаемый концентрированный гель для стирки SYNERGETIC 3 IN 1, 5л</button>
-      </h3>
-      <div class="product-prices"><span class="price-old">780 ₽</span><span class="price-new">460 ₽</span></div>
+      <h3 class="product-title"><a class="product-title-link" href="synergetic-gel-3v1-5l/index.html">Биоразлагаемый концентрированный гель для стирки SYNERGETIC 3 IN 1, 5л</a></h3>
+      <div class="product-card-pills"><div class="product-pills"><span class="product-pill product-pill--muted">Канистра 5 л</span><span class="product-pill product-pill--warn"><svg class="product-pill-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5m0 3h.01M5 19h14L12 4 5 19z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Повреждена упаковка</span></span><span class="product-pill product-pill--stock"><span class="product-pill-dot" aria-hidden="true"></span><span>В наличии: 33 шт</span></span></div></div>
+      <div class="product-price-block" aria-label="Цена"><span class="price-new price-new--hero">460 ₽</span><span class="price-old price-old--hero">780 ₽</span><span class="price-discount-pill">−41%</span></div>
       <form class="add-line stock-buy" method="post" data-product="synergetic-gel-3v1-5l">
-      <input type="hidden" name="pieces" value="1">
-      <button class="btn btn-primary btn-buy" type="submit">Купить</button>
+      <div class="product-order-row product-order-row--buy product-order-row--card">
+        <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество">
+          <button class="qty-step" type="button" data-qty-delta="-5" aria-label="Минус 5 штук">−5</button>
+          <label class="visually-hidden" for="card-qty-synergetic-gel-3v1-5l">Штук</label>
+          <input class="field-input qty-input" id="card-qty-synergetic-gel-3v1-5l" name="pieces" inputmode="numeric" value="50" maxlength="6" autocomplete="off">
+          <button class="qty-step" type="button" data-qty-delta="5" aria-label="Плюс 5 штук">+5</button>
+        </div>
+        <button class="btn btn-primary btn-buy product-order-submit" type="submit">В корзину</button>
+      </div>
       <p class="form-alert stock-buy-alert" id="add-alert-synergetic-gel-3v1-5l" role="alert" hidden></p>
     </form>
-      <details class="product-detail" id="product-detail-synergetic-gel-3v1-5l">
+      <details class="product-detail product-detail--seo" id="product-detail-synergetic-gel-3v1-5l">
         <summary class="visually-hidden">Описание: Биоразлагаемый концентрированный гель для стирки SYNERGETIC 3 IN 1, 5л</summary>
         <p>Гель 3 в 1 с пятновыводителем, аромат «Магическая орхидея» на упаковке.</p>
       </details>
     </div>
-  </article><article class="product product--stock" id="synergetic-kond-lavandovoe-pole-5l"
+  </article><article class="product product--stock product--stock-card" id="synergetic-kond-lavandovoe-pole-5l"
     data-shop-category="chem"
     data-discount-reason="packaging"
-    data-search="Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: лавандовое поле, 5л Канистра 5 л Упаковка">
-    <button type="button" class="product-stock-media product-stock-open" data-product-detail="product-detail-synergetic-kond-lavandovoe-pole-5l" aria-expanded="false" aria-controls="product-detail-synergetic-kond-lavandovoe-pole-5l" aria-label="Описание: Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: лавандовое поле, 5л">
-      <span class="stock-badge">−29%</span>
-      <img class="product-thumb" src="../../images/products/synergetic-kond-lavandovoe-pole-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async">
-    </button>
+    data-product-pack="Канистра 5 л"
+    data-price-new="703"
+    data-discount-percent="29"
+    data-stock="45"
+    data-search="Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: лавандовое поле, 5л Канистра 5 л">
+  <div class="product-stock-media">
+    <span class="stock-badge">−29%</span>
+    <a class="product-thumb-link" href="synergetic-kond-lavandovoe-pole-5l/index.html"><img class="product-thumb" src="../../images/products/synergetic-kond-lavandovoe-pole-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async"></a>
+  </div>
     <div class="product-stock-body">
-      <span class="stock-reason">Упаковка</span>
-      <h3 class="product-title">
-        <button type="button" class="product-title-open product-stock-open" data-product-detail="product-detail-synergetic-kond-lavandovoe-pole-5l" aria-expanded="false" aria-controls="product-detail-synergetic-kond-lavandovoe-pole-5l">Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: лавандовое поле, 5л</button>
-      </h3>
-      <div class="product-prices"><span class="price-old">990 ₽</span><span class="price-new">703 ₽</span></div>
+      <h3 class="product-title"><a class="product-title-link" href="synergetic-kond-lavandovoe-pole-5l/index.html">Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: лавандовое поле, 5л</a></h3>
+      <div class="product-card-pills"><div class="product-pills"><span class="product-pill product-pill--muted">Канистра 5 л</span><span class="product-pill product-pill--warn"><svg class="product-pill-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5m0 3h.01M5 19h14L12 4 5 19z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Повреждена упаковка</span></span><span class="product-pill product-pill--stock"><span class="product-pill-dot" aria-hidden="true"></span><span>В наличии: 45 шт</span></span></div></div>
+      <div class="product-price-block" aria-label="Цена"><span class="price-new price-new--hero">703 ₽</span><span class="price-old price-old--hero">990 ₽</span><span class="price-discount-pill">−29%</span></div>
       <form class="add-line stock-buy" method="post" data-product="synergetic-kond-lavandovoe-pole-5l">
-      <input type="hidden" name="pieces" value="1">
-      <button class="btn btn-primary btn-buy" type="submit">Купить</button>
+      <div class="product-order-row product-order-row--buy product-order-row--card">
+        <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество">
+          <button class="qty-step" type="button" data-qty-delta="-5" aria-label="Минус 5 штук">−5</button>
+          <label class="visually-hidden" for="card-qty-synergetic-kond-lavandovoe-pole-5l">Штук</label>
+          <input class="field-input qty-input" id="card-qty-synergetic-kond-lavandovoe-pole-5l" name="pieces" inputmode="numeric" value="50" maxlength="6" autocomplete="off">
+          <button class="qty-step" type="button" data-qty-delta="5" aria-label="Плюс 5 штук">+5</button>
+        </div>
+        <button class="btn btn-primary btn-buy product-order-submit" type="submit">В корзину</button>
+      </div>
       <p class="form-alert stock-buy-alert" id="add-alert-synergetic-kond-lavandovoe-pole-5l" role="alert" hidden></p>
     </form>
-      <details class="product-detail" id="product-detail-synergetic-kond-lavandovoe-pole-5l">
+      <details class="product-detail product-detail--seo" id="product-detail-synergetic-kond-lavandovoe-pole-5l">
         <summary class="visually-hidden">Описание: Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: лавандовое поле, 5л</summary>
         <p>Кондиционер с ароматом лавандового поля. Отдельная позиция в микс-палете рядом с гелем.</p>
       </details>
     </div>
-  </article><article class="product product--stock" id="synergetic-kond-aromamagiya-5l"
+  </article><article class="product product--stock product--stock-card" id="synergetic-kond-aromamagiya-5l"
     data-shop-category="chem"
     data-discount-reason="packaging"
-    data-search="Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: аромамагия, 5л Канистра 5 л Упаковка">
-    <button type="button" class="product-stock-media product-stock-open" data-product-detail="product-detail-synergetic-kond-aromamagiya-5l" aria-expanded="false" aria-controls="product-detail-synergetic-kond-aromamagiya-5l" aria-label="Описание: Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: аромамагия, 5л">
-      <span class="stock-badge">−45%</span>
-      <img class="product-thumb" src="../../images/products/synergetic-kond-aromamagiya-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async">
-    </button>
+    data-product-pack="Канистра 5 л"
+    data-price-new="468"
+    data-discount-percent="45"
+    data-stock="33"
+    data-search="Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: аромамагия, 5л Канистра 5 л">
+  <div class="product-stock-media">
+    <span class="stock-badge">−45%</span>
+    <a class="product-thumb-link" href="synergetic-kond-aromamagiya-5l/index.html"><img class="product-thumb" src="../../images/products/synergetic-kond-aromamagiya-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async"></a>
+  </div>
     <div class="product-stock-body">
-      <span class="stock-reason">Упаковка</span>
-      <h3 class="product-title">
-        <button type="button" class="product-title-open product-stock-open" data-product-detail="product-detail-synergetic-kond-aromamagiya-5l" aria-expanded="false" aria-controls="product-detail-synergetic-kond-aromamagiya-5l">Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: аромамагия, 5л</button>
-      </h3>
-      <div class="product-prices"><span class="price-old">850 ₽</span><span class="price-new">468 ₽</span></div>
+      <h3 class="product-title"><a class="product-title-link" href="synergetic-kond-aromamagiya-5l/index.html">Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: аромамагия, 5л</a></h3>
+      <div class="product-card-pills"><div class="product-pills"><span class="product-pill product-pill--muted">Канистра 5 л</span><span class="product-pill product-pill--warn"><svg class="product-pill-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5m0 3h.01M5 19h14L12 4 5 19z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Повреждена упаковка</span></span><span class="product-pill product-pill--stock"><span class="product-pill-dot" aria-hidden="true"></span><span>В наличии: 33 шт</span></span></div></div>
+      <div class="product-price-block" aria-label="Цена"><span class="price-new price-new--hero">468 ₽</span><span class="price-old price-old--hero">850 ₽</span><span class="price-discount-pill">−45%</span></div>
       <form class="add-line stock-buy" method="post" data-product="synergetic-kond-aromamagiya-5l">
-      <input type="hidden" name="pieces" value="1">
-      <button class="btn btn-primary btn-buy" type="submit">Купить</button>
+      <div class="product-order-row product-order-row--buy product-order-row--card">
+        <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество">
+          <button class="qty-step" type="button" data-qty-delta="-5" aria-label="Минус 5 штук">−5</button>
+          <label class="visually-hidden" for="card-qty-synergetic-kond-aromamagiya-5l">Штук</label>
+          <input class="field-input qty-input" id="card-qty-synergetic-kond-aromamagiya-5l" name="pieces" inputmode="numeric" value="50" maxlength="6" autocomplete="off">
+          <button class="qty-step" type="button" data-qty-delta="5" aria-label="Плюс 5 штук">+5</button>
+        </div>
+        <button class="btn btn-primary btn-buy product-order-submit" type="submit">В корзину</button>
+      </div>
       <p class="form-alert stock-buy-alert" id="add-alert-synergetic-kond-aromamagiya-5l" role="alert" hidden></p>
     </form>
-      <details class="product-detail" id="product-detail-synergetic-kond-aromamagiya-5l">
+      <details class="product-detail product-detail--seo" id="product-detail-synergetic-kond-aromamagiya-5l">
         <summary class="visually-hidden">Описание: Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: аромамагия, 5л</summary>
         <p>Розово-ароматная линия «Аромамагия». Канистра 5 л — одна штука.</p>
       </details>
     </div>
-  </article><article class="product product--stock" id="synergetic-kond-rayskiy-sad-5l"
+  </article><article class="product product--stock product--stock-card" id="synergetic-kond-rayskiy-sad-5l"
     data-shop-category="chem"
     data-discount-reason="packaging"
-    data-search="Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: райский сад, 5л Канистра 5 л Упаковка">
-    <button type="button" class="product-stock-media product-stock-open" data-product-detail="product-detail-synergetic-kond-rayskiy-sad-5l" aria-expanded="false" aria-controls="product-detail-synergetic-kond-rayskiy-sad-5l" aria-label="Описание: Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: райский сад, 5л">
-      <span class="stock-badge">−45%</span>
-      <img class="product-thumb" src="../../images/products/synergetic-kond-rayskiy-sad-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async">
-    </button>
+    data-product-pack="Канистра 5 л"
+    data-price-new="468"
+    data-discount-percent="45"
+    data-stock="33"
+    data-search="Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: райский сад, 5л Канистра 5 л">
+  <div class="product-stock-media">
+    <span class="stock-badge">−45%</span>
+    <a class="product-thumb-link" href="synergetic-kond-rayskiy-sad-5l/index.html"><img class="product-thumb" src="../../images/products/synergetic-kond-rayskiy-sad-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async"></a>
+  </div>
     <div class="product-stock-body">
-      <span class="stock-reason">Упаковка</span>
-      <h3 class="product-title">
-        <button type="button" class="product-title-open product-stock-open" data-product-detail="product-detail-synergetic-kond-rayskiy-sad-5l" aria-expanded="false" aria-controls="product-detail-synergetic-kond-rayskiy-sad-5l">Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: райский сад, 5л</button>
-      </h3>
-      <div class="product-prices"><span class="price-old">850 ₽</span><span class="price-new">468 ₽</span></div>
+      <h3 class="product-title"><a class="product-title-link" href="synergetic-kond-rayskiy-sad-5l/index.html">Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: райский сад, 5л</a></h3>
+      <div class="product-card-pills"><div class="product-pills"><span class="product-pill product-pill--muted">Канистра 5 л</span><span class="product-pill product-pill--warn"><svg class="product-pill-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5m0 3h.01M5 19h14L12 4 5 19z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Повреждена упаковка</span></span><span class="product-pill product-pill--stock"><span class="product-pill-dot" aria-hidden="true"></span><span>В наличии: 33 шт</span></span></div></div>
+      <div class="product-price-block" aria-label="Цена"><span class="price-new price-new--hero">468 ₽</span><span class="price-old price-old--hero">850 ₽</span><span class="price-discount-pill">−45%</span></div>
       <form class="add-line stock-buy" method="post" data-product="synergetic-kond-rayskiy-sad-5l">
-      <input type="hidden" name="pieces" value="1">
-      <button class="btn btn-primary btn-buy" type="submit">Купить</button>
+      <div class="product-order-row product-order-row--buy product-order-row--card">
+        <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество">
+          <button class="qty-step" type="button" data-qty-delta="-5" aria-label="Минус 5 штук">−5</button>
+          <label class="visually-hidden" for="card-qty-synergetic-kond-rayskiy-sad-5l">Штук</label>
+          <input class="field-input qty-input" id="card-qty-synergetic-kond-rayskiy-sad-5l" name="pieces" inputmode="numeric" value="50" maxlength="6" autocomplete="off">
+          <button class="qty-step" type="button" data-qty-delta="5" aria-label="Плюс 5 штук">+5</button>
+        </div>
+        <button class="btn btn-primary btn-buy product-order-submit" type="submit">В корзину</button>
+      </div>
       <p class="form-alert stock-buy-alert" id="add-alert-synergetic-kond-rayskiy-sad-5l" role="alert" hidden></p>
     </form>
-      <details class="product-detail" id="product-detail-synergetic-kond-rayskiy-sad-5l">
+      <details class="product-detail product-detail--seo" id="product-detail-synergetic-kond-rayskiy-sad-5l">
         <summary class="visually-hidden">Описание: Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: райский сад, 5л</summary>
         <p>Зелёная линия «Райский сад». Для полотенец и белья, где важна мягкость после сушки.</p>
       </details>
     </div>
-  </article><article class="product product--stock" id="synergetic-kond-magicheskaya-orhideya-5l"
+  </article><article class="product product--stock product--stock-card" id="synergetic-kond-magicheskaya-orhideya-5l"
     data-shop-category="chem"
     data-discount-reason="packaging"
-    data-search="Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC Магическая орхидея 5 л Канистра 5 л Упаковка">
-    <button type="button" class="product-stock-media product-stock-open" data-product-detail="product-detail-synergetic-kond-magicheskaya-orhideya-5l" aria-expanded="false" aria-controls="product-detail-synergetic-kond-magicheskaya-orhideya-5l" aria-label="Описание: Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC Магическая орхидея 5 л">
-      <span class="stock-badge">−45%</span>
-      <img class="product-thumb" src="../../images/products/synergetic-kond-magicheskaya-orhideya-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async">
-    </button>
+    data-product-pack="Канистра 5 л"
+    data-price-new="525"
+    data-discount-percent="45"
+    data-stock="36"
+    data-search="Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC Магическая орхидея 5 л Канистра 5 л">
+  <div class="product-stock-media">
+    <span class="stock-badge">−45%</span>
+    <a class="product-thumb-link" href="synergetic-kond-magicheskaya-orhideya-5l/index.html"><img class="product-thumb" src="../../images/products/synergetic-kond-magicheskaya-orhideya-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async"></a>
+  </div>
     <div class="product-stock-body">
-      <span class="stock-reason">Упаковка</span>
-      <h3 class="product-title">
-        <button type="button" class="product-title-open product-stock-open" data-product-detail="product-detail-synergetic-kond-magicheskaya-orhideya-5l" aria-expanded="false" aria-controls="product-detail-synergetic-kond-magicheskaya-orhideya-5l">Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC Магическая орхидея 5 л</button>
-      </h3>
-      <div class="product-prices"><span class="price-old">955 ₽</span><span class="price-new">525 ₽</span></div>
+      <h3 class="product-title"><a class="product-title-link" href="synergetic-kond-magicheskaya-orhideya-5l/index.html">Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC Магическая орхидея 5 л</a></h3>
+      <div class="product-card-pills"><div class="product-pills"><span class="product-pill product-pill--muted">Канистра 5 л</span><span class="product-pill product-pill--warn"><svg class="product-pill-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5m0 3h.01M5 19h14L12 4 5 19z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Повреждена упаковка</span></span><span class="product-pill product-pill--stock"><span class="product-pill-dot" aria-hidden="true"></span><span>В наличии: 36 шт</span></span></div></div>
+      <div class="product-price-block" aria-label="Цена"><span class="price-new price-new--hero">525 ₽</span><span class="price-old price-old--hero">955 ₽</span><span class="price-discount-pill">−45%</span></div>
       <form class="add-line stock-buy" method="post" data-product="synergetic-kond-magicheskaya-orhideya-5l">
-      <input type="hidden" name="pieces" value="1">
-      <button class="btn btn-primary btn-buy" type="submit">Купить</button>
+      <div class="product-order-row product-order-row--buy product-order-row--card">
+        <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество">
+          <button class="qty-step" type="button" data-qty-delta="-5" aria-label="Минус 5 штук">−5</button>
+          <label class="visually-hidden" for="card-qty-synergetic-kond-magicheskaya-orhideya-5l">Штук</label>
+          <input class="field-input qty-input" id="card-qty-synergetic-kond-magicheskaya-orhideya-5l" name="pieces" inputmode="numeric" value="50" maxlength="6" autocomplete="off">
+          <button class="qty-step" type="button" data-qty-delta="5" aria-label="Плюс 5 штук">+5</button>
+        </div>
+        <button class="btn btn-primary btn-buy product-order-submit" type="submit">В корзину</button>
+      </div>
       <p class="form-alert stock-buy-alert" id="add-alert-synergetic-kond-magicheskaya-orhideya-5l" role="alert" hidden></p>
     </form>
-      <details class="product-detail" id="product-detail-synergetic-kond-magicheskaya-orhideya-5l">
+      <details class="product-detail product-detail--seo" id="product-detail-synergetic-kond-magicheskaya-orhideya-5l">
         <summary class="visually-hidden">Описание: Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC Магическая орхидея 5 л</summary>
         <p>Кондиционер с ароматом магической орхидеи. Не путать с гелем 3 в 1 того же аромата — это другая позиция.</p>
       </details>
     </div>
-  </article><article class="product product--stock" id="synergetic-kond-beskrayniy-okean-5l"
+  </article><article class="product product--stock product--stock-card" id="synergetic-kond-beskrayniy-okean-5l"
     data-shop-category="chem"
     data-discount-reason="packaging"
-    data-search="Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC Бескрайний океан 5 л Канистра 5 л Упаковка">
-    <button type="button" class="product-stock-media product-stock-open" data-product-detail="product-detail-synergetic-kond-beskrayniy-okean-5l" aria-expanded="false" aria-controls="product-detail-synergetic-kond-beskrayniy-okean-5l" aria-label="Описание: Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC Бескрайний океан 5 л">
-      <span class="stock-badge">−45%</span>
-      <img class="product-thumb" src="../../images/products/synergetic-kond-beskrayniy-okean-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async">
-    </button>
+    data-product-pack="Канистра 5 л"
+    data-price-new="429"
+    data-discount-percent="45"
+    data-stock="48"
+    data-search="Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC Бескрайний океан 5 л Канистра 5 л">
+  <div class="product-stock-media">
+    <span class="stock-badge">−45%</span>
+    <a class="product-thumb-link" href="synergetic-kond-beskrayniy-okean-5l/index.html"><img class="product-thumb" src="../../images/products/synergetic-kond-beskrayniy-okean-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async"></a>
+  </div>
     <div class="product-stock-body">
-      <span class="stock-reason">Упаковка</span>
-      <h3 class="product-title">
-        <button type="button" class="product-title-open product-stock-open" data-product-detail="product-detail-synergetic-kond-beskrayniy-okean-5l" aria-expanded="false" aria-controls="product-detail-synergetic-kond-beskrayniy-okean-5l">Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC Бескрайний океан 5 л</button>
-      </h3>
-      <div class="product-prices"><span class="price-old">780 ₽</span><span class="price-new">429 ₽</span></div>
+      <h3 class="product-title"><a class="product-title-link" href="synergetic-kond-beskrayniy-okean-5l/index.html">Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC Бескрайний океан 5 л</a></h3>
+      <div class="product-card-pills"><div class="product-pills"><span class="product-pill product-pill--muted">Канистра 5 л</span><span class="product-pill product-pill--warn"><svg class="product-pill-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5m0 3h.01M5 19h14L12 4 5 19z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Повреждена упаковка</span></span><span class="product-pill product-pill--stock"><span class="product-pill-dot" aria-hidden="true"></span><span>В наличии: 48 шт</span></span></div></div>
+      <div class="product-price-block" aria-label="Цена"><span class="price-new price-new--hero">429 ₽</span><span class="price-old price-old--hero">780 ₽</span><span class="price-discount-pill">−45%</span></div>
       <form class="add-line stock-buy" method="post" data-product="synergetic-kond-beskrayniy-okean-5l">
-      <input type="hidden" name="pieces" value="1">
-      <button class="btn btn-primary btn-buy" type="submit">Купить</button>
+      <div class="product-order-row product-order-row--buy product-order-row--card">
+        <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество">
+          <button class="qty-step" type="button" data-qty-delta="-5" aria-label="Минус 5 штук">−5</button>
+          <label class="visually-hidden" for="card-qty-synergetic-kond-beskrayniy-okean-5l">Штук</label>
+          <input class="field-input qty-input" id="card-qty-synergetic-kond-beskrayniy-okean-5l" name="pieces" inputmode="numeric" value="50" maxlength="6" autocomplete="off">
+          <button class="qty-step" type="button" data-qty-delta="5" aria-label="Плюс 5 штук">+5</button>
+        </div>
+        <button class="btn btn-primary btn-buy product-order-submit" type="submit">В корзину</button>
+      </div>
       <p class="form-alert stock-buy-alert" id="add-alert-synergetic-kond-beskrayniy-okean-5l" role="alert" hidden></p>
     </form>
-      <details class="product-detail" id="product-detail-synergetic-kond-beskrayniy-okean-5l">
+      <details class="product-detail product-detail--seo" id="product-detail-synergetic-kond-beskrayniy-okean-5l">
         <summary class="visually-hidden">Описание: Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC Бескрайний океан 5 л</summary>
         <p>Свежий морской аромат на этикетке. Канистра 5 л, от 50 штук в заказе.</p>
       </details>
     </div>
-  </article><article class="product product--stock" id="synergetic-kond-mindalnoe-molochko-5l"
+  </article><article class="product product--stock product--stock-card" id="synergetic-kond-mindalnoe-molochko-5l"
     data-shop-category="chem"
     data-discount-reason="packaging"
-    data-search="Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: миндальное молочко, 5л Канистра 5 л Упаковка">
-    <button type="button" class="product-stock-media product-stock-open" data-product-detail="product-detail-synergetic-kond-mindalnoe-molochko-5l" aria-expanded="false" aria-controls="product-detail-synergetic-kond-mindalnoe-molochko-5l" aria-label="Описание: Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: миндальное молочко, 5л">
-      <span class="stock-badge">−37%</span>
-      <img class="product-thumb" src="../../images/products/synergetic-kond-mindalnoe-molochko-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async">
-    </button>
+    data-product-pack="Канистра 5 л"
+    data-price-new="536"
+    data-discount-percent="37"
+    data-stock="27"
+    data-search="Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: миндальное молочко, 5л Канистра 5 л">
+  <div class="product-stock-media">
+    <span class="stock-badge">−37%</span>
+    <a class="product-thumb-link" href="synergetic-kond-mindalnoe-molochko-5l/index.html"><img class="product-thumb" src="../../images/products/synergetic-kond-mindalnoe-molochko-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async"></a>
+  </div>
     <div class="product-stock-body">
-      <span class="stock-reason">Упаковка</span>
-      <h3 class="product-title">
-        <button type="button" class="product-title-open product-stock-open" data-product-detail="product-detail-synergetic-kond-mindalnoe-molochko-5l" aria-expanded="false" aria-controls="product-detail-synergetic-kond-mindalnoe-molochko-5l">Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: миндальное молочко, 5л</button>
-      </h3>
-      <div class="product-prices"><span class="price-old">850 ₽</span><span class="price-new">536 ₽</span></div>
+      <h3 class="product-title"><a class="product-title-link" href="synergetic-kond-mindalnoe-molochko-5l/index.html">Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: миндальное молочко, 5л</a></h3>
+      <div class="product-card-pills"><div class="product-pills"><span class="product-pill product-pill--muted">Канистра 5 л</span><span class="product-pill product-pill--warn"><svg class="product-pill-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5m0 3h.01M5 19h14L12 4 5 19z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Повреждена упаковка</span></span><span class="product-pill product-pill--stock"><span class="product-pill-dot" aria-hidden="true"></span><span>В наличии: 27 шт</span></span></div></div>
+      <div class="product-price-block" aria-label="Цена"><span class="price-new price-new--hero">536 ₽</span><span class="price-old price-old--hero">850 ₽</span><span class="price-discount-pill">−37%</span></div>
       <form class="add-line stock-buy" method="post" data-product="synergetic-kond-mindalnoe-molochko-5l">
-      <input type="hidden" name="pieces" value="1">
-      <button class="btn btn-primary btn-buy" type="submit">Купить</button>
+      <div class="product-order-row product-order-row--buy product-order-row--card">
+        <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество">
+          <button class="qty-step" type="button" data-qty-delta="-5" aria-label="Минус 5 штук">−5</button>
+          <label class="visually-hidden" for="card-qty-synergetic-kond-mindalnoe-molochko-5l">Штук</label>
+          <input class="field-input qty-input" id="card-qty-synergetic-kond-mindalnoe-molochko-5l" name="pieces" inputmode="numeric" value="50" maxlength="6" autocomplete="off">
+          <button class="qty-step" type="button" data-qty-delta="5" aria-label="Плюс 5 штук">+5</button>
+        </div>
+        <button class="btn btn-primary btn-buy product-order-submit" type="submit">В корзину</button>
+      </div>
       <p class="form-alert stock-buy-alert" id="add-alert-synergetic-kond-mindalnoe-molochko-5l" role="alert" hidden></p>
     </form>
-      <details class="product-detail" id="product-detail-synergetic-kond-mindalnoe-molochko-5l">
+      <details class="product-detail product-detail--seo" id="product-detail-synergetic-kond-mindalnoe-molochko-5l">
         <summary class="visually-hidden">Описание: Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: миндальное молочко, 5л</summary>
         <p>Тёплый аромат миндального молочка. В заявке — отдельная строка от гелей стирки.</p>
       </details>
     </div>
-  </article><article class="product product--stock" id="synergetic-kond-emotions-tabak-vanil-5l"
+  </article><article class="product product--stock product--stock-card" id="synergetic-kond-emotions-tabak-vanil-5l"
     data-shop-category="chem"
     data-discount-reason="packaging"
-    data-search="Кондиционер для белья концентрированный SYNERGETIC «EMOTIONS» Tobacco-Vanille / Табак-ваниль 5л Канистра 5 л Упаковка">
-    <button type="button" class="product-stock-media product-stock-open" data-product-detail="product-detail-synergetic-kond-emotions-tabak-vanil-5l" aria-expanded="false" aria-controls="product-detail-synergetic-kond-emotions-tabak-vanil-5l" aria-label="Описание: Кондиционер для белья концентрированный SYNERGETIC «EMOTIONS» Tobacco-Vanille / Табак-ваниль 5л">
-      <span class="stock-badge">−29%</span>
-      <img class="product-thumb" src="../../images/products/synergetic-kond-emotions-tabak-vanil-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async">
-    </button>
+    data-product-pack="Канистра 5 л"
+    data-price-new="653"
+    data-discount-percent="29"
+    data-stock="33"
+    data-search="Кондиционер для белья концентрированный SYNERGETIC «EMOTIONS» Tobacco-Vanille / Табак-ваниль 5л Канистра 5 л">
+  <div class="product-stock-media">
+    <span class="stock-badge">−29%</span>
+    <a class="product-thumb-link" href="synergetic-kond-emotions-tabak-vanil-5l/index.html"><img class="product-thumb" src="../../images/products/synergetic-kond-emotions-tabak-vanil-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async"></a>
+  </div>
     <div class="product-stock-body">
-      <span class="stock-reason">Упаковка</span>
-      <h3 class="product-title">
-        <button type="button" class="product-title-open product-stock-open" data-product-detail="product-detail-synergetic-kond-emotions-tabak-vanil-5l" aria-expanded="false" aria-controls="product-detail-synergetic-kond-emotions-tabak-vanil-5l">Кондиционер для белья концентрированный SYNERGETIC «EMOTIONS» Tobacco-Vanille / Табак-ваниль 5л</button>
-      </h3>
-      <div class="product-prices"><span class="price-old">920 ₽</span><span class="price-new">653 ₽</span></div>
+      <h3 class="product-title"><a class="product-title-link" href="synergetic-kond-emotions-tabak-vanil-5l/index.html">Кондиционер для белья концентрированный SYNERGETIC «EMOTIONS» Tobacco-Vanille / Табак-ваниль 5л</a></h3>
+      <div class="product-card-pills"><div class="product-pills"><span class="product-pill product-pill--muted">Канистра 5 л</span><span class="product-pill product-pill--warn"><svg class="product-pill-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5m0 3h.01M5 19h14L12 4 5 19z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Повреждена упаковка</span></span><span class="product-pill product-pill--stock"><span class="product-pill-dot" aria-hidden="true"></span><span>В наличии: 33 шт</span></span></div></div>
+      <div class="product-price-block" aria-label="Цена"><span class="price-new price-new--hero">653 ₽</span><span class="price-old price-old--hero">920 ₽</span><span class="price-discount-pill">−29%</span></div>
       <form class="add-line stock-buy" method="post" data-product="synergetic-kond-emotions-tabak-vanil-5l">
-      <input type="hidden" name="pieces" value="1">
-      <button class="btn btn-primary btn-buy" type="submit">Купить</button>
+      <div class="product-order-row product-order-row--buy product-order-row--card">
+        <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество">
+          <button class="qty-step" type="button" data-qty-delta="-5" aria-label="Минус 5 штук">−5</button>
+          <label class="visually-hidden" for="card-qty-synergetic-kond-emotions-tabak-vanil-5l">Штук</label>
+          <input class="field-input qty-input" id="card-qty-synergetic-kond-emotions-tabak-vanil-5l" name="pieces" inputmode="numeric" value="50" maxlength="6" autocomplete="off">
+          <button class="qty-step" type="button" data-qty-delta="5" aria-label="Плюс 5 штук">+5</button>
+        </div>
+        <button class="btn btn-primary btn-buy product-order-submit" type="submit">В корзину</button>
+      </div>
       <p class="form-alert stock-buy-alert" id="add-alert-synergetic-kond-emotions-tabak-vanil-5l" role="alert" hidden></p>
     </form>
-      <details class="product-detail" id="product-detail-synergetic-kond-emotions-tabak-vanil-5l">
+      <details class="product-detail product-detail--seo" id="product-detail-synergetic-kond-emotions-tabak-vanil-5l">
         <summary class="visually-hidden">Описание: Кондиционер для белья концентрированный SYNERGETIC «EMOTIONS» Tobacco-Vanille / Табак-ваниль 5л</summary>
         <p>Парфюмированная линия Aroma Emotions, табак-ваниль. Канистра 5 л — одна штука.</p>
       </details>
     </div>
-  </article><article class="product product--stock" id="smart-fox-kond-tsvetochnaya-vanil-5l"
+  </article><article class="product product--stock product--stock-card" id="smart-fox-kond-tsvetochnaya-vanil-5l"
     data-shop-category="chem"
     data-discount-reason="packaging"
-    data-search="Кондиционер для белья SMART FOX Цветочная ваниль, 5л Канистра 5 л Упаковка">
-    <button type="button" class="product-stock-media product-stock-open" data-product-detail="product-detail-smart-fox-kond-tsvetochnaya-vanil-5l" aria-expanded="false" aria-controls="product-detail-smart-fox-kond-tsvetochnaya-vanil-5l" aria-label="Описание: Кондиционер для белья SMART FOX Цветочная ваниль, 5л">
-      <span class="stock-badge">−41%</span>
-      <img class="product-thumb" src="../../images/products/smart-fox-kond-tsvetochnaya-vanil-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async">
-    </button>
+    data-product-pack="Канистра 5 л"
+    data-price-new="481"
+    data-discount-percent="41"
+    data-stock="24"
+    data-search="Кондиционер для белья SMART FOX Цветочная ваниль, 5л Канистра 5 л">
+  <div class="product-stock-media">
+    <span class="stock-badge">−41%</span>
+    <a class="product-thumb-link" href="smart-fox-kond-tsvetochnaya-vanil-5l/index.html"><img class="product-thumb" src="../../images/products/smart-fox-kond-tsvetochnaya-vanil-5l-front.jpg" alt="" width="320" height="320" loading="lazy" decoding="async"></a>
+  </div>
     <div class="product-stock-body">
-      <span class="stock-reason">Упаковка</span>
-      <h3 class="product-title">
-        <button type="button" class="product-title-open product-stock-open" data-product-detail="product-detail-smart-fox-kond-tsvetochnaya-vanil-5l" aria-expanded="false" aria-controls="product-detail-smart-fox-kond-tsvetochnaya-vanil-5l">Кондиционер для белья SMART FOX Цветочная ваниль, 5л</button>
-      </h3>
-      <div class="product-prices"><span class="price-old">815 ₽</span><span class="price-new">481 ₽</span></div>
+      <h3 class="product-title"><a class="product-title-link" href="smart-fox-kond-tsvetochnaya-vanil-5l/index.html">Кондиционер для белья SMART FOX Цветочная ваниль, 5л</a></h3>
+      <div class="product-card-pills"><div class="product-pills"><span class="product-pill product-pill--muted">Канистра 5 л</span><span class="product-pill product-pill--warn"><svg class="product-pill-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5m0 3h.01M5 19h14L12 4 5 19z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Повреждена упаковка</span></span><span class="product-pill product-pill--stock"><span class="product-pill-dot" aria-hidden="true"></span><span>В наличии: 24 шт</span></span></div></div>
+      <div class="product-price-block" aria-label="Цена"><span class="price-new price-new--hero">481 ₽</span><span class="price-old price-old--hero">815 ₽</span><span class="price-discount-pill">−41%</span></div>
       <form class="add-line stock-buy" method="post" data-product="smart-fox-kond-tsvetochnaya-vanil-5l">
-      <input type="hidden" name="pieces" value="1">
-      <button class="btn btn-primary btn-buy" type="submit">Купить</button>
+      <div class="product-order-row product-order-row--buy product-order-row--card">
+        <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество">
+          <button class="qty-step" type="button" data-qty-delta="-5" aria-label="Минус 5 штук">−5</button>
+          <label class="visually-hidden" for="card-qty-smart-fox-kond-tsvetochnaya-vanil-5l">Штук</label>
+          <input class="field-input qty-input" id="card-qty-smart-fox-kond-tsvetochnaya-vanil-5l" name="pieces" inputmode="numeric" value="50" maxlength="6" autocomplete="off">
+          <button class="qty-step" type="button" data-qty-delta="5" aria-label="Плюс 5 штук">+5</button>
+        </div>
+        <button class="btn btn-primary btn-buy product-order-submit" type="submit">В корзину</button>
+      </div>
       <p class="form-alert stock-buy-alert" id="add-alert-smart-fox-kond-tsvetochnaya-vanil-5l" role="alert" hidden></p>
     </form>
-      <details class="product-detail" id="product-detail-smart-fox-kond-tsvetochnaya-vanil-5l">
+      <details class="product-detail product-detail--seo" id="product-detail-smart-fox-kond-tsvetochnaya-vanil-5l">
         <summary class="visually-hidden">Описание: Кондиционер для белья SMART FOX Цветочная ваниль, 5л</summary>
         <p>Парфюмированный кондиционер SMART FOX, цветочная ваниль. Чёрная канистра 5 л в учёте — как и белая SYNERGETIC.</p>
       </details>
     </div>
   </article></div>
   </div></section>
-  <section class="section section--quiet"><div class="shell shell--narrow"><div class="fold-block"><h3 class="fold-heading">Ближайшие партии</h3><ul class="quiet-arrivals"><li><time datetime="2026-12-02">2 декабря 2026</time><strong><a href="index.html#synergetic-gel-universal-5l">Биоразлагаемый концентрированный гель для стирки SYNERGETIC универсальный 5л</a></strong><span>Канистра 5 л, 1 800 шт</span></li><li><time datetime="2026-12-06">6 декабря 2026</time><strong><a href="index.html#synergetic-gel-3v1-5l">Биоразлагаемый концентрированный гель для стирки SYNERGETIC 3 IN 1, 5л</a></strong><span>Канистра 5 л, 3 000 шт</span></li><li><time datetime="2026-12-11">11 декабря 2026</time><strong><a href="index.html#synergetic-kond-lavandovoe-pole-5l">Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: лавандовое поле, 5л</a></strong><span>Канистра 5 л, 1 200 шт</span></li><li><time datetime="2026-12-18">18 декабря 2026</time><strong><a href="index.html#synergetic-kond-magicheskaya-orhideya-5l">Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC Магическая орхидея 5 л</a></strong><span>Канистра 5 л, 700 шт</span></li></ul></div></div></section>
+  <section class="section section--quiet"><div class="shell shell--narrow"><div class="fold-block"><h3 class="fold-heading">Ближайшие партии</h3><ul class="quiet-arrivals"><li class="arrival-row">
+    <div class="arrival-row-body">
+      <time datetime="2026-12-02">2 декабря 2026</time>
+      <strong><a href="synergetic-gel-universal-5l/index.html">Биоразлагаемый концентрированный гель для стирки SYNERGETIC универсальный 5л</a></strong>
+      <span>Канистра 5 л, 1 800 шт</span>
+    </div>
+    <button type="button" class="btn btn-primary arrival-preorder" data-preorder="synergetic-gel-universal-5l" data-register-href="../../kabinet/register/index.html?preorder=synergetic-gel-universal-5l">Предзаказ</button>
+  </li><li class="arrival-row">
+    <div class="arrival-row-body">
+      <time datetime="2026-12-06">6 декабря 2026</time>
+      <strong><a href="synergetic-gel-3v1-5l/index.html">Биоразлагаемый концентрированный гель для стирки SYNERGETIC 3 IN 1, 5л</a></strong>
+      <span>Канистра 5 л, 3 000 шт</span>
+    </div>
+    <button type="button" class="btn btn-primary arrival-preorder" data-preorder="synergetic-gel-3v1-5l" data-register-href="../../kabinet/register/index.html?preorder=synergetic-gel-3v1-5l">Предзаказ</button>
+  </li><li class="arrival-row">
+    <div class="arrival-row-body">
+      <time datetime="2026-12-11">11 декабря 2026</time>
+      <strong><a href="synergetic-kond-lavandovoe-pole-5l/index.html">Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC: лавандовое поле, 5л</a></strong>
+      <span>Канистра 5 л, 1 200 шт</span>
+    </div>
+    <button type="button" class="btn btn-primary arrival-preorder" data-preorder="synergetic-kond-lavandovoe-pole-5l" data-register-href="../../kabinet/register/index.html?preorder=synergetic-kond-lavandovoe-pole-5l">Предзаказ</button>
+  </li><li class="arrival-row">
+    <div class="arrival-row-body">
+      <time datetime="2026-12-18">18 декабря 2026</time>
+      <strong><a href="synergetic-kond-magicheskaya-orhideya-5l/index.html">Биоразлагаемый кондиционер-ополаскиватель для белья SYNERGETIC Магическая орхидея 5 л</a></strong>
+      <span>Канистра 5 л, 700 шт</span>
+    </div>
+    <button type="button" class="btn btn-primary arrival-preorder" data-preorder="synergetic-kond-magicheskaya-orhideya-5l" data-register-href="../../kabinet/register/index.html?preorder=synergetic-kond-magicheskaya-orhideya-5l">Предзаказ</button>
+  </li></ul></div></div></section>
   <section class="section section--after"><div class="shell shell--narrow">
     <ul class="chip-list chip-list--compact"><li><a href="../../klienty/oteli/index.html">Отели</a></li><li><a href="../../klienty/gostinitsy/index.html">Гостиницы</a></li><li><a href="../../klienty/himchistki/index.html">Химчистки</a></li><li><a href="../../klienty/prachechnye-samoobsluzhivaniya/index.html">Прачечные самообслуживания</a></li></ul>
     <h2 class="page-faq-heading">Справка</h2>
@@ -365,6 +510,7 @@
     <div class="shell footer-grid">
       <div>
         <p class="logo">СТОКНИК</p>
+        <p class="hint footer-lede"><a href="../../kak-zakazat/index.html">Как заказать</a> · <a href="../../korzina/index.html">Корзина</a></p>
       </div>
       <nav aria-label="Каталог">
         <p class="kicker">Каталог</p>
@@ -375,14 +521,27 @@
         <ul>
           <li><a href="../../klienty/index.html">Типы объектов</a></li>
           <li><a href="../../pallety-opt/index.html">Паллеты (опт)</a></li>
+          <li><a href="../../postupleniya/index.html">Поступления</a></li>
+          <li><a href="../../aktsii/index.html">Акции</a></li>
+          <li><a href="../../bonusy/index.html">Бонусы</a></li>
+          <li><a href="../../dostavka/index.html">Доставка</a></li>
+          <li><a href="../../oplata/index.html">Оплата</a></li>
+          <li><a href="../../kontakty/index.html">Контакты</a></li>
           <li><a href="../../voprosy-otvety/index.html">Вопросы и ответы</a></li>
+          <li><a href="../../dokumenty/index.html">Документы</a></li>
           <li><a href="../../kabinet/index.html">Кабинет</a></li>
-          <li><a href="../../dannye/index.html">Данные заявки</a></li>
           <li><a href="../../karta-sayta/index.html">Карта сайта</a></li>
         </ul>
       </nav>
     </div>
   </footer>
+  <h2 class="visually-hidden" id="mobile-cart-label">Быстрый переход</h2>
+  <div class="mobile-cart-bar" aria-labelledby="mobile-cart-label">
+    <a class="mobile-cart-bar-link btn btn-primary" href="../../korzina/index.html" id="mobile-cart-link">
+      <span>Корзина</span>
+      <span class="header-cart-count" id="mobile-cart-count" aria-label="Штук в корзине">0</span>
+    </a>
+  </div>
   <script type="module" src="../../js/site.js"></script>
 </body>
 </html>

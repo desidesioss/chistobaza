@@ -1,5 +1,6 @@
 import { DEMO_MODE_BANNER_TEXT, registerUser, seedDemoUserIfNeeded } from "./auth-demo.js";
 import { browserStorage } from "./local-store.js";
+import { finishPreorderAfterAuth, initPreorderRegisterHint } from "./preorder.js";
 
 function showAlert(id, messages) {
   const box = document.getElementById(id);
@@ -38,6 +39,8 @@ export async function initRegisterPage() {
     banner.hidden = false;
   }
 
+  initPreorderRegisterHint();
+
   const form = document.getElementById("register-form");
   if (!form) return;
   form.addEventListener("submit", async (event) => {
@@ -66,7 +69,7 @@ export async function initRegisterPage() {
       showAlert("form-alert", result.errors.map(([, message]) => message));
       return;
     }
-    window.location.href = new URL("../index.html", window.location.href).href;
+    window.location.href = await finishPreorderAfterAuth(storage);
   });
 }
 

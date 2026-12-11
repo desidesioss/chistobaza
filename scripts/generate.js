@@ -22,8 +22,15 @@ import {
   SITE_NAME,
   SITE_ORG_DESCRIPTION,
 } from "../data/site.js";
-import { cabinetBonusTiers } from "../data/cabinetBonuses.js";
 import { mockOrders } from "../data/orders.js";
+import { DISCOUNT_REASONS } from "../data/shop.js";
+import {
+  DELIVERY_FAQ,
+  DOCUMENTS_SECTIONS,
+  HOW_TO_ORDER_STEPS,
+  PAYMENT_FAQ,
+  SITE_CONTACT,
+} from "../data/info-pages.js";
 import { formatNumber, MIN_ORDER, PALLET, TRUCK_PALLETS } from "../js/pricing.js";
 import {
   absUrl,
@@ -31,6 +38,7 @@ import {
   breadcrumbLd,
   cabinetDashboardMarkup,
   calculatorMarkup,
+  cartPageMarkup,
   catalogToolbarMarkup,
   demoModeBannerMarkup,
   loginFormMarkup,
@@ -40,6 +48,7 @@ import {
   pageHero,
   pageHref,
   renderPage,
+  stepsList,
 } from "./layout.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -89,10 +98,33 @@ function faqLd(items) {
   };
 }
 
+function productRecord(product) {
+  if (product.category) return product;
+  return products.get(product.id) || product;
+}
+
+function productPageDir(product) {
+  const row = productRecord(product);
+  return `katalog/${row.category.slug}/${row.id}`;
+}
+
+function discountReasonLabel(reason) {
+  const row = DISCOUNT_REASONS.find((item) => item.id === reason);
+  return row && row.id !== "all" ? row.label : "";
+}
+
 function arrivalItem(dir, arrival) {
   const product = productById(arrival.productId);
-  const href = `${pageHref(dir, `katalog/${product.category.slug}`)}#${product.id}`;
-  return `<li><time datetime="${e(arrival.iso)}">${e(ruDate(arrival.iso))}</time><strong><a href="${e(href)}">${e(product.name)}</a></strong><span>${e(product.pack)}, ${e(formatNumber(arrival.qty))} шт</span></li>`;
+  const href = pageHref(dir, productPageDir(product));
+  const registerHref = `${pageHref(dir, "kabinet/register")}?preorder=${encodeURIComponent(arrival.productId)}`;
+  return `<li class="arrival-row">
+    <div class="arrival-row-body">
+      <time datetime="${e(arrival.iso)}">${e(ruDate(arrival.iso))}</time>
+      <strong><a href="${e(href)}">${e(product.name)}</a></strong>
+      <span>${e(product.pack)}, ${e(formatNumber(arrival.qty))} шт</span>
+    </div>
+    <button type="button" class="btn btn-primary arrival-preorder" data-preorder="${e(arrival.productId)}" data-register-href="${e(registerHref)}">Предзаказ</button>
+  </li>`;
 }
 
 function arrivalList(dir, list) {
@@ -123,49 +155,121 @@ function formatRub(value) {
   return `${e(formatNumber(value))} ₽`;
 }
 
-function productThumb(dir, product) {
+function documentTitle(label) {
+  const suffix = ` — ${SITE_NAME}`;
+  const max = 80;
+  const full = `${label}${suffix}`;
+  if (full.length <= max) return full;
+  const room = max - suffix.length - 1;
+  return `${label.slice(0, Math.max(12, room))}…${suffix}`;
+}
+
+const PILL_WARN_SVG = `<svg class="product-pill-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5m0 3h.01M5 19h14L12 4 5 19z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+function productPillsHtml(product) {
+  const reasonLabel = discountReasonLabel(product.discountReason);
+  const stock = Number(product.stock) || 0;
+  const pack = product.pack
+    ? `<span class="product-pill product-pill--muted">${e(product.pack)}</span>`
+    : "";
+  const reason = reasonLabel
+    ? `<span class="product-pill product-pill--warn">${PILL_WARN_SVG}<span>${e(reasonLabel)}</span></span>`
+    : "";
+  const stockPill = stock > 0
+    ? `<span class="product-pill product-pill--stock"><span class="product-pill-dot" aria-hidden="true"></span><span>В наличии: ${e(formatNumber(stock))} шт</span></span>`
+    : `<span class="product-pill product-pill--out">Нет на складе</span>`;
+  return `<div class="product-pills">${pack}${reason}${stockPill}</div>`;
+}
+
+function productPriceBlockHtml(product) {
+  const disc = product.discountPercent > 0
+    ? `<span class="price-discount-pill">−${e(String(product.discountPercent))}%</span>`
+    : "";
+  const oldPrice = product.priceOld ? `<span class="price-old price-old--hero">${formatRub(product.priceOld)}</span>` : "";
+  const newPrice = product.priceNew ? `<span class="price-new price-new--hero">${formatRub(product.priceNew)}</span>` : "";
+  return `<div class="product-price-block" aria-label="Цена">${newPrice}${oldPrice}${disc}</div>`;
+}
+
+function productGalleryMarkup(dir, product) {
+  if (!product.imageFront) {
+    return `<div class="product-gallery product-gallery--empty"><p class="hint">Фото готовим к публикации</p></div>`;
+  }
+  const front = assetHref(dir, product.imageFront);
+  const back = product.imageBack ? assetHref(dir, product.imageBack) : null;
+  const alt = e(product.name);
+  const shots = [{ src: front, label: "этикетка" }];
+  if (back) shots.push({ src: back, label: "состав и применение" });
+  const thumbs = shots.map((shot, index) => {
+    const shotAlt = `${product.name} — ${shot.label}`;
+    return `<li><button type="button" class="product-gallery__thumb${index === 0 ? " is-active" : ""}" data-gallery-src="${e(shot.src)}" data-gallery-alt="${e(shotAlt)}" aria-label="Фото ${index + 1}: ${e(shot.label)}"><img src="${e(shot.src)}" alt="" width="64" height="64" loading="lazy" decoding="async"></button></li>`;
+  }).join("");
+  return `<figure class="product-gallery" aria-label="Фото товара">
+    <div class="product-gallery__stage">
+      <img class="product-gallery__main product-gallery__main-img" src="${e(front)}" alt="${alt} — этикетка" width="480" height="480" decoding="async" fetchpriority="high">
+    </div>
+    <ul class="product-gallery__thumbs">${thumbs}</ul>
+  </figure>`;
+}
+
+function productThumb(dir, product, productHref) {
+  const href = e(productHref);
   if (product.imageFront) {
     const src = assetHref(dir, product.imageFront);
-    return `<img class="product-thumb" src="${e(src)}" alt="" width="320" height="320" loading="lazy" decoding="async">`;
+    return `<a class="product-thumb-link" href="${href}"><img class="product-thumb" src="${e(src)}" alt="" width="320" height="320" loading="lazy" decoding="async"></a>`;
   }
-  return `<div class="product-thumb product-thumb--empty" aria-hidden="true"><span>Фото</span></div>`;
+  return `<a class="product-thumb-link product-thumb-link--empty" href="${href}"><span class="visually-hidden">${e(product.name)}</span><span class="product-thumb product-thumb--empty" aria-hidden="true">Фото</span></a>`;
 }
 
 function stockBuyForm(dir, product) {
   const id = product.id;
+  const stock = Number(product.stock) || 0;
+  const outOfStock = stock <= 0;
+  if (outOfStock) {
+  return `<div class="stock-buy stock-buy--empty">
+      <p class="stock-buy-hint">Нет на складе</p>
+      <a class="btn btn-ghost btn-buy" href="${e(pageHref(dir, "postupleniya"))}">Смотреть поступления</a>
+    </div>`;
+  }
   return `<form class="add-line stock-buy" method="post" data-product="${e(id)}">
-      <input type="hidden" name="pieces" value="1">
-      <button class="btn btn-primary btn-buy" type="submit">Купить</button>
+      <div class="product-order-row product-order-row--buy product-order-row--card">
+        <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество">
+          <button class="qty-step" type="button" data-qty-delta="-5" aria-label="Минус 5 штук">−5</button>
+          <label class="visually-hidden" for="card-qty-${e(id)}">Штук</label>
+          <input class="field-input qty-input" id="card-qty-${e(id)}" name="pieces" inputmode="numeric" value="${e(String(MIN_ORDER))}" maxlength="6" autocomplete="off">
+          <button class="qty-step" type="button" data-qty-delta="5" aria-label="Плюс 5 штук">+5</button>
+        </div>
+        <button class="btn btn-primary btn-buy product-order-submit" type="submit">В корзину</button>
+      </div>
       <p class="form-alert stock-buy-alert" id="add-alert-${e(id)}" role="alert" hidden></p>
     </form>`;
 }
 
 function productCard(dir, product) {
-  const searchBlob = `${product.name} ${product.pack} ${product.discountLabel || ""}`.trim();
+  product = productRecord(product);
+  const searchBlob = `${product.name} ${product.pack}`.trim();
   const badge = product.discountPercent > 0 ? `<span class="stock-badge">−${e(String(product.discountPercent))}%</span>` : "";
-  const reason = product.discountLabel
-    ? `<span class="stock-reason">${e(product.discountLabel)}</span>`
-    : "";
-  const oldPrice = product.priceOld ? `<span class="price-old">${formatRub(product.priceOld)}</span>` : "";
-  const newPrice = product.priceNew ? `<span class="price-new">${formatRub(product.priceNew)}</span>` : "";
   const detailId = `product-detail-${product.id}`;
   const detailLabel = e(`Описание: ${product.name}`);
-  return `<article class="product product--stock" id="${e(product.id)}"
+  const productHref = pageHref(dir, productPageDir(product));
+  const stock = Number(product.stock) || 0;
+  return `<article class="product product--stock product--stock-card" id="${e(product.id)}"
     data-shop-category="${e(product.shopCategory || "")}"
     data-discount-reason="${e(product.discountReason || "")}"
+    data-product-pack="${e(product.pack || "")}"
+    data-price-new="${e(String(product.priceNew || 0))}"
+    data-discount-percent="${e(String(product.discountPercent || 0))}"
+    data-stock="${e(String(stock))}"
     data-search="${e(searchBlob)}">
-    <button type="button" class="product-stock-media product-stock-open" data-product-detail="${e(detailId)}" aria-expanded="false" aria-controls="${e(detailId)}" aria-label="${detailLabel}">
-      ${badge}
-      ${productThumb(dir, product)}
-    </button>
+  <div class="product-stock-media">
+    ${badge}
+    ${productThumb(dir, product, productHref)}
+  </div>
     <div class="product-stock-body">
-      ${reason}
-      <h3 class="product-title">
-        <button type="button" class="product-title-open product-stock-open" data-product-detail="${e(detailId)}" aria-expanded="false" aria-controls="${e(detailId)}">${e(product.name)}</button>
-      </h3>
-      <div class="product-prices">${oldPrice}${newPrice}</div>
+      <h3 class="product-title"><a class="product-title-link" href="${e(productHref)}">${e(product.name)}</a></h3>
+      <div class="product-card-pills">${productPillsHtml(product)}</div>
+      ${productPriceBlockHtml(product)}
       ${stockBuyForm(dir, product)}
-      <details class="product-detail" id="${e(detailId)}">
+      <details class="product-detail product-detail--seo" id="${e(detailId)}">
         <summary class="visually-hidden">${detailLabel}</summary>
         <p>${e(product.text)}</p>
       </details>
@@ -208,8 +312,13 @@ function homeHeroMarkup() {
   </section>`;
 }
 
+function productHasPhotos(product) {
+  if (!product.imageFront || !product.imageBack) return false;
+  return fs.existsSync(path.join(root, product.imageFront)) && fs.existsSync(path.join(root, product.imageBack));
+}
+
 function allProductsList() {
-  return categories.flatMap((category) => category.products.map((product) => product));
+  return categories.flatMap((category) => category.products.filter(productHasPhotos));
 }
 
 function homePopularProducts() {
@@ -304,6 +413,120 @@ function formatPalletRub(value) {
   return `${e(formatNumber(value))} ₽`;
 }
 
+function palletVideoPosterFile(videoFile) {
+  return videoFile.replace(/^videos\//, "images/").replace(/\.mp4$/i, "-poster.jpg");
+}
+
+function palletMediaItems(dir, pallet) {
+  const images = Array.isArray(pallet.images) ? pallet.images : [];
+  const videos = Array.isArray(pallet.videos) ? pallet.videos : [];
+  const items = images.map((file, index) => ({
+    type: "image",
+    src: assetHref(dir, file),
+    alt: `Паллет «${pallet.title}» — фото ${index + 1}`,
+  }));
+  videos.forEach((file, index) => {
+    const posterFile = palletVideoPosterFile(file);
+    const poster = fs.existsSync(path.join(root, posterFile)) ? assetHref(dir, posterFile) : null;
+    items.push({
+      type: "video",
+      src: assetHref(dir, file),
+      poster,
+      alt: `Видео паллета «${pallet.title}», ${index + 1}`,
+    });
+  });
+  return items;
+}
+
+function palletMediaCountLabel(imageCount, videoCount) {
+  const parts = [];
+  if (imageCount) parts.push(`${formatNumber(imageCount)} фото`);
+  if (videoCount) parts.push(`${formatNumber(videoCount)} видео`);
+  return parts.join(", ");
+}
+
+function palletMediaCoverMarkup(dir, pallet) {
+  const images = Array.isArray(pallet.images) ? pallet.images : [];
+  const videos = Array.isArray(pallet.videos) ? pallet.videos : [];
+  if (!images.length && !videos.length) return "";
+  const cover = images.length
+    ? `<img class="pallet-media-cover" src="${e(assetHref(dir, images[0]))}" alt="" width="640" height="480" loading="lazy" decoding="async">`
+    : `<span class="pallet-media-cover pallet-media-cover--video" aria-hidden="true">Видео</span>`;
+  const count = palletMediaCountLabel(images.length, videos.length);
+  return { cover, count };
+}
+
+function palletMediaTeaser(dir, pallet, { href = "", dialog = false } = {}) {
+  const pack = palletMediaCoverMarkup(dir, pallet);
+  if (!pack) return "";
+  const { cover, count } = pack;
+  const label = `Фото и видео паллета «${pallet.title}» (${count})`;
+  if (href) {
+    return `<div class="pallet-media-teaser">
+    <a class="pallet-media-open pallet-media-open--page" href="${e(href)}" aria-label="${e(label)}">
+      ${cover}
+      <span class="pallet-media-count">${e(count)}</span>
+    </a>
+  </div>`;
+  }
+  if (dialog) {
+    return `<div class="pallet-media-teaser">
+    <button type="button" class="pallet-media-open" data-pallet-media="${e(pallet.id)}" aria-label="${e(`Открыть ${label.toLowerCase()}`)}">
+      ${cover}
+      <span class="pallet-media-count">${e(count)}</span>
+    </button>
+  </div>`;
+  }
+  return "";
+}
+
+function palletGalleryFirstSlideHtml(item) {
+  if (item.type === "video") {
+    const poster = item.poster ? ` poster="${e(item.poster)}"` : "";
+    return `<div class="pallet-media-slide"><div class="pallet-media-video-wrap"><video class="pallet-media-stage-video" controls playsinline preload="metadata"${poster} aria-label="${e(item.alt || "Видео паллета")}"><source src="${e(item.src)}" type="video/mp4"></video></div></div>`;
+  }
+  return `<div class="pallet-media-slide"><img class="pallet-media-stage-img" src="${e(item.src)}" alt="${e(item.alt || "")}" width="640" height="480" decoding="async"></div>`;
+}
+
+function formatPalletGalleryCounter(items, itemIndex = 0) {
+  const item = items[itemIndex];
+  if (!item) return "";
+  const photos = items.filter((entry) => entry.type === "image");
+  const videos = items.filter((entry) => entry.type === "video");
+  if (item.type === "video") {
+    const videoIndex = videos.indexOf(item) + 1;
+    return `Видео ${videoIndex} из ${videos.length}`;
+  }
+  const photoIndex = photos.indexOf(item) + 1;
+  return `Фото ${photoIndex} из ${photos.length}`;
+}
+
+function palletInlineGalleryMarkup(dir, pallet) {
+  const items = palletMediaItems(dir, pallet);
+  if (!items.length) return "";
+  const thumbs = items.map((item, index) => {
+    const active = index === 0 ? " is-active" : "";
+    if (item.type === "video") {
+      const thumbSrc = item.poster || item.src;
+      return `<li><button type="button" class="pallet-gallery__thumb pallet-gallery__thumb--video${active}" data-pallet-slide="${index}" aria-label="${e(item.alt)}"><img src="${e(thumbSrc)}" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="pallet-gallery__thumb-play" aria-hidden="true"></span></button></li>`;
+    }
+    return `<li><button type="button" class="pallet-gallery__thumb${active}" data-pallet-slide="${index}" aria-label="${e(item.alt)}"><img src="${e(item.src)}" alt="" width="64" height="64" loading="lazy" decoding="async"></button></li>`;
+  }).join("");
+  const disabled = items.length <= 1 ? " disabled" : "";
+  const counterText = formatPalletGalleryCounter(items, 0);
+  return `<figure class="pallet-gallery" data-pallet-gallery="${e(pallet.id)}" data-pallet-slide="0" aria-label="Фото и видео паллета">
+    <p class="pallet-gallery__counter" data-pallet-counter aria-live="polite">${e(counterText)}</p>
+    <div class="pallet-gallery__stage pallet-gallery__stage--${e(items[0].type)}" data-pallet-stage>
+      ${palletGalleryFirstSlideHtml(items[0])}
+    </div>
+    <div class="pallet-gallery__nav" role="group" aria-label="Листать медиа">
+      <button type="button" class="btn btn-ghost pallet-gallery__step" data-pallet-prev${disabled}>Назад</button>
+      <button type="button" class="btn btn-ghost pallet-gallery__step" data-pallet-next${disabled}>Дальше</button>
+    </div>
+    <ul class="pallet-gallery__thumbs">${thumbs}</ul>
+  </figure>`;
+}
+
 function palletCard(dir, pallet) {
   const pid = palletProductId(pallet.id);
   const preview = pallet.composition.slice(0, 5);
@@ -320,20 +543,27 @@ function palletCard(dir, pallet) {
     : "";
   const previewHtml = preview.map((line) => `<li>${e(line)}</li>`).join("");
   const moreHtml = extra > 0 ? `<li class="pallet-preview-more">Ещё ${e(formatNumber(extra))} в составе</li>` : "";
+  const hasMedia = palletMediaItems(dir, pallet).length > 0;
+  const mediaButton = hasMedia
+    ? `<button type="button" class="btn btn-ghost pallet-open-media" data-pallet-media="${e(pallet.id)}">Фото и видео</button>`
+    : "";
+  const palletHref = pageHref(dir, palletPageDir(pallet));
   return `<article class="pallet-card" data-pallet-id="${e(pallet.id)}">
     <header class="pallet-card-head">
-      <h2 class="pallet-card-title">Паллет «${e(pallet.title)}»</h2>
+      <h2 class="pallet-card-title"><a href="${e(palletHref)}">Паллет «${e(pallet.title)}»</a></h2>
       <p class="pallet-card-status">${e(pallet.status)}</p>
     </header>
+    ${palletMediaTeaser(dir, pallet, { href: palletHref })}
     <p class="pallet-card-price">${formatPalletRub(pallet.priceRub)}</p>
     ${unitsLine}
     ${avgLine}
     <ul class="pallet-preview">${previewHtml}${moreHtml}</ul>
     <div class="pallet-card-actions">
+      ${mediaButton}
       <button type="button" class="btn btn-ghost pallet-open-composition" data-pallet-open="${e(pallet.id)}">Весь состав</button>
       <form class="add-line pallet-reserve" method="post" data-product="${e(pid)}">
         <input type="hidden" name="pieces" value="1">
-        <button class="btn btn-primary" type="submit">Забронировать паллет</button>
+        <button class="btn btn-primary" type="submit">В корзину</button>
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
@@ -345,6 +575,15 @@ function palletsBody() {
   const cards = pallets.map((pallet) => palletCard(dir, pallet)).join("");
   const compositionJson = JSON.stringify(
     pallets.map((pallet) => ({ id: pallet.id, title: pallet.title, composition: pallet.composition })),
+  ).replace(/</g, "\\u003c");
+  const mediaJson = JSON.stringify(
+    pallets
+      .map((pallet) => ({
+        id: pallet.id,
+        title: pallet.title,
+        items: palletMediaItems(dir, pallet),
+      }))
+      .filter((entry) => entry.items.length > 0),
   ).replace(/</g, "\\u003c");
   return `${pageHero({
     dir,
@@ -369,7 +608,25 @@ function palletsBody() {
       <ul class="pallet-dialog-list" id="pallet-dialog-list"></ul>
     </div>
   </dialog>
-  <script type="application/json" id="pallets-composition-data">${compositionJson}</script>`;
+  <dialog class="pallet-dialog pallet-media-dialog" id="pallet-media-dialog" aria-labelledby="pallet-media-dialog-title">
+    <div class="pallet-dialog-panel pallet-media-panel">
+      <header class="pallet-dialog-head">
+        <h2 class="pallet-dialog-title" id="pallet-media-dialog-title">Фото и видео паллета</h2>
+        <button type="button" class="pallet-dialog-close" id="pallet-media-dialog-close" aria-label="Закрыть">×</button>
+      </header>
+      <div class="pallet-media-stage-wrap">
+        <p class="pallet-media-counter" id="pallet-media-counter" aria-live="polite"></p>
+        <div class="pallet-media-stage" id="pallet-media-stage"></div>
+        <div class="pallet-media-nav">
+          <button type="button" class="btn btn-ghost" id="pallet-media-prev">Назад</button>
+          <button type="button" class="btn btn-ghost" id="pallet-media-next">Дальше</button>
+        </div>
+      </div>
+      <ul class="pallet-media-thumbs" id="pallet-media-thumbs" aria-label="Миниатюры"></ul>
+    </div>
+  </dialog>
+  <script type="application/json" id="pallets-composition-data">${compositionJson}</script>
+  <script type="application/json" id="pallets-media-data">${mediaJson}</script>`;
 }
 
 function catalogBody() {
@@ -394,46 +651,217 @@ function assetHref(fromDir, file) {
   return path.relative(from, path.join(root, file)).split(path.sep).join("/");
 }
 
-function productPhotos(dir, product) {
-  if (!product.imageFront || !product.imageBack) return "";
-  const front = assetHref(dir, product.imageFront);
-  const back = assetHref(dir, product.imageBack);
-  const alt = e(product.name);
-  return `<figure class="product-photos" aria-label="Фото товара">
-    <img src="${e(front)}" alt="${alt} — этикетка" width="480" height="480" loading="lazy" decoding="async">
-    <img src="${e(back)}" alt="${alt} — состав и применение" width="480" height="480" loading="lazy" decoding="async">
-  </figure>`;
-}
-
 function addToOrderForm(dir, product) {
   const id = product.id;
-  const cabinet = pageHref(dir, "kabinet");
+  const cartHref = pageHref(dir, "korzina");
+  const cabinetHref = `${pageHref(dir, "kabinet")}#order`;
   return `<div class="product-order">
     <form class="add-line product-order-form" method="post" data-product="${e(id)}">
-      <div class="product-order-row">
-        <div class="field product-order-qty">
-          <label class="field-label" for="add-pieces-${e(id)}">Добавить, шт</label>
-          <div class="qty-stepper">
-            <button class="qty-step" type="button" data-qty-delta="-5" aria-label="Минус 5 штук">−5</button>
-            <input class="field-input qty-input" id="add-pieces-${e(id)}" name="pieces" inputmode="numeric" value="50" maxlength="6" autocomplete="off">
-            <button class="qty-step" type="button" data-qty-delta="5" aria-label="Плюс 5 штук">+5</button>
-          </div>
+      <div class="product-order-row product-order-row--buy">
+        <div class="qty-stepper qty-stepper--buy" role="group" aria-label="Количество, штук">
+          <button class="qty-step" type="button" data-qty-delta="-5" aria-label="Минус 5 штук">−5</button>
+          <label class="visually-hidden" for="add-pieces-${e(id)}">Штук</label>
+          <input class="field-input qty-input" id="add-pieces-${e(id)}" name="pieces" inputmode="numeric" value="${e(String(MIN_ORDER))}" maxlength="6" autocomplete="off">
+          <button class="qty-step" type="button" data-qty-delta="5" aria-label="Плюс 5 штук">+5</button>
         </div>
-        <button class="btn btn-primary product-order-submit" type="submit">В заявку</button>
+        <button class="btn btn-primary product-order-submit" type="submit">В корзину</button>
+      </div>
+      <div class="product-order-chips" role="group" aria-label="Быстрый выбор количества">
+        <button class="product-order-chip" type="button" data-qty-delta="5">+5</button>
+        <button class="product-order-chip" type="button" data-qty-delta="10">+10</button>
+        <button class="product-order-chip" type="button" data-qty-set="50">50 шт</button>
+        <button class="product-order-chip" type="button" data-qty-set="100">100 шт</button>
       </div>
       <p class="form-alert" id="add-alert-${e(id)}" role="alert" hidden></p>
     </form>
-    <aside class="product-order-foot" data-order-status="${e(id)}">
-      <div class="product-order-summary">
-        <span class="product-order-summary-kicker">В заявке по позиции</span>
-        <p class="product-order-summary-qty"><span data-order-count="${e(id)}">0</span> шт</p>
+    <aside class="product-order-foot" data-order-status="${e(id)}" aria-label="Корзина и оформление">
+      <p class="product-order-in-cart"><span data-order-count="${e(id)}">0</span> шт в корзине по этой позиции</p>
+      <div class="product-order-actions">
+        <a class="btn btn-ghost product-order-btn" href="${e(cartHref)}">Открыть корзину</a>
+        <a class="btn btn-ghost product-order-btn product-order-btn--cabinet" href="${e(cabinetHref)}">Оформить в кабинете</a>
       </div>
-      <a class="btn btn-ghost product-order-cabinet" href="${e(cabinet)}">
-        <span class="product-order-cabinet-title">Перейти в кабинет</span>
-        <span class="product-order-cabinet-hint" data-order-cabinet-hint>Составить заявку и отправить</span>
-      </a>
     </aside>
   </div>`;
+}
+
+function productPageBody(product) {
+  product = productRecord(product);
+  const dir = productPageDir(product);
+  return `${pageHero({
+    dir,
+    crumbs: [
+      { dir: "katalog", name: "Каталог" },
+      { dir: `katalog/${product.category.slug}`, name: product.category.name },
+    ],
+    current: product.name,
+    title: product.name,
+    lead: "",
+    showHeading: false,
+  })}
+  <section class="section section--product"><div class="shell shell--wide">
+    <div class="product-page">
+      <div class="product-page__media">${productGalleryMarkup(dir, product)}</div>
+      <div class="product-page__buy product-buy">
+        <h1 class="product-buy__title">${e(product.name)}</h1>
+        ${productPillsHtml(product)}
+        <p class="product-buy__lead">${e(product.text)}</p>
+        ${productPriceBlockHtml(product)}
+        ${addToOrderForm(dir, product)}
+        <p class="product-buy-tools">
+          <a class="btn btn-ghost product-buy-tools-btn" href="${e(pageHref(dir, "bonusy"))}">Калькулятор палет и бонусов</a>
+        </p>
+      </div>
+    </div>
+  </div></section>`;
+}
+
+function palletPageDir(pallet) {
+  return `pallety-opt/${pallet.id}`;
+}
+
+function palletPageBody(pallet) {
+  const dir = palletPageDir(pallet);
+  const pid = palletProductId(pallet.id);
+  const unitsLine = pallet.unitsTotal && pallet.unitLabel
+    ? `${formatNumber(pallet.unitsTotal)} ${pallet.unitLabel}`
+    : "";
+  const compositionJson = JSON.stringify([{ id: pallet.id, title: pallet.title, composition: pallet.composition }]).replace(/</g, "\\u003c");
+  const mediaJson = JSON.stringify([{ id: pallet.id, title: pallet.title, items: palletMediaItems(dir, pallet) }]).replace(/</g, "\\u003c");
+  const list = pallet.composition.map((line) => `<li>${e(line)}</li>`).join("");
+  return `${pageHero({
+    dir,
+    crumbs: [{ dir: "pallety-opt", name: "Паллеты (опт)" }],
+    current: `Паллет «${pallet.title}»`,
+    title: `Паллет «${pallet.title}»`,
+    lead: "",
+    showHeading: false,
+  })}
+  <section class="section section--pallet-detail"><div class="shell shell--wide">
+    <div class="pallet-detail">
+      <div class="pallet-detail__media">${palletInlineGalleryMarkup(dir, pallet)}</div>
+      <div class="pallet-detail__main pallet-buy">
+        <div class="pallet-buy__head">
+          <h1 class="pallet-detail__title">Паллет «${e(pallet.title)}»</h1>
+          <p class="pallet-buy__status"><span class="pallet-buy__status-dot" aria-hidden="true"></span>${e(pallet.status)}</p>
+        </div>
+        <div class="pallet-buy__price-block" aria-label="Цена лота">
+          <p class="pallet-card-price pallet-detail__price">${formatPalletRub(pallet.priceRub)}</p>
+          ${unitsLine ? `<p class="pallet-card-units pallet-buy__units">${e(unitsLine)}</p>` : ""}
+        </div>
+        <section class="pallet-buy__composition" aria-labelledby="pallet-composition-heading">
+          <h2 class="pallet-buy__subhead" id="pallet-composition-heading">Состав лота</h2>
+          <ul class="pallet-preview pallet-preview--full pallet-buy__list">${list}</ul>
+        </section>
+        <div class="pallet-buy__order">
+          <form class="add-line pallet-reserve pallet-buy__reserve" method="post" data-product="${e(pid)}">
+            <input type="hidden" name="pieces" value="1">
+            <button class="btn btn-primary pallet-buy__submit" type="submit">В корзину</button>
+            <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
+          </form>
+          <a class="btn btn-ghost pallet-buy__cart" href="${e(pageHref(dir, "korzina"))}">Открыть корзину</a>
+        </div>
+        <p class="hint pallet-buy__note">Лот «как есть»: состав ориентировочный, на штучном стоке другие правила уценки. См. <a href="${e(pageHref(dir, "voprosy-otvety"))}">вопросы и ответы</a>.</p>
+      </div>
+    </div>
+  </div></section>
+  <script type="application/json" id="pallets-composition-data">${compositionJson}</script>
+  <script type="application/json" id="pallets-media-data">${mediaJson}</script>`;
+}
+
+function infoProseSection(blocks) {
+  return blocks.map((block) => `<h2 class="info-page-heading">${e(block.title)}</h2><p>${e(block.body)}</p>`).join("");
+}
+
+function contactsBody() {
+  const dir = "kontakty";
+  const tg = SITE_CONTACT.telegramHref
+    ? `<li><a href="${e(SITE_CONTACT.telegramHref)}">Telegram</a></li>`
+    : "";
+  return `${pageHero({
+    dir,
+    crumbs: [],
+    current: "Контакты",
+    title: "Контакты",
+    lead: SITE_CONTACT.city,
+  })}
+  <section class="section"><div class="shell shell--narrow">
+    <ul class="contact-list">
+      <li><a href="${e(SITE_CONTACT.phoneHref)}">${e(SITE_CONTACT.phone)}</a></li>
+      <li><a href="mailto:${e(SITE_CONTACT.email)}">${e(SITE_CONTACT.email)}</a></li>
+      ${tg}
+      <li>${e(SITE_CONTACT.hours)}</li>
+    </ul>
+    <p class="hint">Реквизиты склада для самовывоза сообщает менеджер в ответе на заявку.</p>
+    <p class="hint"><a href="${e(pageHref(dir, "kak-zakazat"))}">Как заказать</a> · <a href="${e(pageHref(dir, "korzina"))}">Корзина</a></p>
+  </div></section>`;
+}
+
+function deliveryBody() {
+  const dir = "dostavka";
+  return `${pageHero({
+    dir,
+    crumbs: [],
+    current: "Доставка",
+    title: "Доставка и самовывоз",
+    lead: `Минимум отгрузки штучного стока: ${formatNumber(MIN_ORDER)} шт.`,
+  })}
+  ${pageFaqSection(dir, DELIVERY_FAQ, faqFootLink(dir, "voprosy-otvety", "Все вопросы"))}`;
+}
+
+function paymentBody() {
+  const dir = "oplata";
+  return `${pageHero({
+    dir,
+    crumbs: [],
+    current: "Оплата",
+    title: "Оплата",
+    lead: "Счёт и схема оплаты после подтверждения заявки.",
+  })}
+  ${pageFaqSection(dir, PAYMENT_FAQ, faqFootLink(dir, "dokumenty", "Реквизиты и документы"))}`;
+}
+
+function howToOrderBody() {
+  const dir = "kak-zakazat";
+  return `${pageHero({
+    dir,
+    crumbs: [],
+    current: "Как заказать",
+    title: "Как заказать",
+    lead: "От каталога до счёта: четыре шага для оптового покупателя.",
+  })}
+  <section class="section"><div class="shell shell--narrow">
+    ${stepsList(HOW_TO_ORDER_STEPS)}
+    <div class="actions">
+      <a class="btn btn-primary" href="${e(pageHref(dir, "katalog"))}">Открыть каталог</a>
+      <a class="btn btn-ghost" href="${e(pageHref(dir, "korzina"))}">Корзина</a>
+    </div>
+  </div></section>`;
+}
+
+function documentsBody() {
+  const dir = "dokumenty";
+  return `${pageHero({
+    dir,
+    crumbs: [],
+    current: "Документы",
+    title: "Документы",
+    lead: "Юридическая информация и реквизиты для счёта.",
+  })}
+  <section class="section"><div class="shell shell--narrow prose-info">
+    ${infoProseSection(DOCUMENTS_SECTIONS)}
+  </div></section>`;
+}
+
+function cartBody() {
+  const dir = "korzina";
+  return `${pageHero({
+    dir,
+    crumbs: [],
+    current: "Корзина",
+    title: "Корзина",
+    lead: "Проверьте объём и правила палеты перед отправкой заявки.",
+  })}
+  ${cartPageMarkup(dir)}`;
 }
 
 function categoryBody(category) {
@@ -546,6 +974,7 @@ function arrivalsBody() {
     title: "Поступления",
   })}
   <section class="section"><div class="shell shell--narrow">
+    <p class="hint arrival-lead">Предзаказ: в корзину от ${e(formatNumber(MIN_ORDER))} шт (нужен вход в кабинет; без аккаунта откроется регистрация).</p>
     ${arrivalList(dir, arrivals)}
   </div></section>
   ${pageFaqSection(dir, arrivalsFaq)}`;
@@ -584,8 +1013,10 @@ function cabinetBody() {
     crumbs: [],
     current: "Кабинет",
     title: "Кабинет",
+    lead: "",
+    showHeading: false,
   })}
-  ${cabinetDashboardMarkup(dir, cabinetBonusTiers)}`;
+  ${cabinetDashboardMarkup(dir)}`;
 }
 
 function cabinetLoginBody() {
@@ -642,13 +1073,19 @@ function mapBody() {
   <section class="section"><div class="shell">
     ${group("Сайт", [
       link("", "Главная"),
+      link("katalog", "Каталог"),
+      link("korzina", "Корзина"),
+      link("kak-zakazat", "Как заказать"),
       link("aktsii", "Акции"),
       link("postupleniya", "Поступления"),
       link("pallety-opt", "Паллеты (опт)"),
       link("bonusy", "Бонусы"),
+      link("dostavka", "Доставка"),
+      link("oplata", "Оплата"),
+      link("kontakty", "Контакты"),
+      link("dokumenty", "Документы"),
       link("voprosy-otvety", "Вопросы и ответы"),
       link("kabinet", "Кабинет"),
-      link("dannye", "Данные заявки"),
     ])}
     ${group("Каталог", [link("katalog", "Все группы"), ...categories.map((category) => link(`katalog/${category.slug}`, category.name))])}
     ${group("Клиенты", [link("klienty", "Все типы объектов"), ...clients.map((client) => link(`klienty/${client.slug}`, client.name))])}
@@ -679,6 +1116,7 @@ const pages = [
     canonicalPath: "/",
     priority: "1.0",
     changefreq: "weekly",
+    homeHeader: true,
     body: homeBody(),
     jsonLd: [organization, { "@type": "WebSite", name: SITE_NAME, url: absUrl("/"), inLanguage: "ru-RU" }],
   },
@@ -740,6 +1178,23 @@ categories.forEach((category) => {
       },
     ],
   });
+  category.products.forEach((product) => {
+    const fullProduct = productById(product.id);
+    pages.push({
+      dir: productPageDir(fullProduct),
+      title: documentTitle(fullProduct.name),
+      description: `${fullProduct.name}. ${fullProduct.pack}. Опт от ${MIN_ORDER} шт, категория «${category.name}».`,
+      nav: "catalog",
+      canonicalPath: `/${productPageDir(fullProduct)}/`,
+      priority: "0.7",
+      crumbs: [
+        { dir: "katalog", name: "Каталог" },
+        { dir: `katalog/${category.slug}`, name: category.name },
+      ],
+      crumbName: fullProduct.name,
+      body: productPageBody(fullProduct),
+    });
+  });
 });
 
 pages.push({
@@ -794,6 +1249,75 @@ pages.push(
     body: arrivalsBody(),
   },
   {
+    dir: "korzina",
+    title: `Корзина оптового заказа — ${SITE_NAME}`,
+    description: "Корзина СТОКНИК: позиции, объём, хвост палеты и переход к заявке в кабинете. Минимум 50 штук, лотовые паллеты отдельной строкой.",
+    nav: "catalog",
+    canonicalPath: "/korzina/",
+    priority: "0.6",
+    robots: "noindex, follow",
+    crumbs: [],
+    crumbName: "Корзина",
+    body: cartBody(),
+  },
+  {
+    dir: "kak-zakazat",
+    title: `Как заказать сток оптом: шаги — ${SITE_NAME}`,
+    description: "Пошагово: каталог и корзина, проверка объёма, заявка в кабинете и счёт от менеджера. Для отелей, ресторанов и других B2B.",
+    nav: null,
+    canonicalPath: "/kak-zakazat/",
+    priority: "0.7",
+    crumbs: [],
+    crumbName: "Как заказать",
+    body: howToOrderBody(),
+  },
+  {
+    dir: "dostavka",
+    title: `Доставка и самовывоз уценённого стока — ${SITE_NAME}`,
+    description: "Доставка и самовывоз после заявки: минимум 50 штук, согласование транспорта и сроков. Реквизиты склада в ответе менеджера, не на сайте.",
+    nav: null,
+    canonicalPath: "/dostavka/",
+    priority: "0.6",
+    crumbs: [],
+    crumbName: "Доставка",
+    body: deliveryBody(),
+    jsonLd: [faqLd(DELIVERY_FAQ)],
+  },
+  {
+    dir: "oplata",
+    title: `Оплата оптовых заказов стока — ${SITE_NAME}`,
+    description: "Оплата по счёту после заявки: предоплата, отсрочка или оплата по факту отгрузки по договору. Калькулятор на сайте счёт не заменяет.",
+    nav: null,
+    canonicalPath: "/oplata/",
+    priority: "0.6",
+    crumbs: [],
+    crumbName: "Оплата",
+    body: paymentBody(),
+    jsonLd: [faqLd(PAYMENT_FAQ)],
+  },
+  {
+    dir: "kontakty",
+    title: `Контакты СТОКНИК: связь с менеджером — ${SITE_NAME}`,
+    description: "Телефон, почта и часы работы СТОКНИК. Заявки из каталога и корзины обрабатывает менеджер; адрес склада уточняется после подтверждения объёма.",
+    nav: null,
+    canonicalPath: "/kontakty/",
+    priority: "0.7",
+    crumbs: [],
+    crumbName: "Контакты",
+    body: contactsBody(),
+  },
+  {
+    dir: "dokumenty",
+    title: `Документы и реквизиты для опта — ${SITE_NAME}`,
+    description: "Реквизиты для счёта, договор поставки и обработка персональных данных в заявке. Типовые документы высылаем после первой заявки компании.",
+    nav: null,
+    canonicalPath: "/dokumenty/",
+    priority: "0.5",
+    crumbs: [],
+    crumbName: "Документы",
+    body: documentsBody(),
+  },
+  {
     dir: "pallety-opt",
     title: `Паллеты оптом: лотовые паллеты — ${SITE_NAME}`,
     description:
@@ -805,6 +1329,23 @@ pages.push(
     crumbName: "Паллеты (опт)",
     body: palletsBody(),
   },
+);
+
+pallets.forEach((pallet) => {
+  pages.push({
+    dir: palletPageDir(pallet),
+    title: `Паллет «${pallet.title}» оптом — ${SITE_NAME}`,
+    description: `Лотовый паллет «${pallet.title}»: ${formatNumber(pallet.priceRub)} ₽. Состав и медиа на странице. Бронь через корзину и заявку в кабинете.`,
+    nav: "wholesale",
+    canonicalPath: `/${palletPageDir(pallet)}/`,
+    priority: "0.7",
+    crumbs: [{ dir: "pallety-opt", name: "Паллеты (опт)" }],
+    crumbName: `Паллет «${pallet.title}»`,
+    body: palletPageBody(pallet),
+  });
+});
+
+pages.push(
   {
     dir: "bonusy",
     title: `Мелкий опт и опт: бонусы и палеты — ${SITE_NAME}`,
@@ -903,8 +1444,8 @@ pages.forEach((page) => {
   if (page.crumbs && page.crumbName) {
     jsonLd.push(breadcrumbLd(page.crumbs, page.crumbName, page.canonicalPath));
   }
-  const { moduleScript, ...rest } = page;
-  writePage({ ...rest, jsonLd, moduleScript });
+  const { moduleScript, homeHeader, ...rest } = page;
+  writePage({ ...rest, jsonLd, moduleScript, homeHeader: Boolean(homeHeader) });
 });
 
 const origin = (process.env.SITE_ORIGIN || "").replace(/\/$/, "");

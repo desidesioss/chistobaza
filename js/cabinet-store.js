@@ -40,6 +40,7 @@ export function seedOrdersForDemoUser() {
       individualDiscountPercent: 3,
       cashbackPercent: 10,
       cashbackRub: 9312,
+      lines: [{ productId: "synergetic-gel-universal-5l", pieces: 80 }],
     },
     {
       id: "demo-2409-014",
@@ -51,6 +52,7 @@ export function seedOrdersForDemoUser() {
       individualDiscountPercent: 3,
       cashbackPercent: 5,
       cashbackRub: 18624,
+      lines: [{ productId: "synergetic-gel-3v1-5l", pieces: 300 }, { productId: "synergetic-posuda-pure-0-5l", pieces: 20 }],
     },
     {
       id: "demo-2411-002",

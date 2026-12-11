@@ -51,8 +51,10 @@ function navHref(fromDir, item, rootLinks = false) {
 
 function navLinks(fromDir, current, rootLinks = false) {
   return HEADER_NAV.map((item) => {
-    const currentAttr = item.id === current ? ' aria-current="page"' : "";
-    return `<a class="nav-link" href="${e(navHref(fromDir, item, rootLinks))}"${currentAttr}>${e(item.label)}</a>`;
+    if (item.id === current) {
+      return `<span class="nav-link nav-link--current" aria-current="page">${e(item.label)}</span>`;
+    }
+    return `<a class="nav-link" href="${e(navHref(fromDir, item, rootLinks))}">${e(item.label)}</a>`;
   }).join("");
 }
 
@@ -84,12 +86,13 @@ export function breadcrumbLd(crumbs, currentName, canonPath) {
   return { "@type": "BreadcrumbList", itemListElement: items };
 }
 
-export function pageHero({ dir, crumbs, current, kicker, title, lead, extra = "" }) {
+export function pageHero({ dir, crumbs, current, kicker, title, lead, extra = "", showHeading = true }) {
   const kickerHtml = kicker ? `<p class="kicker">${e(kicker)}</p>` : "";
   const leadHtml = lead ? `<p class="lede">${e(lead)}</p>` : "";
-  return `<header class="page-hero"><div class="shell">${crumbsHtml(dir, crumbs, current)}
+  const headingHtml = showHeading ? `<h1 class="display">${e(title)}</h1>` : "";
+  return `<header class="page-hero${showHeading ? "" : " page-hero--crumbs-only"}"><div class="shell">${crumbsHtml(dir, crumbs, current)}
     ${kickerHtml}
-    <h1 class="display">${e(title)}</h1>
+    ${headingHtml}
     ${leadHtml}
     ${extra}
   </div></header>`;
@@ -146,7 +149,7 @@ export function calculatorMarkup() {
       <label class="checkline"><input type="checkbox" id="laundry"> Только стирка</label>
     </div>
     <div class="calc-result" id="calc-result" aria-live="polite">
-      <p class="calc-title" id="calc-title">Включится с JavaScript</p>
+      <p class="calc-title" id="calc-title">Расчёт объёма</p>
       <p id="calc-detail" hidden></p>
       <p id="calc-bonus"></p>
       <p id="calc-mix" hidden></p>
@@ -165,7 +168,7 @@ function optionsHtml(list, valueKey, labelKey) {
 }
 
 export function demoModeBannerMarkup() {
-  return `<div class="demo-mode-banner shell" id="demo-mode-banner" role="status" hidden>Демо-режим: данные только в этом браузере. В проде — вход через сервер/CRM</div>`;
+  return `<div class="demo-mode-banner shell" id="demo-mode-banner" role="status" hidden>Демо: данные только в этом браузере</div>`;
 }
 
 const CABINET_TABS = [
@@ -186,11 +189,7 @@ function cabinetNavMarkup() {
   </nav>`;
 }
 
-export function cabinetDashboardMarkup(dir, tiers) {
-  const tierRows = tiers.map((tier) => {
-    const percent = tier.percent == null ? "инд." : `${tier.percent}%`;
-    return `<tr><td>${e(tier.label)}</td><td>${e(percent)}</td><td>${e(tier.note || "")}</td></tr>`;
-  }).join("");
+export function cabinetDashboardMarkup(dir) {
   const bonusyHref = pageHref(dir, "bonusy");
   return `<section class="section cabinet-section">
   <div class="shell cabinet-shell dashboard-section" id="client-dashboard" hidden>
@@ -202,11 +201,13 @@ export function cabinetDashboardMarkup(dir, tiers) {
         <p class="hint cabinet-panel-lede" id="cabinet-lede" hidden></p>
         <div class="cabinet-order-layout">
           <div class="cabinet-card-inner">${cabinetOrderMarkup()}</div>
-          <aside class="calc-aside cabinet-calc-aside">
-            <h3 class="section-head-title">Калькулятор</h3>
-            ${calculatorMarkup()}
-            <a class="text-link" href="${e(bonusyHref)}">Правила бонусов</a>
-          </aside>
+          <details class="cabinet-calc-fold calc-aside">
+            <summary class="cabinet-calc-fold__summary">Калькулятор объёма</summary>
+            <div class="cabinet-calc-fold__body">
+              ${calculatorMarkup()}
+              <a class="text-link cabinet-calc-fold__link" href="${e(bonusyHref)}">Правила бонусов</a>
+            </div>
+          </details>
         </div>
       </div>
       <div class="cabinet-panel cabinet-card" id="cabinet-panel-profile" data-cabinet-panel="profile" role="tabpanel" aria-labelledby="cabinet-tab-profile" tabindex="0" hidden>
@@ -222,14 +223,14 @@ export function cabinetDashboardMarkup(dir, tiers) {
       <div class="cabinet-panel cabinet-card" id="cabinet-panel-orders" data-cabinet-panel="orders" role="tabpanel" aria-labelledby="cabinet-tab-orders" tabindex="0" hidden>
         <h2 class="cabinet-panel-title">Мои заказы</h2>
         <div class="actions demo-order-actions">
-          <button class="btn btn-ghost" type="button" id="demo-add-order">Добавить демо-заказ</button>
-          <button class="btn btn-ghost" type="button" id="demo-complete-order">Отметить следующий как выполненный</button>
+          <button class="btn btn-ghost" type="button" id="demo-add-order">Демо-заказ</button>
+          <button class="btn btn-ghost" type="button" id="demo-complete-order">Выполнить демо</button>
         </div>
-        <p class="hint" id="orders-empty" hidden>Пока нет заказов: демо-строки появятся после регистрации, новые — после отправки заявки.</p>
+        <p class="hint" id="orders-empty" hidden>Заказов пока нет.</p>
         <div id="orders-history" hidden>
           <div class="table-scroll">
             <table class="orders-table" id="orders-table">
-              <thead><tr><th>№</th><th>Дата</th><th>Шт</th><th>Сумма</th><th>Статус</th><th>Инд. скидка</th><th>Кэшбэк %</th><th>Кэшбэк ₽</th></tr></thead>
+              <thead><tr><th>№</th><th>Дата</th><th>Шт</th><th>Сумма</th><th>Статус</th><th>Повтор</th></tr></thead>
               <tbody></tbody>
             </table>
           </div>
@@ -238,7 +239,7 @@ export function cabinetDashboardMarkup(dir, tiers) {
       </div>
       <div class="cabinet-panel cabinet-card" id="cabinet-panel-pallets" data-cabinet-panel="pallets" role="tabpanel" aria-labelledby="cabinet-tab-pallets" tabindex="0" hidden>
         <h2 class="cabinet-panel-title">Бронь паллетов</h2>
-        <p class="hint" id="pallet-reservations-empty" hidden>В заявке нет паллетов. Выберите лот на странице «Паллеты (Опт)» и нажмите «Забронировать паллет».</p>
+        <p class="hint" id="pallet-reservations-empty" hidden>В корзине нет паллетов. Выберите лот на странице «Паллеты (Опт)» и нажмите «В корзину».</p>
         <div class="pallet-reservations" id="pallet-reservations-list" hidden></div>
       </div>
       <div class="cabinet-panel cabinet-card" id="cabinet-panel-bonuses" data-cabinet-panel="bonuses" role="tabpanel" aria-labelledby="cabinet-tab-bonuses" tabindex="0" hidden>
@@ -249,36 +250,15 @@ export function cabinetDashboardMarkup(dir, tiers) {
           <div><dt>Заказов в истории</dt><dd id="summary-orders">0</dd></div>
           <div><dt>Выполнено</dt><dd id="summary-completed">0</dd></div>
         </dl>
-        <h3 class="cabinet-subhead">История начислений</h3>
-        <p class="hint" id="bonus-history-empty" hidden>Кэшбэк появится после выполненных заказов из истории.</p>
+        <h3 class="cabinet-subhead">Начисления</h3>
+        <p class="hint" id="bonus-history-empty" hidden>Пока нет начислений.</p>
         <div class="table-scroll" id="bonus-history-wrap" hidden>
           <table class="orders-table" id="bonus-history-table">
             <thead><tr><th>Дата</th><th>Заказ</th><th>Кэшбэк</th></tr></thead>
             <tbody id="bonus-history-body"></tbody>
           </table>
         </div>
-        <div class="split dashboard-split cabinet-bonus-tools">
-          <div>
-            <h3 class="cabinet-subhead">Калькулятор кэшбэка</h3>
-            <form class="calc" id="bonus-calc-form" method="post">
-              <label class="field" for="bonus-pieces">Штук в заказе<input class="field-input" id="bonus-pieces" inputmode="numeric" value="150" autocomplete="off"></label>
-              <label class="field" for="bonus-sum">Сумма до инд. скидки, ₽<input class="field-input" id="bonus-sum" inputmode="numeric" value="180000" autocomplete="off"></label>
-              <div class="calc-result" id="bonus-calc-result" aria-live="polite">
-                <p class="calc-title" id="bonus-calc-title">Заполните поля</p>
-                <p id="bonus-calc-detail"></p>
-                <p id="bonus-calc-hint" hidden></p>
-              </div>
-            </form>
-          </div>
-          <div>
-            <h3 class="cabinet-subhead">Ступени кэшбэка</h3>
-            <table class="orders-table bonus-tier-table">
-              <thead><tr><th>Объём заказа</th><th>Кэшбэк</th><th>Примечание</th></tr></thead>
-              <tbody>${tierRows}</tbody>
-            </table>
-            <a class="text-link" href="${e(bonusyHref)}">Правила палет и первой скидки −7%</a>
-          </div>
-        </div>
+        <p class="hint cabinet-bonus-foot"><a href="${e(bonusyHref)}">Калькулятор и правила бонусов</a></p>
       </div>
     </div>
   </div>
@@ -292,24 +272,29 @@ export function cabinetOrderMarkup() {
     <ul class="drafts" id="order-lines"></ul>
     <label class="field" for="order-comment">Комментарий к заявке<textarea class="field-input" id="order-comment" rows="3" maxlength="1000"></textarea></label>
     <div class="calc-result" id="order-quote" aria-live="polite">
-      <p class="calc-title" id="order-title">Заявка включится с JavaScript</p>
+      <p class="calc-title" id="order-title">Итого по заявке</p>
       <p id="order-detail"></p>
-      <p id="order-metrics"></p>
+      <p id="order-metrics" class="hint cabinet-order-metrics"></p>
       <p id="order-bonus"></p>
-      <p id="order-mix" hidden></p>
+      <p id="order-mix" class="hint" hidden></p>
     </div>
     <p class="hint" id="order-status"></p>
-    <button class="btn btn-primary" type="button" id="send-order">Отправить заявку</button>
-    <button class="btn btn-ghost" type="button" id="save-draft">Сохранить черновик</button>
-    <p class="hint" id="second-order-note" hidden>Это не статус отгрузки у поставщика. Пометка меняет только расчёт в этом браузере.</p>
-    <button class="btn btn-ghost" type="button" id="toggle-second" hidden>Считать следующие заявки как второй заказ</button>
-    <h3>Сохранённые черновики</h3>
-    <ul class="drafts" id="drafts"></ul>
+    <div class="cabinet-order-actions">
+      <button class="btn btn-primary" type="button" id="send-order">Отправить заявку</button>
+      <button class="btn btn-ghost" type="button" id="save-draft">Сохранить черновик</button>
+    </div>
+    <p class="hint cabinet-order-mode" id="second-order-note" hidden>Режим «второй заказ»: бонус вместо скидки 7%. Только для расчёта в браузере.</p>
+    <button class="btn btn-ghost btn-compact" type="button" id="toggle-second" hidden>Режим второго заказа</button>
+    <details class="cabinet-drafts-fold">
+      <summary>Черновики</summary>
+      <ul class="drafts" id="drafts"></ul>
+    </details>
   </div>`;
 }
 
 export function registerFormMarkup(dir) {
   return `<form class="register" id="register-form" method="post" novalidate>
+    <p class="hint preorder-hint" id="preorder-hint" role="status" hidden></p>
     <div class="form-alert" id="form-alert" role="alert" hidden></div>
     <div class="form-grid">
       <label class="field" data-field="company">Компания<input class="field-input" name="company" autocomplete="organization" maxlength="200" aria-required="true"></label>
@@ -342,6 +327,7 @@ export function registerFormMarkup(dir) {
 
 export function loginFormMarkup(dir) {
   return `<form class="register" id="login-form" method="post" novalidate>
+    <p class="hint preorder-hint" id="preorder-hint" role="status" hidden></p>
     <div class="form-alert" id="form-alert" role="alert" hidden></div>
     <div class="form-grid">
       <label class="field" data-field="email">Почта<input class="field-input" name="email" type="email" autocomplete="username" maxlength="120" aria-required="true"></label>
@@ -358,6 +344,14 @@ function filterOptions(items) {
 }
 
 export function catalogToolbarMarkup() {
+  const sortOptions = [
+    { id: "default", label: "По умолчанию" },
+    { id: "price-asc", label: "Цена: по возрастанию" },
+    { id: "price-desc", label: "Цена: по убыванию" },
+    { id: "discount-desc", label: "Скидка: сначала больше" },
+    { id: "stock-desc", label: "Остаток: сначала больше" },
+  ];
+  const sortHtml = sortOptions.map((item) => `<option value="${e(item.id)}">${e(item.label)}</option>`).join("");
   return `<div class="catalog-filters-bar" id="catalog-toolbar">
     <label class="catalog-filter-select">
       <span class="visually-hidden">Категория</span>
@@ -367,13 +361,21 @@ export function catalogToolbarMarkup() {
       <span class="visually-hidden">Уценка</span>
       <select class="field-input catalog-filter-input" id="shop-reason-select" aria-label="Причина уценки">${filterOptions(DISCOUNT_REASONS)}</select>
     </label>
+    <label class="catalog-filter-select">
+      <span class="visually-hidden">Сортировка</span>
+      <select class="field-input catalog-filter-input" id="shop-sort-select" aria-label="Сортировка">${sortHtml}</select>
+    </label>
+    <label class="checkline catalog-filter-instock">
+      <input type="checkbox" id="shop-instock-only"> Только в наличии
+    </label>
   </div>`;
 }
 
 function header(dir, navId, rootLinks = false, { home = false } = {}) {
   const links = navLinks(dir, navId, rootLinks);
   const logoSrc = assetHref(dir, "images/logo-stoknik.svg", rootLinks);
-  const cartHref = `${pageHref(dir, "kabinet", rootLinks)}#order`;
+  const cartHref = pageHref(dir, "korzina", rootLinks);
+  const contactsHref = pageHref(dir, "kontakty", rootLinks);
   const cabinetHref = pageHref(dir, "kabinet", rootLinks);
   const catalogSearchAction = pageHref(dir, "katalog", rootLinks);
   const headerClass = home ? "site-header site-header--home" : "site-header";
@@ -384,7 +386,7 @@ function header(dir, navId, rootLinks = false, { home = false } = {}) {
   return `<header class="${headerClass}">
     <div class="${mainClass}">
       <a class="${logoClass}" href="${e(pageHref(dir, "", rootLinks))}">
-        <img src="${e(logoSrc)}" alt="${e(SITE_NAME)}" width="148" height="72" decoding="async" fetchpriority="high">
+        <img src="${e(logoSrc)}" alt="${e(SITE_NAME)}" width="220" height="88" decoding="async" fetchpriority="high">
       </a>
       <form class="header-search" role="search" action="${e(catalogSearchAction)}" method="get">
         <span class="header-search-icon">${ICON_SEARCH}</span>
@@ -392,6 +394,7 @@ function header(dir, navId, rootLinks = false, { home = false } = {}) {
         <input class="header-search-input" id="catalog-search" type="search" name="q" placeholder="Поиск по каталогу" autocomplete="off" enterkeyhint="search">
       </form>
       <div class="header-actions">
+        <a class="header-contacts" href="${e(contactsHref)}">Контакты</a>
         <a class="header-cabinet" href="${e(cabinetHref)}">${ICON_USER}<span>Кабинет</span></a>
         <a class="header-cart btn btn-primary" href="${e(cartHref)}" id="header-cart">
           <span>Корзина</span>
@@ -409,6 +412,7 @@ function footer(dir, rootLinks = false) {
     <div class="shell footer-grid">
       <div>
         <p class="logo">${e(SITE_NAME)}</p>
+        <p class="hint footer-lede"><a href="${e(pageHref(dir, "kak-zakazat", rootLinks))}">Как заказать</a> · <a href="${e(pageHref(dir, "korzina", rootLinks))}">Корзина</a></p>
       </div>
       <nav aria-label="Каталог">
         <p class="kicker">Каталог</p>
@@ -419,14 +423,54 @@ function footer(dir, rootLinks = false) {
         <ul>
           <li><a href="${e(pageHref(dir, "klienty", rootLinks))}">Типы объектов</a></li>
           <li><a href="${e(pageHref(dir, "pallety-opt", rootLinks))}">Паллеты (опт)</a></li>
+          <li><a href="${e(pageHref(dir, "postupleniya", rootLinks))}">Поступления</a></li>
+          <li><a href="${e(pageHref(dir, "aktsii", rootLinks))}">Акции</a></li>
+          <li><a href="${e(pageHref(dir, "bonusy", rootLinks))}">Бонусы</a></li>
+          <li><a href="${e(pageHref(dir, "dostavka", rootLinks))}">Доставка</a></li>
+          <li><a href="${e(pageHref(dir, "oplata", rootLinks))}">Оплата</a></li>
+          <li><a href="${e(pageHref(dir, "kontakty", rootLinks))}">Контакты</a></li>
           <li><a href="${e(pageHref(dir, "voprosy-otvety", rootLinks))}">Вопросы и ответы</a></li>
+          <li><a href="${e(pageHref(dir, "dokumenty", rootLinks))}">Документы</a></li>
           <li><a href="${e(pageHref(dir, "kabinet", rootLinks))}">Кабинет</a></li>
-          <li><a href="${e(pageHref(dir, "dannye", rootLinks))}">Данные заявки</a></li>
           <li><a href="${e(pageHref(dir, "karta-sayta", rootLinks))}">Карта сайта</a></li>
         </ul>
       </nav>
     </div>
   </footer>`;
+}
+
+export function mobileCartBarMarkup(dir, rootLinks = false) {
+  const cartHref = pageHref(dir, "korzina", rootLinks);
+  return `<h2 class="visually-hidden" id="mobile-cart-label">Быстрый переход</h2>
+  <div class="mobile-cart-bar" aria-labelledby="mobile-cart-label">
+    <a class="mobile-cart-bar-link btn btn-primary" href="${e(cartHref)}" id="mobile-cart-link">
+      <span>Корзина</span>
+      <span class="header-cart-count" id="mobile-cart-count" aria-label="Штук в корзине">0</span>
+    </a>
+  </div>`;
+}
+
+export function cartPageMarkup(dir) {
+  const cabinetHref = `${pageHref(dir, "kabinet")}#order`;
+  const catalogHref = pageHref(dir, "katalog");
+  const howHref = pageHref(dir, "kak-zakazat");
+  return `<section class="section section--cart">
+    <div class="shell shell--narrow cart-shell">
+      <p class="hint cart-lede">Корзина хранится в браузере. Отправка заявки менеджеру — в <a href="${e(cabinetHref)}">кабинете</a>.</p>
+      <div class="calc-result cart-quote" id="cart-quote" aria-live="polite">
+        <p class="calc-title" id="cart-quote-title">Корзина пуста</p>
+        <p id="cart-quote-detail" hidden></p>
+        <p id="cart-quote-metrics" hidden></p>
+        <p id="cart-quote-mix" hidden></p>
+      </div>
+      <ul class="cart-lines" id="cart-lines"></ul>
+      <div class="cart-actions">
+        <a class="btn btn-ghost" href="${e(catalogHref)}">В каталог</a>
+        <a class="btn btn-ghost" href="${e(howHref)}">Как заказать</a>
+        <a class="btn btn-primary" href="${e(cabinetHref)}" id="cart-checkout">Оформить в кабинете</a>
+      </div>
+    </div>
+  </section>`;
 }
 
 export function renderPage({
@@ -440,6 +484,7 @@ export function renderPage({
   jsonLd = [],
   rootLinks = false,
   moduleScript = "js/site.js",
+  homeHeader = false,
 }) {
   const canon = absUrl(canonicalPath);
   const graph = {
@@ -456,7 +501,6 @@ export function renderPage({
     ],
   };
   const ld = JSON.stringify(graph).replace(/</g, "\\u003c");
-  const homeHeader = !rootLinks && !dir;
   return `<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -466,6 +510,7 @@ export function renderPage({
   <meta name="description" content="${e(description)}">
   <meta name="robots" content="${e(robots)}">
   <meta name="theme-color" content="#f5f5f7">
+  <meta name="view-transition" content="same-origin">
   <link rel="canonical" href="${e(canon)}">
   <meta property="og:title" content="${e(title)}">
   <meta property="og:description" content="${e(description)}">
@@ -488,6 +533,7 @@ export function renderPage({
     ${body}
   </main>
   ${footer(dir, rootLinks)}
+  ${mobileCartBarMarkup(dir, rootLinks)}
   <script type="module" src="${e(assetHref(dir, moduleScript, rootLinks))}"></script>
 </body>
 </html>

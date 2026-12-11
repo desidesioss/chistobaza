@@ -31,9 +31,13 @@ import {
   writeOrder as writeOrderStorage,
 } from "./local-store.js";
 import { clampPercent } from "./bonuses.js";
-import { initCatalogFilters, initProductDetailToggles } from "./catalog-filters.js";
+import { initCatalogFilters } from "./catalog-filters.js";
+import { initProductGallery } from "./product-gallery.js";
 import { initCabinetTabs } from "./cabinet-page.js";
+import { initMotionUi } from "./motion-ui.js";
+import { initPageTransitions } from "./page-transitions.js";
 import { initPalletsPage } from "./pallets-page.js";
+import { applyCabinetPreorderIfNeeded, applyPreorderToOrder } from "./preorder.js";
 import { labelOf } from "./site-account.js";
 import {
   describeQuote,
@@ -51,6 +55,7 @@ const LAUNDRY_SLUG = "sredstva-dlya-stirki";
 const LOGGED_TITLE = "Текущая заявка";
 
 const PRODUCTS = new Map();
+const LINE_PRICES = new Map();
 categories.forEach((category) => {
   category.products.forEach((product) => {
     PRODUCTS.set(product.id, {
@@ -60,6 +65,7 @@ categories.forEach((category) => {
       categorySlug: category.slug,
       categoryName: category.name,
     });
+    if (product.priceNew) LINE_PRICES.set(product.id, product.priceNew);
   });
 });
 
@@ -72,6 +78,7 @@ pallets.forEach((pallet) => {
     categorySlug: "pallety-opt",
     categoryName: "Паллеты (опт)",
   });
+  LINE_PRICES.set(id, pallet.priceRub);
 });
 
 const pieces = document.getElementById("pieces");
@@ -124,10 +131,8 @@ function newDraftId() {
 }
 
 function loggedLede(account) {
-  if (account.secondOrder) {
-    return "Следующие заявки считаются как второй заказ: бонус вместо скидки 7%. Это пометка в браузере, не статус у поставщика.";
-  }
-  return "Следующая заявка считается первой: скидка 7%, кроме фуры и квартальной фиксации. Это пометка в браузере, не статус у поставщика.";
+  if (account.secondOrder) return "Режим второго заказа: бонус вместо скидки 7%.";
+  return "Первая заявка: скидка 7% (кроме фуры).";
 }
 
 function parseOptionalStoredPercent(value) {
@@ -597,7 +602,7 @@ function orderQuote(order, account) {
   return {
     title: described.title,
     detail: described.detail,
-    metrics: `Палет ${formatNumber(described.pallets)}. Хвост ${formatNumber(described.loose)} шт. Полных фур ${formatNumber(described.fullTrucks)}.`,
+    metrics: `Палет ${formatNumber(described.pallets)}, хвост ${formatNumber(described.loose)} шт, фур ${formatNumber(described.fullTrucks)}.`,
     bonus: mixError ? "" : described.bonus,
     mix: mixError || described.mixText,
     bad: described.tone === "bad" || Boolean(mixError),
@@ -639,7 +644,7 @@ function renderOrderLines() {
   list.replaceChildren();
   if (!order.lines.length) {
     const empty = document.createElement("li");
-    empty.textContent = "Заявку собирают из каталога: откройте позицию, укажите штуки и нажмите «В заявку».";
+    empty.textContent = "Пусто. Добавьте позиции из каталога или корзины.";
     list.append(empty);
     return;
   }
@@ -1036,6 +1041,8 @@ function renderAddStatus() {
   });
   const cartCount = document.getElementById("header-cart-count");
   if (cartCount) cartCount.textContent = formatNumber(total);
+  const mobileCount = document.getElementById("mobile-cart-count");
+  if (mobileCount) mobileCount.textContent = formatNumber(total);
 }
 
 function bumpQtyInput(input, delta) {
@@ -1054,6 +1061,14 @@ function initAddToOrder() {
         const delta = Number(control.getAttribute("data-qty-delta"));
         if (!Number.isFinite(delta)) return;
         bumpQtyInput(input, delta);
+        input.focus();
+      });
+    });
+    form.querySelectorAll("[data-qty-set]").forEach((control) => {
+      control.addEventListener("click", () => {
+        const value = Number(control.getAttribute("data-qty-set"));
+        if (!Number.isFinite(value) || value < 1) return;
+        input.value = String(value);
         input.focus();
       });
     });
@@ -1090,9 +1105,107 @@ function initAddToOrder() {
         renderOrderLines();
         renderOrderQuote();
       }
+      renderCartPage();
     });
   });
   renderAddStatus();
+}
+
+function formatLineMoney(value) {
+  return `${formatNumber(Math.round(value))} ₽`;
+}
+
+function renderCartPage() {
+  const list = document.getElementById("cart-lines");
+  if (!list) return;
+  const order = readOrder();
+  list.replaceChildren();
+  const title = document.getElementById("cart-quote-title");
+  const detail = document.getElementById("cart-quote-detail");
+  const metrics = document.getElementById("cart-quote-metrics");
+  const mixLine = document.getElementById("cart-quote-mix");
+  const quoteBox = document.getElementById("cart-quote");
+  const view = orderQuote(order, readAccount());
+
+  if (title) title.textContent = view.title;
+  if (detail) {
+    detail.textContent = view.detail;
+    detail.hidden = !view.detail;
+  }
+  if (metrics) {
+    metrics.textContent = view.metrics;
+    metrics.hidden = !view.metrics;
+  }
+  if (mixLine) {
+    mixLine.textContent = view.mix;
+    mixLine.hidden = !view.mix;
+  }
+  if (quoteBox) quoteBox.className = view.bad ? "calc-result cart-quote calc-result-bad" : "calc-result cart-quote";
+
+  if (!order.lines.length) {
+    const empty = document.createElement("li");
+    empty.className = "cart-lines-empty";
+    empty.textContent = "Корзина пуста. Добавьте позиции из каталога или паллетов.";
+    list.append(empty);
+    return;
+  }
+
+  let sum = 0;
+  order.lines.forEach((line) => {
+    const product = PRODUCTS.get(line.productId);
+    const unit = LINE_PRICES.get(line.productId);
+    const lineSum = unit ? unit * line.pieces : null;
+    if (lineSum) sum += lineSum;
+    const item = document.createElement("li");
+    item.className = "cart-line";
+    const name = document.createElement("strong");
+    name.textContent = product ? product.name : line.productId;
+    const meta = document.createElement("span");
+    meta.textContent = `${formatNumber(line.pieces)} шт${lineSum != null ? ` · ориентир ${formatLineMoney(lineSum)}` : ""}`;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "btn btn-ghost";
+    remove.textContent = "Удалить";
+    remove.addEventListener("click", () => {
+      const current = readOrder();
+      current.lines = current.lines.filter((entry) => entry.productId !== line.productId);
+      writeOrder(current);
+      renderAddStatus();
+      renderCartPage();
+      renderOrderLines();
+      renderOrderQuote();
+    });
+    item.append(name, meta, remove);
+    list.append(item);
+  });
+
+  const totalRow = document.createElement("li");
+  totalRow.className = "cart-line cart-line-total";
+  totalRow.textContent = sum > 0
+    ? `Ориентир по витрине: ${formatLineMoney(sum)} (без скидок и бонусов)`
+    : "Итог уточняет менеджер в счёте.";
+  list.append(totalRow);
+}
+
+function initArrivalsPreorder() {
+  document.querySelectorAll("[data-preorder]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const productId = button.getAttribute("data-preorder");
+      const registerHref = button.getAttribute("data-register-href");
+      if (!productId) return;
+      if (readAccount() && storage) {
+        applyPreorderToOrder(storage, productId);
+        renderAddStatus();
+        renderCartPage();
+        const cartLink = document.getElementById("header-cart");
+        if (cartLink instanceof HTMLAnchorElement) {
+          window.location.href = cartLink.href;
+          return;
+        }
+      }
+      if (registerHref) window.location.href = registerHref;
+    });
+  });
 }
 
 function initCabinet() {
@@ -1150,15 +1263,19 @@ function wireCabinetDemoActions() {
 }
 
 async function boot() {
+  let preorderApplied = false;
   const kabinetGate = document.getElementById("cabinet-auth-gate");
   if (kabinetGate && storage) {
     await seedDemoUserIfNeeded(storage);
     const profile = readAccount();
     if (!profile) {
-      window.location.replace(new URL("login/index.html", window.location.href).href);
+      const login = new URL("login/index.html", window.location.href);
+      login.search = window.location.search;
+      window.location.replace(login.href);
       return;
     }
     kabinetGate.hidden = true;
+    preorderApplied = applyCabinetPreorderIfNeeded();
     const banner = document.getElementById("demo-mode-banner");
     if (banner) {
       banner.textContent = DEMO_MODE_BANNER_TEXT;
@@ -1170,11 +1287,16 @@ async function boot() {
   closeMobileNav();
   initCalc();
   initAddToOrder();
+  initPageTransitions();
+  initMotionUi();
   initCatalogFilters();
-  initProductDetailToggles();
+  initProductGallery();
   initPalletsPage();
+  initArrivalsPreorder();
+  renderCartPage();
   initCabinet();
   const profile = readAccount();
+  if (preorderApplied) paint();
   initCabinetDashboard({
     storage,
     email: profile?.email ?? "",
@@ -1193,6 +1315,8 @@ async function boot() {
     },
     paint,
     showAlert,
+    writeOrder,
+    renderAddStatus,
   });
   if (kabinetGate && storage && readAccount()) {
     initCabinetTabs({

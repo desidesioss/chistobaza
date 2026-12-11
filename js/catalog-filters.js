@@ -5,35 +5,6 @@ function normalizeSearch(value) {
     .replace(/\s+/g, " ");
 }
 
-function syncDetailTriggers(card, detailId, open) {
-  if (!card) return;
-  card.querySelectorAll(".product-stock-open").forEach((control) => {
-    if (control.getAttribute("data-product-detail") !== detailId) return;
-    control.setAttribute("aria-expanded", open ? "true" : "false");
-  });
-}
-
-export function initProductDetailToggles() {
-  document.querySelectorAll(".product--stock").forEach((card) => {
-    card.querySelectorAll(".product-stock-open").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const detailId = btn.getAttribute("data-product-detail");
-        const details = detailId ? document.getElementById(detailId) : null;
-        if (!(details instanceof HTMLDetailsElement)) return;
-        const open = !details.open;
-        details.open = open;
-        syncDetailTriggers(card, detailId, open);
-      });
-    });
-    const details = card.querySelector("details.product-detail");
-    if (details) {
-      details.addEventListener("toggle", () => {
-        syncDetailTriggers(card, details.id, details.open);
-      });
-    }
-  });
-}
-
 function catalogPageUrl(fromInput) {
   const url = new URL("katalog/index.html", window.location.href);
   const q = fromInput.value.trim();
@@ -75,23 +46,47 @@ export function initCatalogFilters() {
   const search = document.getElementById("catalog-search");
   const categorySelect = document.getElementById("shop-category-select");
   const reasonSelect = document.getElementById("shop-reason-select");
+  const sortSelect = document.getElementById("shop-sort-select");
+  const instockOnly = document.getElementById("shop-instock-only");
   const empty = document.getElementById("catalog-empty");
 
   let category = "all";
   let reason = "all";
+  let sort = "default";
+  let inStock = false;
   let query = search instanceof HTMLInputElement ? search.value : "";
+
+  function sortCards(list) {
+    const rows = [...list];
+    const byDefault = () => 0;
+    const readers = {
+      default: byDefault,
+      "price-asc": (a, b) => Number(a.getAttribute("data-price-new")) - Number(b.getAttribute("data-price-new")),
+      "price-desc": (a, b) => Number(b.getAttribute("data-price-new")) - Number(a.getAttribute("data-price-new")),
+      "discount-desc": (a, b) => Number(b.getAttribute("data-discount-percent")) - Number(a.getAttribute("data-discount-percent")),
+      "stock-desc": (a, b) => Number(b.getAttribute("data-stock")) - Number(a.getAttribute("data-stock")),
+    };
+    const cmp = readers[sort] || byDefault;
+    if (sort === "default") return rows;
+    rows.sort(cmp);
+    rows.forEach((card) => grid.append(card));
+    return rows;
+  }
 
   function apply() {
     const q = normalizeSearch(query);
     let visible = 0;
+    sortCards(products);
     products.forEach((card) => {
       const cardCategory = card.getAttribute("data-shop-category") || "";
       const cardReason = card.getAttribute("data-discount-reason") || "";
+      const stock = Number(card.getAttribute("data-stock")) || 0;
       const hay = normalizeSearch(card.getAttribute("data-search") || card.textContent);
       const matchCategory = category === "all" || cardCategory === category;
       const matchReason = reason === "all" || cardReason === reason;
       const matchSearch = !q || hay.includes(q);
-      const show = matchCategory && matchReason && matchSearch;
+      const matchStock = !inStock || stock > 0;
+      const show = matchCategory && matchReason && matchSearch && matchStock;
       card.hidden = !show;
       if (show) visible += 1;
     });
@@ -115,6 +110,20 @@ export function initCatalogFilters() {
   if (search instanceof HTMLInputElement) {
     search.addEventListener("input", () => {
       query = search.value;
+      apply();
+    });
+  }
+
+  if (sortSelect instanceof HTMLSelectElement) {
+    sortSelect.addEventListener("change", () => {
+      sort = sortSelect.value || "default";
+      apply();
+    });
+  }
+
+  if (instockOnly instanceof HTMLInputElement) {
+    instockOnly.addEventListener("change", () => {
+      inStock = instockOnly.checked;
       apply();
     });
   }

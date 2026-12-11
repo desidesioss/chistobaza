@@ -23,6 +23,13 @@ export function validOrder(item) {
   if (!Number.isFinite(item.sumRub) || item.sumRub < 0) return false;
   const status = asText(item.status);
   if (!["новый", "в работе", "выполнен", "отменён"].includes(status)) return false;
+  if (item.lines != null) {
+    if (!Array.isArray(item.lines)) return false;
+    for (const line of item.lines) {
+      if (!line || typeof line.productId !== "string" || !line.productId) return false;
+      if (!Number.isInteger(line.pieces) || line.pieces < 1) return false;
+    }
+  }
   return true;
 }
 

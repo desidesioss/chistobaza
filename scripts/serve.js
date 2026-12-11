@@ -13,6 +13,12 @@ const types = {
   ".svg": "image/svg+xml",
   ".xml": "application/xml; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
 };
 
 function contentType(file) {
@@ -34,22 +40,76 @@ function safeFile(pathname) {
   return file;
 }
 
+function send404(res) {
+  const page = path.join(root, "404.html");
+  fs.readFile(page, (error, body) => {
+    res.writeHead(404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
+    res.end(error ? "Not found" : body);
+  });
+}
+
+function streamFile(file, req, res) {
+  fs.stat(file, (error, stat) => {
+    if (error || !stat.isFile()) {
+      send404(res);
+      return;
+    }
+    const size = stat.size;
+    const type = contentType(file);
+    const baseHeaders = {
+      "Content-Type": type,
+      "Accept-Ranges": "bytes",
+      "Cache-Control": "no-cache",
+    };
+
+    if (req.method === "HEAD") {
+      res.writeHead(200, { ...baseHeaders, "Content-Length": size });
+      res.end();
+      return;
+    }
+
+    const range = req.headers.range;
+    if (!range) {
+      res.writeHead(200, { ...baseHeaders, "Content-Length": size });
+      fs.createReadStream(file).pipe(res);
+      return;
+    }
+
+    const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+    if (!match) {
+      res.writeHead(416, { "Content-Range": `bytes */${size}` });
+      res.end();
+      return;
+    }
+
+    let start = match[1] ? Number.parseInt(match[1], 10) : 0;
+    let end = match[2] ? Number.parseInt(match[2], 10) : size - 1;
+    if (Number.isNaN(start) || Number.isNaN(end) || start > end || start >= size) {
+      res.writeHead(416, { "Content-Range": `bytes */${size}` });
+      res.end();
+      return;
+    }
+    end = Math.min(end, size - 1);
+    const chunk = end - start + 1;
+
+    res.writeHead(206, {
+      ...baseHeaders,
+      "Content-Range": `bytes ${start}-${end}/${size}`,
+      "Content-Length": chunk,
+    });
+    fs.createReadStream(file, { start, end }).pipe(res);
+  });
+}
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url || "/", "http://127.0.0.1");
   let file = safeFile(url.pathname);
-  const send = (status, body, type) => {
-    res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-cache" });
-    res.end(body);
-  };
-  const fail = () => {
-    fs.readFile(path.join(root, "404.html"), (error, page) => {
-      send(404, error ? "Not found" : page, "text/html; charset=utf-8");
-    });
-  };
   if (!file) {
-    send(400, "Bad path", "text/plain; charset=utf-8");
+    res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Bad path");
     return;
   }
+
   fs.stat(file, (error, stat) => {
     if (!error && stat.isDirectory()) {
       if (!url.pathname.endsWith("/")) {
@@ -59,13 +119,7 @@ const server = http.createServer((req, res) => {
       }
       file = path.join(file, "index.html");
     }
-    fs.readFile(file, (readError, data) => {
-      if (readError) {
-        fail();
-        return;
-      }
-      send(200, data, contentType(file));
-    });
+  streamFile(file, req, res);
   });
 });
 

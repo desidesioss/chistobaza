@@ -28,13 +28,14 @@ const descriptions = new Map();
 function resolveHref(fromFile, href) {
   if (!href || href.startsWith("mailto:") || href.startsWith("tel:") || href.startsWith("http://") || href.startsWith("https://")) return null;
   const [pathPart, hash = ""] = href.split("#");
+  const pathOnly = (pathPart || "").split("?")[0];
   let file = fromFile;
-  if (pathPart) {
-    if (pathPart.startsWith("/")) {
-      const rel = pathPart.replace(/^\/+/, "");
+  if (pathOnly) {
+    if (pathOnly.startsWith("/")) {
+      const rel = pathOnly.replace(/^\/+/, "");
       file = rel === "" ? path.join(root, "index.html") : rel.endsWith("/") ? path.join(root, rel, "index.html") : path.join(root, rel);
     } else {
-      file = path.resolve(path.dirname(fromFile), pathPart);
+      file = path.resolve(path.dirname(fromFile), pathOnly);
     }
   }
   return { file, hash };
@@ -143,7 +144,9 @@ if (!fs.existsSync(path.join(root, "js", "cabinet-store.js"))) fail("нет js/c
 categories.forEach((category) => {
   const page = fs.readFileSync(path.join(root, "katalog", category.slug, "index.html"), "utf8");
   if (!category.products.length) return;
-  if (!page.includes("В заявку") && !page.includes("Купить")) fail(`каталог ${category.slug} без кнопки в корзину`);
+  if (!page.includes("В корзину") && !page.includes("В заявку") && !page.includes("Купить")) {
+    fail(`каталог ${category.slug} без кнопки в корзину`);
+  }
   category.products.forEach((product) => {
     if (!page.includes(`data-product="${product.id}"`)) fail(`нет заявки для ${product.id}`);
     const hasQty = page.includes(`id="add-pieces-${product.id}"`) || page.includes(`data-product="${product.id}"`);
@@ -154,7 +157,7 @@ categories.forEach((category) => {
 const palletsPage = path.join(root, "pallety-opt", "index.html");
 if (!fs.existsSync(palletsPage)) fail("нет страницы паллет");
 const palletsHtml = fs.readFileSync(palletsPage, "utf8");
-if (!palletsHtml.includes("pallet-grid") || !palletsHtml.includes("Забронировать паллет")) {
+if (!palletsHtml.includes("pallet-grid") || (!palletsHtml.includes("В корзину") && !palletsHtml.includes("Забронировать паллет"))) {
   fail("страница паллет без витрины");
 }
 if (!palletsHtml.includes("Паллет «Стандарт»")) fail("паллеты без стандарта");
