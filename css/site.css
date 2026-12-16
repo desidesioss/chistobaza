@@ -31,6 +31,19 @@
   --line-strong: #4a4a54;
   --wash: #323238;
   --surface-muted: #33333a;
+  --pill-stock-bg: rgb(34 197 94 / 16%);
+  --pill-stock-border: rgb(74 222 128 / 38%);
+  --pill-stock-text: #86efac;
+  --pill-stock-dot: #22c55e;
+  --pill-warn-bg: rgb(234 88 12 / 18%);
+  --pill-warn-border: rgb(251 146 60 / 42%);
+  --pill-warn-text: #fdba74;
+  --pill-out-bg: rgb(239 68 68 / 18%);
+  --pill-out-border: rgb(248 113 113 / 42%);
+  --pill-out-text: #fca5a5;
+  --media-chip-bg: rgb(22 22 26 / 84%);
+  --media-chip-border: rgb(255 255 255 / 16%);
+  --media-chip-text: #f4f4f6;
   --radius: 8px;
   --font-serif: Manrope, system-ui, sans-serif;
   --font-sans: Manrope, system-ui, sans-serif;
@@ -657,10 +670,11 @@ button.pallet-media-open:focus-visible .pallet-media-cover {
   padding: 0.25rem 0.55rem;
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--ink);
-  background: rgb(255 255 255 / 92%);
+  color: var(--media-chip-text);
+  background: var(--media-chip-bg);
   border-radius: 999px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--media-chip-border);
+  backdrop-filter: blur(6px);
 }
 
 .pallet-media-dialog {
@@ -2023,16 +2037,16 @@ button.pallet-media-open:focus-visible .pallet-media-cover {
   border-radius: 999px;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #166534;
-  background: #ecfdf3;
-  border: 1px solid #bbf7d0;
+  color: var(--pill-stock-text);
+  background: var(--pill-stock-bg);
+  border: 1px solid var(--pill-stock-border);
 }
 
 .pallet-buy__status-dot {
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: #22c55e;
+  background: var(--pill-stock-dot);
   flex-shrink: 0;
 }
 
@@ -2378,30 +2392,30 @@ button.pallet-media-open:focus-visible .pallet-media-cover {
 }
 
 .product-pill--warn {
-  background: rgb(234 88 12 / 18%);
-  border-color: rgb(251 146 60 / 42%);
-  color: #fdba74;
+  background: var(--pill-warn-bg);
+  border-color: var(--pill-warn-border);
+  color: var(--pill-warn-text);
 }
 
 .product-pill--warn .product-pill-icon { flex-shrink: 0; }
 
 .product-pill--stock {
-  background: rgb(34 197 94 / 16%);
-  border-color: rgb(74 222 128 / 38%);
-  color: #86efac;
+  background: var(--pill-stock-bg);
+  border-color: var(--pill-stock-border);
+  color: var(--pill-stock-text);
 }
 
 .product-pill--out {
-  background: rgb(239 68 68 / 18%);
-  border-color: rgb(248 113 113 / 42%);
-  color: #fca5a5;
+  background: var(--pill-out-bg);
+  border-color: var(--pill-out-border);
+  color: var(--pill-out-text);
 }
 
 .product-pill-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #22c55e;
+  background: var(--pill-stock-dot);
   flex-shrink: 0;
 }
 
