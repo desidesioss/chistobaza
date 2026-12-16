@@ -15,21 +15,21 @@
   --header-bg: var(--brand-black);
   --header-ink: #ffffff;
   --header-muted: var(--brand-silver);
-  --bg: #e6e8ee;
-  --band: #ffffff;
-  --bg-2: #ffffff;
-  --paper: #ffffff;
-  --ink: #141414;
-  --muted: #4a4a52;
-  --faint: #6b6b75;
+  --bg: #1e1e1e;
+  --band: #252528;
+  --bg-2: #2a2a2e;
+  --paper: #28282c;
+  --ink: #f4f4f6;
+  --muted: #b8bcc6;
+  --faint: #8e8e98;
   --accent: var(--brand-yellow);
   --accent-hover: var(--brand-yellow-hover);
   --accent-ink: var(--brand-black);
   --sale: #ef4444;
-  --line: #c8c8d0;
-  --line-strong: #a8a8b4;
-  --wash: #ececee;
-  --surface-muted: #f0f0f2;
+  --line: #3a3a42;
+  --line-strong: #4a4a54;
+  --wash: #323238;
+  --surface-muted: #2e2e34;
   --radius: 8px;
   --font-serif: Manrope, system-ui, sans-serif;
   --font-sans: Manrope, system-ui, sans-serif;
@@ -39,8 +39,8 @@
   --dur-micro: 300ms;
   --dur-press: 200ms;
   --dur-modal: 380ms;
-  --shadow-card: 0 1px 2px rgb(10 10 10 / 7%), 0 6px 20px rgb(10 10 10 / 8%);
-  --shadow-card-hover: 0 4px 8px rgb(10 10 10 / 10%), 0 14px 32px rgb(10 10 10 / 14%), 0 0 0 1px color-mix(in srgb, var(--brand-yellow) 40%, transparent);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 35%), 0 6px 20px rgb(0 0 0 / 25%);
+  --shadow-card-hover: 0 4px 8px rgb(0 0 0 / 40%), 0 14px 32px rgb(0 0 0 / 35%), 0 0 0 1px color-mix(in srgb, var(--brand-yellow) 40%, transparent);
 }
 
 * { box-sizing: border-box; }
@@ -57,7 +57,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
-  color-scheme: light;
+  color-scheme: dark;
   overflow-x: clip;
 }
 
@@ -1255,7 +1255,7 @@ button.pallet-media-open:focus-visible .pallet-media-cover {
 
 .section--faq-home {
   border-top: 1px solid var(--line);
-  background: var(--paper);
+  background: var(--bg);
 }
 
 .section--faq-home .faq-accordion-item[open] .faq-accordion-summary {
@@ -1780,9 +1780,9 @@ button.pallet-media-open:focus-visible .pallet-media-cover {
   width: 100%;
   margin: 0;
   padding: 8px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: #f5f5f7;
+  background: var(--wash);
   aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
