@@ -1,5 +1,27 @@
 export const SITE_NAME = "СТОКНИК";
 
+/** Портал поставщиков (отдельный сайт / репозиторий partner-stoklot) */
+export const SITE_PARTNER_ORIGIN = "https://partner.stoklot.ru";
+
+/** Витрина для покупателей (ссылка с портала поставщиков) */
+export const SITE_STORE_ORIGIN = "https://stoklot.ru";
+
+/** Логотип СТОКЛОТ (шапка, hero): PNG без фона, JPG-исходник — stoklot-logo-mark.jpg */
+export const SITE_BRAND_LOGO = "brand/stoklot-logo-mark.png";
+
+/** Соотношение сторон SITE_BRAND_LOGO (px) */
+export const SITE_BRAND_LOGO_WIDTH = 1010;
+export const SITE_BRAND_LOGO_HEIGHT = 298;
+
+/** Полный баннер со слоганом на изображении (исходник) */
+export const SITE_BRAND_LOGO_FULL = "brand/stoklot-logo.jpg";
+
+/** Alt для логотипа (текст на изображении) */
+export const SITE_BRAND_LOGO_ALT = "СТОКЛОТ";
+
+/** Слоган бренда (лента в hero / под логотипом) */
+export const SITE_BRAND_TAGLINE = "покупай дешевле - зарабатывай больше";
+
 /** Подпись в логотипе */
 export const SITE_TAGLINE = "знаем, как сэкономить";
 

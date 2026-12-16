@@ -15,12 +15,18 @@ import {
 } from "../data/content.js";
 import { pallets, palletProductId, palletUnitPrice } from "../data/pallets.js";
 import {
+  SITE_BRAND_LOGO,
+  SITE_BRAND_LOGO_ALT,
+  SITE_BRAND_LOGO_HEIGHT,
+  SITE_BRAND_LOGO_WIDTH,
+  SITE_BRAND_TAGLINE,
   SITE_HOME_DESCRIPTION,
   SITE_HOME_H1,
   SITE_HOME_HERO_LEDE,
   SITE_HOME_TITLE,
   SITE_NAME,
   SITE_ORG_DESCRIPTION,
+  SITE_PARTNER_ORIGIN,
 } from "../data/site.js";
 import { mockOrders } from "../data/orders.js";
 import { DISCOUNT_REASONS } from "../data/shop.js";
@@ -40,6 +46,7 @@ import {
   calculatorMarkup,
   cartPageMarkup,
   catalogToolbarMarkup,
+  catalogHubNavMarkup,
   demoModeBannerMarkup,
   loginFormMarkup,
   registerFormMarkup,
@@ -233,10 +240,10 @@ function stockBuyForm(dir, product) {
   return `<form class="add-line stock-buy" method="post" data-product="${e(id)}">
       <div class="product-order-row product-order-row--buy product-order-row--card">
         <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество">
-          <button class="qty-step" type="button" data-qty-delta="-5" aria-label="Минус 5 штук">−5</button>
+          <button class="qty-step" type="button" data-qty-delta="-${e(String(MIN_ORDER))}" aria-label="Минус ${e(formatNumber(MIN_ORDER))} штук">−${e(String(MIN_ORDER))}</button>
           <label class="visually-hidden" for="card-qty-${e(id)}">Штук</label>
           <input class="field-input qty-input" id="card-qty-${e(id)}" name="pieces" inputmode="numeric" value="${e(String(MIN_ORDER))}" maxlength="6" autocomplete="off">
-          <button class="qty-step" type="button" data-qty-delta="5" aria-label="Плюс 5 штук">+5</button>
+          <button class="qty-step" type="button" data-qty-delta="${e(String(MIN_ORDER))}" aria-label="Плюс ${e(formatNumber(MIN_ORDER))} штук">+${e(String(MIN_ORDER))}</button>
         </div>
         <button class="btn btn-primary btn-buy product-order-submit" type="submit">В корзину</button>
       </div>
@@ -296,17 +303,19 @@ function writePage(page) {
 }
 
 function homeHeroMarkup() {
-  const logoSrc = assetHref("", "images/logo-stoknik.svg");
+  const logoSrc = assetHref("", SITE_BRAND_LOGO);
   const palletsHref = pageHref("", "pallety-opt");
   const catalogHref = pageHref("", "katalog");
   return `<section class="home-hero">
     <div class="shell home-hero-inner">
-      <img class="home-hero-logo" src="${e(logoSrc)}" alt="" width="320" height="168" decoding="async" fetchpriority="high">
+      <img class="home-hero-logo" src="${e(logoSrc)}" alt="${e(SITE_BRAND_LOGO_ALT)}" width="${SITE_BRAND_LOGO_WIDTH}" height="${SITE_BRAND_LOGO_HEIGHT}" decoding="async" fetchpriority="high">
+      <p class="home-hero-tagline">${e(SITE_BRAND_TAGLINE)}</p>
       <h1 class="visually-hidden">${e(SITE_HOME_H1)} — ${e(SITE_NAME)}</h1>
       <p class="home-hero-lede">${e(SITE_HOME_HERO_LEDE)}</p>
       <div class="home-hero-actions">
         <a class="btn btn-primary" href="${e(catalogHref)}">Смотреть каталог</a>
         <a class="btn btn-ghost btn-hero-secondary" href="${e(palletsHref)}">Оптовые паллеты</a>
+        <a class="btn btn-ghost btn-hero-secondary" href="${e(SITE_PARTNER_ORIGIN)}">Поставщикам</a>
       </div>
     </div>
   </section>`;
@@ -587,9 +596,10 @@ function palletsBody() {
   ).replace(/</g, "\\u003c");
   return `${pageHero({
     dir,
-    crumbs: [],
-    current: "Паллеты (опт)",
-    title: "Паллеты (опт)",
+    crumbs: [{ dir: "katalog", name: "Каталог" }],
+    current: "Паллеты",
+    title: "Паллеты",
+    extra: catalogHubNavMarkup(dir, "pallets"),
   })}
   <section class="section section--pallets"><div class="shell shell--wide">
     <p class="pallet-page-lead">Лотовые паллеты: фиксированный прайс и состав из прайса. Штучный каталог и микс по 100 шт — в разделе «Каталог» и «Бонусы».</p>
@@ -635,8 +645,9 @@ function catalogBody() {
   return `${pageHero({
     dir,
     crumbs: [],
-    current: "Каталог",
-    title: "Каталог",
+    current: "Мелкий опт",
+    title: "Мелкий опт",
+    extra: catalogHubNavMarkup(dir, "small"),
   })}
   <section class="section section--catalog"><div class="shell shell--wide">
     ${catalogToolbarMarkup()}
@@ -659,16 +670,16 @@ function addToOrderForm(dir, product) {
     <form class="add-line product-order-form" method="post" data-product="${e(id)}">
       <div class="product-order-row product-order-row--buy">
         <div class="qty-stepper qty-stepper--buy" role="group" aria-label="Количество, штук">
-          <button class="qty-step" type="button" data-qty-delta="-5" aria-label="Минус 5 штук">−5</button>
+          <button class="qty-step" type="button" data-qty-delta="-${e(String(MIN_ORDER))}" aria-label="Минус ${e(formatNumber(MIN_ORDER))} штук">−${e(String(MIN_ORDER))}</button>
           <label class="visually-hidden" for="add-pieces-${e(id)}">Штук</label>
           <input class="field-input qty-input" id="add-pieces-${e(id)}" name="pieces" inputmode="numeric" value="${e(String(MIN_ORDER))}" maxlength="6" autocomplete="off">
-          <button class="qty-step" type="button" data-qty-delta="5" aria-label="Плюс 5 штук">+5</button>
+          <button class="qty-step" type="button" data-qty-delta="${e(String(MIN_ORDER))}" aria-label="Плюс ${e(formatNumber(MIN_ORDER))} штук">+${e(String(MIN_ORDER))}</button>
         </div>
         <button class="btn btn-primary product-order-submit" type="submit">В корзину</button>
       </div>
       <div class="product-order-chips" role="group" aria-label="Быстрый выбор количества">
-        <button class="product-order-chip" type="button" data-qty-delta="5">+5</button>
-        <button class="product-order-chip" type="button" data-qty-delta="10">+10</button>
+        <button class="product-order-chip" type="button" data-qty-delta="${e(String(MIN_ORDER))}">+${e(String(MIN_ORDER))}</button>
+        <button class="product-order-chip" type="button" data-qty-delta="${e(String(MIN_ORDER * 2))}">+${e(String(MIN_ORDER * 2))}</button>
         <button class="product-order-chip" type="button" data-qty-set="50">50 шт</button>
         <button class="product-order-chip" type="button" data-qty-set="100">100 шт</button>
       </div>
@@ -690,13 +701,14 @@ function productPageBody(product) {
   return `${pageHero({
     dir,
     crumbs: [
-      { dir: "katalog", name: "Каталог" },
+      { dir: "katalog", name: "Мелкий опт" },
       { dir: `katalog/${product.category.slug}`, name: product.category.name },
     ],
     current: product.name,
     title: product.name,
     lead: "",
     showHeading: false,
+    extra: catalogHubNavMarkup(dir, "small"),
   })}
   <section class="section section--product"><div class="shell shell--wide">
     <div class="product-page">
@@ -730,11 +742,15 @@ function palletPageBody(pallet) {
   const list = pallet.composition.map((line) => `<li>${e(line)}</li>`).join("");
   return `${pageHero({
     dir,
-    crumbs: [{ dir: "pallety-opt", name: "Паллеты (опт)" }],
+    crumbs: [
+      { dir: "katalog", name: "Каталог" },
+      { dir: "pallety-opt", name: "Паллеты" },
+    ],
     current: `Паллет «${pallet.title}»`,
     title: `Паллет «${pallet.title}»`,
     lead: "",
     showHeading: false,
+    extra: catalogHubNavMarkup(dir, "pallets"),
   })}
   <section class="section section--pallet-detail"><div class="shell shell--wide">
     <div class="pallet-detail">
@@ -882,9 +898,10 @@ function categoryBody(category) {
   const batchSection = batchBlock ? `<section class="section section--quiet"><div class="shell shell--narrow">${batchBlock}</div></section>` : "";
   return `${pageHero({
     dir,
-    crumbs: [{ dir: "katalog", name: "Каталог" }],
+    crumbs: [{ dir: "katalog", name: "Мелкий опт" }],
     current: category.name,
     title: category.h1,
+    extra: catalogHubNavMarkup(dir, "small"),
   })}
   <section class="section section--catalog"><div class="shell shell--wide">
     ${catalogToolbarMarkup()}
@@ -1078,7 +1095,6 @@ function mapBody() {
       link("kak-zakazat", "Как заказать"),
       link("aktsii", "Акции"),
       link("postupleniya", "Поступления"),
-      link("pallety-opt", "Паллеты (опт)"),
       link("bonusy", "Бонусы"),
       link("dostavka", "Доставка"),
       link("oplata", "Оплата"),
@@ -1087,7 +1103,11 @@ function mapBody() {
       link("voprosy-otvety", "Вопросы и ответы"),
       link("kabinet", "Кабинет"),
     ])}
-    ${group("Каталог", [link("katalog", "Все группы"), ...categories.map((category) => link(`katalog/${category.slug}`, category.name))])}
+    ${group("Каталог", [
+      link("katalog", "Мелкий опт"),
+      link("pallety-opt", "Паллеты"),
+      ...categories.map((category) => link(`katalog/${category.slug}`, category.name)),
+    ])}
     ${group("Клиенты", [link("klienty", "Все типы объектов"), ...clients.map((client) => link(`klienty/${client.slug}`, client.name))])}
   </div></section>`;
 }
@@ -1322,11 +1342,11 @@ pages.push(
     title: `Паллеты оптом: лотовые паллеты — ${SITE_NAME}`,
     description:
       "Паллеты «Стандарт», «Премиум», «Микс», бытовая техника, химия Synergetic, одежда, обувь, КГТ и детские лоты. Цена паллета и состав по прайсу, бронь через заявку в кабинете.",
-    nav: "wholesale",
+    nav: "catalog",
     canonicalPath: "/pallety-opt/",
     priority: "0.9",
-    crumbs: [],
-    crumbName: "Паллеты (опт)",
+    crumbs: [{ dir: "katalog", name: "Каталог" }],
+    crumbName: "Паллеты",
     body: palletsBody(),
   },
 );
@@ -1336,10 +1356,13 @@ pallets.forEach((pallet) => {
     dir: palletPageDir(pallet),
     title: `Паллет «${pallet.title}» оптом — ${SITE_NAME}`,
     description: `Лотовый паллет «${pallet.title}»: ${formatNumber(pallet.priceRub)} ₽. Состав и медиа на странице. Бронь через корзину и заявку в кабинете.`,
-    nav: "wholesale",
+    nav: "catalog",
     canonicalPath: `/${palletPageDir(pallet)}/`,
     priority: "0.7",
-    crumbs: [{ dir: "pallety-opt", name: "Паллеты (опт)" }],
+    crumbs: [
+      { dir: "katalog", name: "Каталог" },
+      { dir: "pallety-opt", name: "Паллеты" },
+    ],
     crumbName: `Паллет «${pallet.title}»`,
     body: palletPageBody(pallet),
   });

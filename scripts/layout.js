@@ -2,11 +2,17 @@ import path from "node:path";
 import { SEGMENTS, VOLUMES } from "../data/options.js";
 import { categories, clients } from "../data/content.js";
 import { DISCOUNT_REASONS, SHOP_CATEGORIES } from "../data/shop.js";
-import { SITE_NAME, SITE_TAGLINE } from "../data/site.js";
+import {
+  SITE_BRAND_LOGO,
+  SITE_BRAND_LOGO_ALT,
+  SITE_BRAND_LOGO_HEIGHT,
+  SITE_BRAND_LOGO_WIDTH,
+  SITE_NAME,
+  SITE_PARTNER_ORIGIN,
+} from "../data/site.js";
 
 const HEADER_NAV = [
   { id: "catalog", dir: "katalog", label: "Каталог" },
-  { id: "wholesale", dir: "pallety-opt", label: "Паллеты (Опт)" },
   { id: "promos", dir: "aktsii", label: "Акции" },
   { id: "arrivals", dir: "postupleniya", label: "Поступления" },
   { id: "bonus", dir: "bonusy", label: "Бонусы" },
@@ -50,12 +56,26 @@ function navHref(fromDir, item, rootLinks = false) {
 }
 
 function navLinks(fromDir, current, rootLinks = false) {
+  const headerCurrent = current === "wholesale" ? "catalog" : current;
   return HEADER_NAV.map((item) => {
-    if (item.id === current) {
+    if (item.id === headerCurrent) {
       return `<span class="nav-link nav-link--current" aria-current="page">${e(item.label)}</span>`;
     }
     return `<a class="nav-link" href="${e(navHref(fromDir, item, rootLinks))}">${e(item.label)}</a>`;
   }).join("");
+}
+
+/** Мелкий опт (карточки) vs паллеты — внутри раздела «Каталог». */
+export function catalogHubNavMarkup(dir, active, rootLinks = false) {
+  const smallHref = pageHref(dir, "katalog", rootLinks);
+  const palletsHref = pageHref(dir, "pallety-opt", rootLinks);
+  const smallInner = active === "small"
+    ? `<span class="catalog-hub-link catalog-hub-link--current" aria-current="page">Мелкий опт</span>`
+    : `<a class="catalog-hub-link" href="${e(smallHref)}">Мелкий опт</a>`;
+  const palletsInner = active === "pallets"
+    ? `<span class="catalog-hub-link catalog-hub-link--current" aria-current="page">Паллеты</span>`
+    : `<a class="catalog-hub-link" href="${e(palletsHref)}">Паллеты</a>`;
+  return `<nav class="catalog-hub" aria-label="Разделы каталога">${smallInner}${palletsInner}</nav>`;
 }
 
 export function crumbsHtml(fromDir, crumbs, current) {
@@ -91,10 +111,10 @@ export function pageHero({ dir, crumbs, current, kicker, title, lead, extra = ""
   const leadHtml = lead ? `<p class="lede">${e(lead)}</p>` : "";
   const headingHtml = showHeading ? `<h1 class="display">${e(title)}</h1>` : "";
   return `<header class="page-hero${showHeading ? "" : " page-hero--crumbs-only"}"><div class="shell">${crumbsHtml(dir, crumbs, current)}
+    ${extra}
     ${kickerHtml}
     ${headingHtml}
     ${leadHtml}
-    ${extra}
   </div></header>`;
 }
 
@@ -373,7 +393,7 @@ export function catalogToolbarMarkup() {
 
 function header(dir, navId, rootLinks = false, { home = false } = {}) {
   const links = navLinks(dir, navId, rootLinks);
-  const logoSrc = assetHref(dir, "images/logo-stoknik.svg", rootLinks);
+  const logoSrc = assetHref(dir, SITE_BRAND_LOGO, rootLinks);
   const cartHref = pageHref(dir, "korzina", rootLinks);
   const contactsHref = pageHref(dir, "kontakty", rootLinks);
   const cabinetHref = pageHref(dir, "kabinet", rootLinks);
@@ -386,7 +406,7 @@ function header(dir, navId, rootLinks = false, { home = false } = {}) {
   return `<header class="${headerClass}">
     <div class="${mainClass}">
       <a class="${logoClass}" href="${e(pageHref(dir, "", rootLinks))}">
-        <img src="${e(logoSrc)}" alt="${e(SITE_NAME)}" width="220" height="88" decoding="async" fetchpriority="high">
+        <img src="${e(logoSrc)}" alt="${e(SITE_BRAND_LOGO_ALT)}" width="${SITE_BRAND_LOGO_WIDTH}" height="${SITE_BRAND_LOGO_HEIGHT}" decoding="async" fetchpriority="high">
       </a>
       <form class="header-search" role="search" action="${e(catalogSearchAction)}" method="get">
         <span class="header-search-icon">${ICON_SEARCH}</span>
@@ -394,6 +414,7 @@ function header(dir, navId, rootLinks = false, { home = false } = {}) {
         <input class="header-search-input" id="catalog-search" type="search" name="q" placeholder="Поиск по каталогу" autocomplete="off" enterkeyhint="search">
       </form>
       <div class="header-actions">
+        <a class="header-contacts header-suppliers" href="${e(SITE_PARTNER_ORIGIN)}">Поставщикам</a>
         <a class="header-contacts" href="${e(contactsHref)}">Контакты</a>
         <a class="header-cabinet" href="${e(cabinetHref)}">${ICON_USER}<span>Кабинет</span></a>
         <a class="header-cart btn btn-primary" href="${e(cartHref)}" id="header-cart">
@@ -407,22 +428,33 @@ function header(dir, navId, rootLinks = false, { home = false } = {}) {
 }
 
 function footer(dir, rootLinks = false) {
-  const catalog = categories.map((category) => `<li><a href="${e(pageHref(dir, `katalog/${category.slug}`, rootLinks))}">${e(category.name)}</a></li>`).join("");
+  const catalog = [
+    `<li><a href="${e(pageHref(dir, "katalog", rootLinks))}">Мелкий опт</a></li>`,
+    `<li><a href="${e(pageHref(dir, "pallety-opt", rootLinks))}">Паллеты</a></li>`,
+    ...categories.map((category) => `<li><a href="${e(pageHref(dir, `katalog/${category.slug}`, rootLinks))}">${e(category.name)}</a></li>`),
+  ].join("");
   return `<footer class="site-footer">
     <div class="shell footer-grid">
       <div>
-        <p class="logo">${e(SITE_NAME)}</p>
+        <a class="logo logo-img logo-img--footer" href="${e(pageHref(dir, "", rootLinks))}">
+          <img src="${e(assetHref(dir, SITE_BRAND_LOGO, rootLinks))}" alt="${e(SITE_BRAND_LOGO_ALT)}" width="240" height="${Math.round((240 * SITE_BRAND_LOGO_HEIGHT) / SITE_BRAND_LOGO_WIDTH)}" loading="lazy" decoding="async">
+        </a>
         <p class="hint footer-lede"><a href="${e(pageHref(dir, "kak-zakazat", rootLinks))}">Как заказать</a> · <a href="${e(pageHref(dir, "korzina", rootLinks))}">Корзина</a></p>
       </div>
       <nav aria-label="Каталог">
         <p class="kicker">Каталог</p>
         <ul>${catalog}</ul>
       </nav>
+      <nav aria-label="Компаниям">
+        <p class="kicker">Компаниям</p>
+        <ul>
+          <li><a href="${e(SITE_PARTNER_ORIGIN)}">Поставщикам</a></li>
+        </ul>
+      </nav>
       <nav aria-label="Сервис">
         <p class="kicker">Сервис</p>
         <ul>
           <li><a href="${e(pageHref(dir, "klienty", rootLinks))}">Типы объектов</a></li>
-          <li><a href="${e(pageHref(dir, "pallety-opt", rootLinks))}">Паллеты (опт)</a></li>
           <li><a href="${e(pageHref(dir, "postupleniya", rootLinks))}">Поступления</a></li>
           <li><a href="${e(pageHref(dir, "aktsii", rootLinks))}">Акции</a></li>
           <li><a href="${e(pageHref(dir, "bonusy", rootLinks))}">Бонусы</a></li>
@@ -509,7 +541,7 @@ export function renderPage({
   <title>${e(title)}</title>
   <meta name="description" content="${e(description)}">
   <meta name="robots" content="${e(robots)}">
-  <meta name="theme-color" content="#f5f5f7">
+  <meta name="theme-color" content="#0a0a0a">
   <meta name="view-transition" content="same-origin">
   <link rel="canonical" href="${e(canon)}">
   <meta property="og:title" content="${e(title)}">

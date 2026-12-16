@@ -2,6 +2,14 @@
 
 Сборка: `npm run build`. Проверки: `npm test`, `npm run check`. Локально: `npm start`.
 
+## Портал поставщиков (отдельный сайт)
+
+Каталог `partner-stoklot/`: деплой на **partner.stoklot.ru**, отдельный git-репозиторий (см. `partner-stoklot/README.md`). С магазина ссылка «Поставщикам» в шапке, футере и на главной.
+
+## Бренд СТОКЛОТ (визуальные токены)
+
+Логотип: `brand/stoklot-logo-mark.jpg` (шапка и hero). Исходный полный баннер: `brand/stoklot-logo.jpg`. Токены в `css/site.css` (`:root`): `--brand-black` (#0a0a0a), `--brand-yellow` (#ffcc00), `--accent` / `--accent-ink` для CTA, `--header-*` для тёмной шапки. Константы пути и слогана: `data/site.js` (`SITE_BRAND_LOGO`, `SITE_BRAND_TAGLINE`).
+
 ## Личный кабинет (демо B2B)
 
 **Демо-вход:** `demo@chistobaza.ru` / `demo` (подсказка на странице входа и в этом README).

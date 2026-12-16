@@ -1,3 +1,6 @@
 node_modules/
 .env
 *.log
+
+# Отдельный репозиторий: https://github.com/desidesioss/partner-stoklot
+partner-stoklot/
