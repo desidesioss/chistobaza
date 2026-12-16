@@ -15,8 +15,8 @@
   --header-bg: var(--brand-black);
   --header-ink: #ffffff;
   --header-muted: var(--brand-silver);
-  --bg: #dedee4;
-  --band: #f4f4f6;
+  --bg: #e6e8ee;
+  --band: #ffffff;
   --bg-2: #ffffff;
   --paper: #ffffff;
   --ink: #141414;
@@ -47,6 +47,10 @@
 
 [hidden] { display: none !important; }
 
+html {
+  background: var(--bg);
+}
+
 body {
   margin: 0;
   min-height: 100%;
@@ -55,6 +59,10 @@ body {
   font-family: var(--font-sans);
   color-scheme: light;
   overflow-x: clip;
+}
+
+main {
+  background: var(--bg);
 }
 
 h1, h2, h3, p { margin-top: 0; }
@@ -120,7 +128,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .section { padding: 1.25rem 0 1.75rem; }
 .section--catalog { padding-top: 0.75rem; }
 .section--after { padding-top: 1rem; background: var(--bg); }
-main > .section:nth-child(odd):not(.section--after) { background: var(--bg); }
+main > .section { background: var(--bg); }
 .page-hero { padding: 0.35rem 0 1rem; background: var(--paper); border-bottom: 1px solid var(--line); }
 .page-hero .display { font-size: clamp(1.75rem, 3.2vw, 2.35rem); max-width: 20ch; }
 .page-hero .order-facts { margin-top: 1rem; }
