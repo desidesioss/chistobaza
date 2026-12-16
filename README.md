@@ -4,7 +4,7 @@
 
 ## Портал поставщиков (отдельный сайт)
 
-Каталог `partner-stoklot/`: деплой на **partner.stoklot.ru**, отдельный git-репозиторий (см. `partner-stoklot/README.md`). С магазина ссылка «Поставщикам» в шапке, футере и на главной.
+Портал поставщиков: репозиторий [desidesioss/partner-stoklot](https://github.com/desidesioss/partner-stoklot), сайт [GitHub Pages](https://desidesioss.github.io/partner-stoklot/). Витрина: [desidesioss/chistobaza](https://github.com/desidesioss/chistobaza) → [Pages](https://desidesioss.github.io/chistobaza/). URL в `data/site.js` (`SITE_PARTNER_ORIGIN`, `SITE_STORE_ORIGIN`).
 
 ## Бренд СТОКЛОТ (визуальные токены)
 

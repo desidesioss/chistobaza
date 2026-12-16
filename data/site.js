@@ -1,10 +1,10 @@
 export const SITE_NAME = "СТОКНИК";
 
-/** Портал поставщиков (отдельный сайт / репозиторий partner-stoklot) */
-export const SITE_PARTNER_ORIGIN = "https://partner.stoklot.ru";
+/** Портал поставщиков (GitHub Pages: desidesioss/partner-stoklot) */
+export const SITE_PARTNER_ORIGIN = "https://desidesioss.github.io/partner-stoklot/";
 
-/** Витрина для покупателей (ссылка с портала поставщиков) */
-export const SITE_STORE_ORIGIN = "https://stoklot.ru";
+/** Витрина для покупателей (GitHub Pages: desidesioss/chistobaza) */
+export const SITE_STORE_ORIGIN = "https://desidesioss.github.io/chistobaza/";
 
 /** Логотип СТОКЛОТ (шапка, hero): PNG без фона, JPG-исходник — stoklot-logo-mark.jpg */
 export const SITE_BRAND_LOGO = "brand/stoklot-logo-mark.png";
