@@ -45,6 +45,7 @@ import {
   innError,
   isPalletProductId,
   linesLaundryMode,
+  MIN_ORDER,
   normalizeInn,
   orderLinesError,
   quote,
@@ -1047,7 +1048,7 @@ function renderAddStatus() {
 
 function bumpQtyInput(input, delta) {
   const current = Number(sanitizePieces(input.value)) || 0;
-  const next = Math.min(999999, Math.max(1, current + delta));
+  const next = Math.min(999999, Math.max(MIN_ORDER, current + delta));
   input.value = String(next);
 }
 
@@ -1082,6 +1083,11 @@ function initAddToOrder() {
       }
       if (!added) {
         showFormAlert(form, "Укажите число штук.");
+        input.focus();
+        return;
+      }
+      if (added < MIN_ORDER) {
+        showFormAlert(form, `Минимум для мелкого опта — ${formatNumber(MIN_ORDER)} шт.`);
         input.focus();
         return;
       }

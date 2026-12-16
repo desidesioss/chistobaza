@@ -1,4 +1,4 @@
-export const MIN_ORDER = 50;
+export const MIN_ORDER = 4;
 export const PALLET = 100;
 export const TRUCK_PALLETS = 127;
 export const LAUNDRY_DOUBLE_UNTIL = "2026-12-31T23:59:59+03:00";
@@ -188,7 +188,7 @@ export function quote(raw) {
 
 function bonusText(q, options) {
   if (q.state === "empty") {
-    return "После 50 штук калькулятор покажет уровень цены, скидку первого заказа и бонус.";
+    return `После ${formatNumber(MIN_ORDER)} штук калькулятор покажет уровень цены, скидку первого заказа и бонус.`;
   }
   if (q.state === "too-small" || q.state === "bad-tail") {
     return "Скидка и бонусы считаются только для заказа, который можно собрать.";
@@ -259,9 +259,9 @@ function mixTextFor(q, mix) {
 function detailFor(q) {
   switch (q.state) {
     case "empty":
-      return "Минимум — 50. Палета — 100. Фура — 127 палет.";
+      return `Минимум — ${formatNumber(MIN_ORDER)}. Палета — 100. Фура — 127 палет.`;
     case "too-small":
-      return "Отгружаем от 50 штук.";
+      return `Отгружаем от ${formatNumber(MIN_ORDER)} штук.`;
     case "bad-tail":
       return `Добавьте ${formatNumber(MIN_ORDER - q.loose)} шт. или оставьте ${formatNumber(q.pallets * PALLET)} шт. ровными палетами.`;
     case "ok": {
@@ -283,7 +283,7 @@ function titleFor(q) {
     case "too-small":
       return `Ещё ${formatNumber(MIN_ORDER - q.n)} шт. до минимального заказа`;
     case "bad-tail":
-      return `Хвост ${formatNumber(q.loose)} шт. меньше 50`;
+      return `Хвост ${formatNumber(q.loose)} шт. меньше ${formatNumber(MIN_ORDER)}`;
     case "ok":
       return TIER_COPY[q.tier].title;
     default:

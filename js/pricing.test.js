@@ -20,7 +20,7 @@ import {
 const NOW = new Date("2026-11-22T12:00:00+03:00");
 
 test("логистика зафиксирована правилами отгрузки", () => {
-  assert.equal(MIN_ORDER, 50);
+  assert.equal(MIN_ORDER, 4);
   assert.equal(PALLET, 100);
   assert.equal(TRUCK_PALLETS, 127);
   assert.equal(PALLET * TRUCK_PALLETS, 12700);
@@ -28,25 +28,26 @@ test("логистика зафиксирована правилами отгр�
 
 test("уровни и хвост", () => {
   assert.equal(quote(0).state, "empty");
-  assert.equal(quote(49).state, "too-small");
-  assert.equal(quote(40).state, "too-small");
-  assert.equal(quote(50).tier, "small");
+  assert.equal(quote(3).state, "too-small");
+  assert.equal(quote(4).tier, "small");
+  assert.equal(quote(49).tier, "small");
   assert.equal(quote(99).tier, "small");
   assert.equal(quote(100).tier, "pallet");
-  assert.equal(quote(149).state, "bad-tail");
+  assert.equal(quote(103).state, "bad-tail");
+  assert.equal(quote(149).tier, "pallet");
   assert.equal(quote(150).tier, "pallet");
   assert.equal(quote(150).loose, 50);
   assert.equal(quote(350).pallets, 3);
   assert.equal(quote(499).tier, "pallet");
   assert.equal(quote(500).tier, "wholesale");
   assert.equal(quote(550).tier, "wholesale");
-  assert.equal(quote(530).state, "bad-tail");
+  assert.equal(quote(503).state, "bad-tail");
   assert.equal(quote(12650).tier, "wholesale");
   assert.equal(quote(12700).tier, "truck");
   assert.equal(quote(12700).fullTrucks, 1);
   assert.equal(quote(12700).leftover, 0);
   assert.equal(quote(12750).tier, "truck");
-  assert.equal(quote(12749).state, "bad-tail");
+  assert.equal(quote(12703).state, "bad-tail");
   assert.equal(quote(25400).fullTrucks, 2);
   assert.equal(quote("1 50").n, 150);
 });
