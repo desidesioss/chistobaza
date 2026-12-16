@@ -25,6 +25,15 @@ function contentType(file) {
   return types[path.extname(file).toLowerCase()] || "application/octet-stream";
 }
 
+function cacheControl(file) {
+  const ext = path.extname(file).toLowerCase();
+  if (ext === ".html") return "no-cache";
+  if ([".css", ".js", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".mp4", ".webm"].includes(ext)) {
+    return "public, max-age=86400, must-revalidate";
+  }
+  return "public, max-age=3600, must-revalidate";
+}
+
 function safeFile(pathname) {
   let decoded = pathname;
   try {
@@ -56,11 +65,23 @@ function streamFile(file, req, res) {
     }
     const size = stat.size;
     const type = contentType(file);
+    const lastModified = stat.mtime.toUTCString();
     const baseHeaders = {
       "Content-Type": type,
       "Accept-Ranges": "bytes",
-      "Cache-Control": "no-cache",
+      "Cache-Control": cacheControl(file),
+      "Last-Modified": lastModified,
     };
+
+    if (
+      req.headers["if-modified-since"]
+      && req.headers["if-modified-since"] === lastModified
+      && !req.headers.range
+    ) {
+      res.writeHead(304, baseHeaders);
+      res.end();
+      return;
+    }
 
     if (req.method === "HEAD") {
       res.writeHead(200, { ...baseHeaders, "Content-Length": size });

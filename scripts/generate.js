@@ -162,6 +162,10 @@ function formatRub(value) {
   return `${e(formatNumber(value))} ₽`;
 }
 
+function formatRubPerPiece(value) {
+  return `${e(formatNumber(value))} ₽/шт`;
+}
+
 function documentTitle(label) {
   const suffix = ` — ${SITE_NAME}`;
   const max = 80;
@@ -192,9 +196,9 @@ function productPriceBlockHtml(product) {
   const disc = product.discountPercent > 0
     ? `<span class="price-discount-pill">−${e(String(product.discountPercent))}%</span>`
     : "";
-  const oldPrice = product.priceOld ? `<span class="price-old price-old--hero">${formatRub(product.priceOld)}</span>` : "";
-  const newPrice = product.priceNew ? `<span class="price-new price-new--hero">${formatRub(product.priceNew)}</span>` : "";
-  return `<div class="product-price-block" aria-label="Цена">${newPrice}${oldPrice}${disc}</div>`;
+  const oldPrice = product.priceOld ? `<span class="price-old price-old--hero">${formatRubPerPiece(product.priceOld)}</span>` : "";
+  const newPrice = product.priceNew ? `<span class="price-new price-new--hero">${formatRubPerPiece(product.priceNew)}</span>` : "";
+  return `<div class="product-price-block" aria-label="Цена за штуку">${newPrice}${oldPrice}${disc}</div>`;
 }
 
 function productGalleryMarkup(dir, product) {
@@ -211,11 +215,29 @@ function productGalleryMarkup(dir, product) {
     return `<li><button type="button" class="product-gallery__thumb${index === 0 ? " is-active" : ""}" data-gallery-src="${e(shot.src)}" data-gallery-alt="${e(shotAlt)}" aria-label="Фото ${index + 1}: ${e(shot.label)}"><img src="${e(shot.src)}" alt="" width="64" height="64" loading="lazy" decoding="async"></button></li>`;
   }).join("");
   return `<figure class="product-gallery" aria-label="Фото товара">
-    <div class="product-gallery__stage">
+    <button type="button" class="product-gallery__stage product-gallery__open" aria-label="Открыть фото крупно">
       <img class="product-gallery__main product-gallery__main-img" src="${e(front)}" alt="${alt} — этикетка" width="480" height="480" decoding="async" fetchpriority="high">
-    </div>
+    </button>
     <ul class="product-gallery__thumbs">${thumbs}</ul>
   </figure>`;
+}
+
+function productPhotoDialogMarkup() {
+  return `<dialog class="pallet-dialog product-photo-dialog" id="product-photo-dialog" aria-labelledby="product-photo-dialog-title">
+    <div class="pallet-dialog-panel product-photo-dialog-panel">
+      <header class="pallet-dialog-head product-photo-dialog-head">
+        <h2 class="pallet-dialog-title visually-hidden" id="product-photo-dialog-title">Фото товара</h2>
+        <button type="button" class="pallet-dialog-close product-photo-dialog-close" id="product-photo-dialog-close" aria-label="Закрыть">×</button>
+      </header>
+      <div class="product-photo-dialog-stage">
+        <img class="product-photo-dialog__img" id="product-photo-dialog-img" alt="" width="960" height="960" decoding="async">
+      </div>
+      <div class="product-photo-dialog-nav" id="product-photo-dialog-nav" hidden>
+        <button type="button" class="btn btn-ghost" id="product-photo-dialog-prev">Назад</button>
+        <button type="button" class="btn btn-ghost" id="product-photo-dialog-next">Дальше</button>
+      </div>
+    </div>
+  </dialog>`;
 }
 
 function productThumb(dir, product, productHref) {
@@ -304,8 +326,7 @@ function writePage(page) {
 
 function homeHeroMarkup() {
   const logoSrc = assetHref("", SITE_BRAND_LOGO);
-  const palletsHref = pageHref("", "pallety-opt");
-  const catalogHref = pageHref("", "katalog");
+  const catalogHref = pageHref("", "pallety-opt");
   return `<section class="home-hero">
     <div class="shell home-hero-inner">
       <img class="home-hero-logo" src="${e(logoSrc)}" alt="${e(SITE_BRAND_LOGO_ALT)}" width="${SITE_BRAND_LOGO_WIDTH}" height="${SITE_BRAND_LOGO_HEIGHT}" decoding="async" fetchpriority="high">
@@ -313,9 +334,7 @@ function homeHeroMarkup() {
       <h1 class="visually-hidden">${e(SITE_HOME_H1)} — ${e(SITE_NAME)}</h1>
       <p class="home-hero-lede">${e(SITE_HOME_HERO_LEDE)}</p>
       <div class="home-hero-actions">
-        <a class="btn btn-primary" href="${e(catalogHref)}">Смотреть каталог</a>
-        <a class="btn btn-ghost btn-hero-secondary" href="${e(palletsHref)}">Оптовые паллеты</a>
-        <a class="btn btn-ghost btn-hero-secondary" href="${e(SITE_PARTNER_ORIGIN)}">Поставщикам</a>
+        <a class="btn btn-primary btn-hero-catalog" href="${e(catalogHref)}">Смотреть каталог</a>
       </div>
     </div>
   </section>`;
@@ -596,9 +615,10 @@ function palletsBody() {
   ).replace(/</g, "\\u003c");
   return `${pageHero({
     dir,
-    crumbs: [{ dir: "katalog", name: "Каталог" }],
+    crumbs: [],
     current: "Паллеты",
     title: "Паллеты",
+    showCrumbs: false,
     extra: catalogHubNavMarkup(dir, "pallets"),
   })}
   <section class="section section--pallets"><div class="shell shell--wide">
@@ -647,6 +667,7 @@ function catalogBody() {
     crumbs: [],
     current: "Мелкий опт",
     title: "Мелкий опт",
+    showCrumbs: false,
     extra: catalogHubNavMarkup(dir, "small"),
   })}
   <section class="section section--catalog"><div class="shell shell--wide">
@@ -662,11 +683,28 @@ function assetHref(fromDir, file) {
   return path.relative(from, path.join(root, file)).split(path.sep).join("/");
 }
 
-function addToOrderForm(dir, product) {
+function addToOrderForm(dir, product, { compactMeta = false } = {}) {
   const id = product.id;
   const cartHref = pageHref(dir, "korzina");
   const cabinetHref = `${pageHref(dir, "kabinet")}#order`;
-  return `<div class="product-order">
+  const bonusHref = pageHref(dir, "bonusy");
+  const meta = compactMeta
+    ? `<p class="product-order-meta" data-order-status="${e(id)}">
+      <span class="product-order-in-cart"><span data-order-count="${e(id)}">0</span> шт в корзине</span>
+      <span class="product-order-quicklinks">
+        <a href="${e(cartHref)}">Корзина</a>
+        <a href="${e(cabinetHref)}">Оформить</a>
+        <a href="${e(bonusHref)}">Калькулятор</a>
+      </span>
+    </p>`
+    : `<aside class="product-order-foot" data-order-status="${e(id)}" aria-label="Корзина и оформление">
+      <p class="product-order-in-cart"><span data-order-count="${e(id)}">0</span> шт в корзине по этой позиции</p>
+      <div class="product-order-actions">
+        <a class="btn btn-ghost product-order-btn" href="${e(cartHref)}">Открыть корзину</a>
+        <a class="btn btn-ghost product-order-btn product-order-btn--cabinet" href="${e(cabinetHref)}">Оформить в кабинете</a>
+      </div>
+    </aside>`;
+  return `<div class="product-order${compactMeta ? " product-order--flat" : ""}">
     <form class="add-line product-order-form" method="post" data-product="${e(id)}">
       <div class="product-order-row product-order-row--buy">
         <div class="qty-stepper qty-stepper--buy" role="group" aria-label="Количество, штук">
@@ -685,46 +723,45 @@ function addToOrderForm(dir, product) {
       </div>
       <p class="form-alert" id="add-alert-${e(id)}" role="alert" hidden></p>
     </form>
-    <aside class="product-order-foot" data-order-status="${e(id)}" aria-label="Корзина и оформление">
-      <p class="product-order-in-cart"><span data-order-count="${e(id)}">0</span> шт в корзине по этой позиции</p>
-      <div class="product-order-actions">
-        <a class="btn btn-ghost product-order-btn" href="${e(cartHref)}">Открыть корзину</a>
-        <a class="btn btn-ghost product-order-btn product-order-btn--cabinet" href="${e(cabinetHref)}">Оформить в кабинете</a>
-      </div>
-    </aside>
+    ${meta}
+  </div>`;
+}
+
+function productBoxSaleBanner(product) {
+  const row = productRecord(product);
+  const pieces = formatNumber(MIN_ORDER);
+  const boxTotal = formatNumber(MIN_ORDER * (Number(row.priceNew) || 0));
+  return `<div class="product-box-sale" role="note" aria-label="Условия отгрузки боксами">
+    <span class="product-box-sale__mark" aria-hidden="true">
+      <span class="product-box-sale__box"></span>
+      <span class="product-box-sale__qty">×${e(pieces)}</span>
+    </span>
+    <div class="product-box-sale__text">
+      <p class="product-box-sale__title">Только боксами по ${e(pieces)} шт</p>
+      <p class="product-box-sale__detail">Минимум в заказе и шаг «+ / −» в корзине: ${e(pieces)} шт. Один бокс от ${e(boxTotal)} ₽ по текущей цене.</p>
+    </div>
   </div>`;
 }
 
 function productPageBody(product) {
   product = productRecord(product);
   const dir = productPageDir(product);
-  return `${pageHero({
-    dir,
-    crumbs: [
-      { dir: "katalog", name: "Мелкий опт" },
-      { dir: `katalog/${product.category.slug}`, name: product.category.name },
-    ],
-    current: product.name,
-    title: product.name,
-    lead: "",
-    showHeading: false,
-    extra: catalogHubNavMarkup(dir, "small"),
-  })}
-  <section class="section section--product"><div class="shell shell--wide">
+  return `<section class="section section--product"><div class="shell shell--wide">
     <div class="product-page">
       <div class="product-page__media">${productGalleryMarkup(dir, product)}</div>
       <div class="product-page__buy product-buy">
         <h1 class="product-buy__title">${e(product.name)}</h1>
         ${productPillsHtml(product)}
         <p class="product-buy__lead">${e(product.text)}</p>
-        ${productPriceBlockHtml(product)}
-        ${addToOrderForm(dir, product)}
-        <p class="product-buy-tools">
-          <a class="btn btn-ghost product-buy-tools-btn" href="${e(pageHref(dir, "bonusy"))}">Калькулятор палет и бонусов</a>
-        </p>
+        ${productBoxSaleBanner(product)}
+        <div class="product-buy__commerce">
+          ${productPriceBlockHtml(product)}
+          ${addToOrderForm(dir, product, { compactMeta: true })}
+        </div>
       </div>
     </div>
-  </div></section>`;
+  </div></section>
+  ${product.imageFront ? productPhotoDialogMarkup() : ""}`;
 }
 
 function palletPageDir(pallet) {
@@ -740,19 +777,7 @@ function palletPageBody(pallet) {
   const compositionJson = JSON.stringify([{ id: pallet.id, title: pallet.title, composition: pallet.composition }]).replace(/</g, "\\u003c");
   const mediaJson = JSON.stringify([{ id: pallet.id, title: pallet.title, items: palletMediaItems(dir, pallet) }]).replace(/</g, "\\u003c");
   const list = pallet.composition.map((line) => `<li>${e(line)}</li>`).join("");
-  return `${pageHero({
-    dir,
-    crumbs: [
-      { dir: "katalog", name: "Каталог" },
-      { dir: "pallety-opt", name: "Паллеты" },
-    ],
-    current: `Паллет «${pallet.title}»`,
-    title: `Паллет «${pallet.title}»`,
-    lead: "",
-    showHeading: false,
-    extra: catalogHubNavMarkup(dir, "pallets"),
-  })}
-  <section class="section section--pallet-detail"><div class="shell shell--wide">
+  return `<section class="section section--pallet-detail"><div class="shell shell--wide">
     <div class="pallet-detail">
       <div class="pallet-detail__media">${palletInlineGalleryMarkup(dir, pallet)}</div>
       <div class="pallet-detail__main pallet-buy">
@@ -898,9 +923,10 @@ function categoryBody(category) {
   const batchSection = batchBlock ? `<section class="section section--quiet"><div class="shell shell--narrow">${batchBlock}</div></section>` : "";
   return `${pageHero({
     dir,
-    crumbs: [{ dir: "katalog", name: "Мелкий опт" }],
+    crumbs: [],
     current: category.name,
     title: category.h1,
+    showCrumbs: false,
     extra: catalogHubNavMarkup(dir, "small"),
   })}
   <section class="section section--catalog"><div class="shell shell--wide">
@@ -1090,7 +1116,7 @@ function mapBody() {
   <section class="section"><div class="shell">
     ${group("Сайт", [
       link("", "Главная"),
-      link("katalog", "Каталог"),
+      link("pallety-opt", "Каталог"),
       link("korzina", "Корзина"),
       link("kak-zakazat", "Как заказать"),
       link("aktsii", "Акции"),
@@ -1104,8 +1130,8 @@ function mapBody() {
       link("kabinet", "Кабинет"),
     ])}
     ${group("Каталог", [
-      link("katalog", "Мелкий опт"),
       link("pallety-opt", "Паллеты"),
+      link("katalog", "Мелкий опт"),
       ...categories.map((category) => link(`katalog/${category.slug}`, category.name)),
     ])}
     ${group("Клиенты", [link("klienty", "Все типы объектов"), ...clients.map((client) => link(`klienty/${client.slug}`, client.name))])}
@@ -1116,7 +1142,7 @@ function notFoundBody() {
   return `<header class="page-hero"><div class="shell">
     <p class="kicker">404</p>
     <h1 class="display">Такой страницы нет</h1>
-    ${actions("", [{ dir: "", label: "На главную", primary: true }, { dir: "katalog", label: "Каталог" }, { dir: "karta-sayta", label: "Карта сайта" }], true)}
+    ${actions("", [{ dir: "", label: "На главную", primary: true }, { dir: "pallety-opt", label: "Каталог" }, { dir: "karta-sayta", label: "Карта сайта" }], true)}
   </div></header>`;
 }
 
@@ -1143,7 +1169,7 @@ const pages = [
   {
     dir: "katalog",
     title: `Каталог уценённого стока оптом — ${SITE_NAME}`,
-    description: "Витрина СТОКНИК: химия, дом, электроника и разное. Фильтры по категории и причине уценки. Опт от 50 штук, палета 100, микс до 8 позиций.",
+    description: `Витрина ${SITE_NAME}: химия, дом, электроника и разное. Фильтры по категории и причине уценки. Опт от 50 штук, палета 100, микс до 8 позиций.`,
     nav: "catalog",
     canonicalPath: "/katalog/",
     priority: "0.9",
@@ -1271,7 +1297,7 @@ pages.push(
   {
     dir: "korzina",
     title: `Корзина оптового заказа — ${SITE_NAME}`,
-    description: "Корзина СТОКНИК: позиции, объём, хвост палеты и переход к заявке в кабинете. Минимум 50 штук, лотовые паллеты отдельной строкой.",
+    description: `Корзина ${SITE_NAME}: позиции, объём, хвост палеты и переход к заявке в кабинете. Минимум 50 штук, лотовые паллеты отдельной строкой.`,
     nav: "catalog",
     canonicalPath: "/korzina/",
     priority: "0.6",
@@ -1317,8 +1343,8 @@ pages.push(
   },
   {
     dir: "kontakty",
-    title: `Контакты СТОКНИК: связь с менеджером — ${SITE_NAME}`,
-    description: "Телефон, почта и часы работы СТОКНИК. Заявки из каталога и корзины обрабатывает менеджер; адрес склада уточняется после подтверждения объёма.",
+    title: `Контакты ${SITE_NAME}: связь с менеджером — ${SITE_NAME}`,
+    description: `Телефон, почта и часы работы ${SITE_NAME}. Заявки из каталога и корзины обрабатывает менеджер; адрес склада уточняется после подтверждения объёма.`,
     nav: null,
     canonicalPath: "/kontakty/",
     priority: "0.7",

@@ -12,7 +12,7 @@ import {
 } from "../data/site.js";
 
 const HEADER_NAV = [
-  { id: "catalog", dir: "katalog", label: "Каталог" },
+  { id: "catalog", dir: "pallety-opt", label: "Каталог" },
   { id: "promos", dir: "aktsii", label: "Акции" },
   { id: "arrivals", dir: "postupleniya", label: "Поступления" },
   { id: "bonus", dir: "bonusy", label: "Бонусы" },
@@ -69,21 +69,23 @@ function navLinks(fromDir, current, rootLinks = false) {
 export function catalogHubNavMarkup(dir, active, rootLinks = false) {
   const smallHref = pageHref(dir, "katalog", rootLinks);
   const palletsHref = pageHref(dir, "pallety-opt", rootLinks);
-  const smallInner = active === "small"
-    ? `<span class="catalog-hub-link catalog-hub-link--current" aria-current="page">Мелкий опт</span>`
-    : `<a class="catalog-hub-link" href="${e(smallHref)}">Мелкий опт</a>`;
   const palletsInner = active === "pallets"
     ? `<span class="catalog-hub-link catalog-hub-link--current" aria-current="page">Паллеты</span>`
     : `<a class="catalog-hub-link" href="${e(palletsHref)}">Паллеты</a>`;
-  return `<nav class="catalog-hub" aria-label="Разделы каталога">${smallInner}${palletsInner}</nav>`;
+  const smallInner = active === "small"
+    ? `<span class="catalog-hub-link catalog-hub-link--current" aria-current="page">Мелкий опт</span>`
+    : `<a class="catalog-hub-link" href="${e(smallHref)}">Мелкий опт</a>`;
+  return `<nav class="catalog-hub" aria-label="Разделы каталога">${palletsInner}${smallInner}</nav>`;
 }
 
-export function crumbsHtml(fromDir, crumbs, current) {
+export function crumbsHtml(fromDir, crumbs, current, showCurrent = true) {
   const parts = [`<a href="${e(pageHref(fromDir, ""))}">Главная</a>`];
   crumbs.forEach((crumb) => {
     parts.push(`<a href="${e(pageHref(fromDir, crumb.dir))}">${e(crumb.name)}</a>`);
   });
-  parts.push(`<span aria-current="page">${e(current)}</span>`);
+  if (showCurrent && current) {
+    parts.push(`<span aria-current="page">${e(current)}</span>`);
+  }
   return `<nav class="crumbs" aria-label="Хлебные крошки">${parts.join(' <span aria-hidden="true">/</span> ')}</nav>`;
 }
 
@@ -106,11 +108,25 @@ export function breadcrumbLd(crumbs, currentName, canonPath) {
   return { "@type": "BreadcrumbList", itemListElement: items };
 }
 
-export function pageHero({ dir, crumbs, current, kicker, title, lead, extra = "", showHeading = true }) {
+export function pageHero({
+  dir,
+  crumbs,
+  current,
+  kicker,
+  title,
+  lead,
+  extra = "",
+  showHeading = true,
+  showCrumbCurrent = true,
+  showCrumbs = true,
+  compactStrip = false,
+}) {
   const kickerHtml = kicker ? `<p class="kicker">${e(kicker)}</p>` : "";
   const leadHtml = lead ? `<p class="lede">${e(lead)}</p>` : "";
   const headingHtml = showHeading ? `<h1 class="display">${e(title)}</h1>` : "";
-  return `<header class="page-hero${showHeading ? "" : " page-hero--crumbs-only"}"><div class="shell">${crumbsHtml(dir, crumbs, current)}
+  const compactClass = compactStrip ? " page-hero--compact-strip" : "";
+  const crumbsBlock = showCrumbs ? crumbsHtml(dir, crumbs, current, showCrumbCurrent) : "";
+  return `<header class="page-hero${showHeading ? "" : " page-hero--crumbs-only"}${compactClass}"><div class="shell">${crumbsBlock}
     ${extra}
     ${kickerHtml}
     ${headingHtml}
@@ -429,8 +445,8 @@ function header(dir, navId, rootLinks = false, { home = false } = {}) {
 
 function footer(dir, rootLinks = false) {
   const catalog = [
-    `<li><a href="${e(pageHref(dir, "katalog", rootLinks))}">Мелкий опт</a></li>`,
     `<li><a href="${e(pageHref(dir, "pallety-opt", rootLinks))}">Паллеты</a></li>`,
+    `<li><a href="${e(pageHref(dir, "katalog", rootLinks))}">Мелкий опт</a></li>`,
     ...categories.map((category) => `<li><a href="${e(pageHref(dir, `katalog/${category.slug}`, rootLinks))}">${e(category.name)}</a></li>`),
   ].join("");
   return `<footer class="site-footer">
@@ -533,6 +549,10 @@ export function renderPage({
     ],
   };
   const ld = JSON.stringify(graph).replace(/</g, "\\u003c");
+  const cssHref = assetHref(dir, "css/site.css", rootLinks);
+  const logoPreload = homeHeader
+    ? `  <link rel="preload" href="${e(assetHref(dir, SITE_BRAND_LOGO, rootLinks))}" as="image" fetchpriority="high">\n`
+    : "";
   return `<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -551,10 +571,11 @@ export function renderPage({
   <meta property="og:url" content="${e(canon)}">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="${e(assetHref(dir, "favicon.svg", rootLinks))}" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+${logoPreload}  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="${e(assetHref(dir, "css/site.css", rootLinks))}">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="${e(cssHref)}" as="style">
+  <link rel="stylesheet" href="${e(cssHref)}">
   <script type="application/ld+json">${ld}</script>
 </head>
 <body>
