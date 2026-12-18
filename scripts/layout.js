@@ -542,25 +542,36 @@ function header(dir, navId, rootLinks = false, { home = false } = {}) {
   </header>`;
 }
 
+function footerInlineLink(dir, to, label, rootLinks = false) {
+  return `<a href="${e(pageHref(dir, to, rootLinks))}">${e(label)}</a>`;
+}
+
 function footer(dir, rootLinks = false) {
   const catalog = [
     `<li><a href="${e(pageHref(dir, "pallety-opt", rootLinks))}">Паллеты</a></li>`,
     `<li><a href="${e(pageHref(dir, "katalog", rootLinks))}">Мелкий опт</a></li>`,
-    ...categories.map((category) => `<li><a href="${e(pageHref(dir, `katalog/${category.slug}`, rootLinks))}">${e(category.name)}</a></li>`),
+    `<li><a href="${e(pageHref(dir, "katalog", rootLinks))}">Разделы каталога</a></li>`,
   ].join("");
+  const footerMore = [
+    footerInlineLink(dir, "dostavka", "Доставка", rootLinks),
+    footerInlineLink(dir, "oplata", "Оплата", rootLinks),
+    footerInlineLink(dir, "dokumenty", "Документы", rootLinks),
+    footerInlineLink(dir, "politika-konfidentsialnosti", "Политика", rootLinks),
+    footerInlineLink(dir, "karta-sayta", "Карта сайта", rootLinks),
+  ].join('<span class="footer-inline-sep" aria-hidden="true">·</span>');
   return `<footer class="site-footer">
     <div class="shell footer-grid">
-      <div>
+      <div class="footer-brand">
         <a class="logo logo-img logo-img--footer" href="${e(pageHref(dir, "", rootLinks))}">
           <img src="${e(assetHref(dir, SITE_BRAND_LOGO, rootLinks))}" alt="${e(SITE_BRAND_LOGO_ALT)}" width="240" height="${Math.round((240 * SITE_BRAND_LOGO_HEIGHT) / SITE_BRAND_LOGO_WIDTH)}" loading="lazy" decoding="async">
         </a>
-        <p class="hint footer-lede"><a href="${e(pageHref(dir, "kak-zakazat", rootLinks))}">Как заказать</a> · <a href="${e(pageHref(dir, "korzina", rootLinks))}">Корзина</a></p>
+        <p class="hint footer-lede"><a href="${e(pageHref(dir, "kak-zakazat", rootLinks))}">Как заказать</a><span class="footer-inline-sep" aria-hidden="true">·</span><a href="${e(pageHref(dir, "korzina", rootLinks))}">Корзина</a></p>
       </div>
-      <nav aria-label="Каталог">
+      <nav class="footer-nav" aria-label="Каталог">
         <p class="kicker">Каталог</p>
         <ul>${catalog}</ul>
       </nav>
-      <nav aria-label="Компаниям">
+      <nav class="footer-nav" aria-label="Компаниям">
         <p class="kicker">Компаниям</p>
         <ul>
           <li><a href="${e(SITE_PARTNER_ORIGIN)}">Поставщикам</a></li>
@@ -568,23 +579,18 @@ function footer(dir, rootLinks = false) {
           <li><a href="${e(pageHref(dir, "kontakty", rootLinks))}">Контакты</a></li>
         </ul>
       </nav>
-      <nav aria-label="Сервис">
+      <nav class="footer-nav footer-nav--service" aria-label="Сервис">
         <p class="kicker">Сервис</p>
-        <ul>
+        <ul class="footer-nav-list footer-nav-list--split">
           <li><a href="${e(pageHref(dir, "klienty", rootLinks))}">Типы объектов</a></li>
           <li><a href="${e(pageHref(dir, "postupleniya", rootLinks))}">Поступления</a></li>
           <li><a href="${e(pageHref(dir, "aktsii", rootLinks))}">Акции</a></li>
           <li><a href="${e(pageHref(dir, "bonusy", rootLinks))}">Бонусы</a></li>
-          <li><a href="${e(pageHref(dir, "dostavka", rootLinks))}">Доставка</a></li>
-          <li><a href="${e(pageHref(dir, "oplata", rootLinks))}">Оплата</a></li>
-          <li><a href="${e(pageHref(dir, "kontakty", rootLinks))}">Контакты</a></li>
           <li><a href="${e(pageHref(dir, "voprosy-otvety", rootLinks))}">Вопросы и ответы</a></li>
-          <li><a href="${e(pageHref(dir, "dokumenty", rootLinks))}">Документы</a></li>
-          <li><a href="${e(pageHref(dir, "politika-konfidentsialnosti", rootLinks))}">Политика конфиденциальности</a></li>
           <li><a href="${e(pageHref(dir, "kabinet", rootLinks))}">Кабинет</a></li>
-          <li><a href="${e(pageHref(dir, "karta-sayta", rootLinks))}">Карта сайта</a></li>
         </ul>
       </nav>
+      <p class="footer-inline-links">${footerMore}</p>
     </div>
   </footer>`;
 }
