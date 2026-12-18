@@ -564,6 +564,8 @@ function footer(dir, rootLinks = false) {
         <p class="kicker">Компаниям</p>
         <ul>
           <li><a href="${e(SITE_PARTNER_ORIGIN)}">Поставщикам</a></li>
+          <li><a href="${e(pageHref(dir, "nasha-komanda", rootLinks))}">Наша команда</a></li>
+          <li><a href="${e(pageHref(dir, "kontakty", rootLinks))}">Контакты</a></li>
         </ul>
       </nav>
       <nav aria-label="Сервис">

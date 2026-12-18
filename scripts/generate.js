@@ -29,6 +29,7 @@ import {
   SITE_PARTNER_ORIGIN,
 } from "../data/site.js";
 import { mockOrders } from "../data/orders.js";
+import { TEAM_MEMBERS, TEAM_PLACEHOLDER_NOTE } from "../data/team.js";
 import { DISCOUNT_REASONS } from "../data/shop.js";
 import {
   DELIVERY_FAQ,
@@ -853,6 +854,39 @@ function infoProseSection(blocks) {
   return blocks.map((block) => `<h2 class="info-page-heading">${e(block.title)}</h2><p>${e(block.body)}</p>`).join("");
 }
 
+function teamInitials(member) {
+  const a = String(member.firstName || "").trim().charAt(0);
+  const b = String(member.lastName || "").trim().charAt(0);
+  return (a + b).toUpperCase() || "?";
+}
+
+function teamBody() {
+  const dir = "nasha-komanda";
+  const cards = TEAM_MEMBERS.map(
+    (member) => `<article class="team-card">
+      <div class="team-card__avatar" aria-hidden="true">${e(teamInitials(member))}</div>
+      <h2 class="team-card__name">${e(member.firstName)} ${e(member.lastName)}</h2>
+      <p class="team-card__role">${e(member.role)}</p>
+      <p class="team-card__focus">${e(member.focus)}</p>
+    </article>`,
+  ).join("");
+  return `${pageHero({
+    dir,
+    crumbs: [],
+    current: "Наша команда",
+    title: "Наша команда",
+    lead: "Кто ведёт заявки, отгрузки и документы по опту.",
+  })}
+  <section class="section"><div class="shell shell--narrow">
+    <div class="auth-demo team-placeholder-banner" role="note">
+      <p class="auth-demo-label">Черновик</p>
+      <p class="auth-demo-values">${e(TEAM_PLACEHOLDER_NOTE)}</p>
+    </div>
+    <div class="team-grid">${cards}</div>
+    <p class="hint team-page-foot"><a href="${e(pageHref(dir, "kontakty"))}">Контакты и связь с менеджером</a> · <a href="${e(pageHref(dir, "kak-zakazat"))}">Как заказать</a></p>
+  </div></section>`;
+}
+
 function contactsBody() {
   const dir = "kontakty";
   const tg = SITE_CONTACT.telegramHref
@@ -1182,6 +1216,7 @@ function mapBody() {
       link("dostavka", "Доставка"),
       link("oplata", "Оплата"),
       link("kontakty", "Контакты"),
+      link("nasha-komanda", "Наша команда"),
       link("dokumenty", "Документы"),
       link("politika-konfidentsialnosti", "Политика конфиденциальности"),
       link("dannye", "Данные заявки"),
@@ -1410,6 +1445,17 @@ pages.push(
     crumbs: [],
     crumbName: "Контакты",
     body: contactsBody(),
+  },
+  {
+    dir: "nasha-komanda",
+    title: `Наша команда — ${SITE_NAME}`,
+    description: `Кто ведёт оптовые заявки, логистику и документы в ${SITE_NAME}. Карточки с ролями; фото и состав команды обновятся по данным компании.`,
+    nav: null,
+    canonicalPath: "/nasha-komanda/",
+    priority: "0.5",
+    crumbs: [],
+    crumbName: "Наша команда",
+    body: teamBody(),
   },
   {
     dir: "dokumenty",
