@@ -70,9 +70,13 @@ for (const file of files) {
     if (href.startsWith("data:")) continue;
     const target = resolveHref(file, href);
     if (!target) continue;
-    if (!fs.existsSync(target.file)) fail(`${rel}: битая ссылка ${href}`);
+    let linkFile = target.file;
+    if (fs.existsSync(linkFile) && fs.statSync(linkFile).isDirectory()) {
+      linkFile = path.join(linkFile, "index.html");
+    }
+    if (!fs.existsSync(linkFile)) fail(`${rel}: битая ссылка ${href}`);
     else if (target.hash) {
-      const linked = fs.readFileSync(target.file, "utf8");
+      const linked = fs.readFileSync(linkFile, "utf8");
       if (!linked.includes(`id="${target.hash}"`)) fail(`${rel}: нет #${target.hash} в ${path.relative(root, target.file)}`);
     }
   }
@@ -134,10 +138,7 @@ if (!cabinet.includes("Отправить заявку")) fail("кабинет �
 if (!cabinet.includes("noindex")) fail("кабинет попал в индекс");
 if (!cabinet.includes('id="client-dashboard"')) fail("кабинет без дашборда");
 if (!cabinet.includes('id="orders-table"')) fail("кабинет без истории заказов");
-if (!cabinet.includes("demo-mode-banner")) fail("кабинет без баннера демо");
-if (!cabinet.includes('id="demo-add-order"')) fail("кабинет без добавления демо-заказа");
 if (!cabinetLogin.includes('id="login-form"')) fail("вход без формы");
-if (!cabinetLogin.includes("demo@chistobaza.ru")) fail("вход без подсказки демо-логина");
 if (!cabinetRegister.includes('id="register-form"')) fail("регистрация без формы");
 if (!fs.existsSync(path.join(root, "js", "auth-demo.js"))) fail("нет js/auth-demo.js");
 if (!fs.existsSync(path.join(root, "js", "cabinet-store.js"))) fail("нет js/cabinet-store.js");

@@ -45,7 +45,7 @@
         </a>
       </div>
     </div>
-    <nav class="header-nav shell" aria-label="Разделы магазина"><span class="nav-link nav-link--current" aria-current="page">Каталог</span><a class="nav-link" href="../../aktsii/index.html">Акции</a><a class="nav-link" href="../../postupleniya/index.html">Поступления</a><a class="nav-link" href="../../bonusy/index.html">Бонусы</a><a class="nav-link" href="../../voprosy-otvety/index.html">Вопросы и ответы</a></nav>
+    <nav class="header-nav shell" aria-label="Разделы магазина"><a class="nav-link nav-link--in-catalog" href="../index.html">Каталог</a><a class="nav-link" href="../../aktsii/index.html">Акции</a><a class="nav-link" href="../../postupleniya/index.html">Поступления</a><a class="nav-link" href="../../bonusy/index.html">Бонусы</a><a class="nav-link" href="../../voprosy-otvety/index.html">Вопросы и ответы</a></nav>
   </header>
   <main id="content">
     <noscript><p class="shell hint">Калькулятор и кабинет нужен JavaScript.</p></noscript>
@@ -66,9 +66,16 @@
           <ul class="pallet-preview pallet-preview--full pallet-buy__list"><li>25 единиц техники в ассортименте</li><li>Состав может меняться по наличию: аэрогриль, кофеварка, блендеры, миксеры, соковыжималки и т. д.</li><li>Техника новая, без брака</li></ul>
         </section>
         <div class="pallet-buy__order">
-          <form class="add-line pallet-reserve pallet-buy__reserve" method="post" data-product="pallet-bytovaya-tehnika">
-            <input type="hidden" name="pieces" value="1">
-            <button class="btn btn-primary pallet-buy__submit" type="submit">В корзину</button>
+          <form class="add-line pallet-reserve pallet-buy__reserve" method="post" data-product="pallet-bytovaya-tehnika" data-pallet-max-lots="1">
+            <div class="product-order-row product-order-row--pallet pallet-buy__qty-row">
+              <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество лотов">
+        <button class="qty-step" type="button" data-qty-delta="-1" aria-label="Минус один лот">−1</button>
+        <label class="visually-hidden" for="pallet-qty-pallet-bytovaya-tehnika">Лотов</label>
+        <input class="field-input qty-input" id="pallet-qty-pallet-bytovaya-tehnika" name="pieces" inputmode="numeric" value="1" maxlength="4" autocomplete="off">
+        <button class="qty-step" type="button" data-qty-delta="1" aria-label="Плюс один лот">+1</button>
+      </div>
+              <button class="btn btn-primary pallet-buy__submit" type="submit">В корзину</button>
+            </div>
             <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
           </form>
           <a class="btn btn-ghost pallet-buy__cart" href="../../korzina/index.html">Открыть корзину</a>
@@ -110,13 +117,14 @@
           <li><a href="../../kontakty/index.html">Контакты</a></li>
           <li><a href="../../voprosy-otvety/index.html">Вопросы и ответы</a></li>
           <li><a href="../../dokumenty/index.html">Документы</a></li>
+          <li><a href="../../politika-konfidentsialnosti/index.html">Политика конфиденциальности</a></li>
           <li><a href="../../kabinet/index.html">Кабинет</a></li>
           <li><a href="../../karta-sayta/index.html">Карта сайта</a></li>
         </ul>
       </nav>
     </div>
   </footer>
-  <h2 class="visually-hidden" id="mobile-cart-label">Быстрый переход</h2>
+  <h2 class="visually-hidden" id="mobile-cart-label">Корзина</h2>
   <div class="mobile-cart-bar" aria-labelledby="mobile-cart-label">
     <a class="mobile-cart-bar-link btn btn-primary" href="../../korzina/index.html" id="mobile-cart-link">
       <span>Корзина</span>

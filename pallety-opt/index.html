@@ -70,9 +70,16 @@
     <div class="pallet-card-actions">
       
       <button type="button" class="btn btn-ghost pallet-open-composition" data-pallet-open="standart">Весь состав</button>
-      <form class="add-line pallet-reserve" method="post" data-product="pallet-standart">
-        <input type="hidden" name="pieces" value="1">
-        <button class="btn btn-primary" type="submit">В корзину</button>
+      <form class="add-line pallet-reserve" method="post" data-product="pallet-standart" data-pallet-max-lots="1">
+        <div class="product-order-row product-order-row--pallet">
+          <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество лотов">
+        <button class="qty-step" type="button" data-qty-delta="-1" aria-label="Минус один лот">−1</button>
+        <label class="visually-hidden" for="pallet-qty-pallet-standart">Лотов</label>
+        <input class="field-input qty-input" id="pallet-qty-pallet-standart" name="pieces" inputmode="numeric" value="1" maxlength="4" autocomplete="off">
+        <button class="qty-step" type="button" data-qty-delta="1" aria-label="Плюс один лот">+1</button>
+      </div>
+          <button class="btn btn-primary" type="submit">В корзину</button>
+        </div>
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
@@ -89,9 +96,16 @@
     <div class="pallet-card-actions">
       
       <button type="button" class="btn btn-ghost pallet-open-composition" data-pallet-open="premium">Весь состав</button>
-      <form class="add-line pallet-reserve" method="post" data-product="pallet-premium">
-        <input type="hidden" name="pieces" value="1">
-        <button class="btn btn-primary" type="submit">В корзину</button>
+      <form class="add-line pallet-reserve" method="post" data-product="pallet-premium" data-pallet-max-lots="1">
+        <div class="product-order-row product-order-row--pallet">
+          <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество лотов">
+        <button class="qty-step" type="button" data-qty-delta="-1" aria-label="Минус один лот">−1</button>
+        <label class="visually-hidden" for="pallet-qty-pallet-premium">Лотов</label>
+        <input class="field-input qty-input" id="pallet-qty-pallet-premium" name="pieces" inputmode="numeric" value="1" maxlength="4" autocomplete="off">
+        <button class="qty-step" type="button" data-qty-delta="1" aria-label="Плюс один лот">+1</button>
+      </div>
+          <button class="btn btn-primary" type="submit">В корзину</button>
+        </div>
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
@@ -108,9 +122,16 @@
     <div class="pallet-card-actions">
       
       <button type="button" class="btn btn-ghost pallet-open-composition" data-pallet-open="mix">Весь состав</button>
-      <form class="add-line pallet-reserve" method="post" data-product="pallet-mix">
-        <input type="hidden" name="pieces" value="1">
-        <button class="btn btn-primary" type="submit">В корзину</button>
+      <form class="add-line pallet-reserve" method="post" data-product="pallet-mix" data-pallet-max-lots="1">
+        <div class="product-order-row product-order-row--pallet">
+          <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество лотов">
+        <button class="qty-step" type="button" data-qty-delta="-1" aria-label="Минус один лот">−1</button>
+        <label class="visually-hidden" for="pallet-qty-pallet-mix">Лотов</label>
+        <input class="field-input qty-input" id="pallet-qty-pallet-mix" name="pieces" inputmode="numeric" value="1" maxlength="4" autocomplete="off">
+        <button class="qty-step" type="button" data-qty-delta="1" aria-label="Плюс один лот">+1</button>
+      </div>
+          <button class="btn btn-primary" type="submit">В корзину</button>
+        </div>
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
@@ -127,9 +148,16 @@
     <div class="pallet-card-actions">
       
       <button type="button" class="btn btn-ghost pallet-open-composition" data-pallet-open="bytovaya-tehnika">Весь состав</button>
-      <form class="add-line pallet-reserve" method="post" data-product="pallet-bytovaya-tehnika">
-        <input type="hidden" name="pieces" value="1">
-        <button class="btn btn-primary" type="submit">В корзину</button>
+      <form class="add-line pallet-reserve" method="post" data-product="pallet-bytovaya-tehnika" data-pallet-max-lots="1">
+        <div class="product-order-row product-order-row--pallet">
+          <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество лотов">
+        <button class="qty-step" type="button" data-qty-delta="-1" aria-label="Минус один лот">−1</button>
+        <label class="visually-hidden" for="pallet-qty-pallet-bytovaya-tehnika">Лотов</label>
+        <input class="field-input qty-input" id="pallet-qty-pallet-bytovaya-tehnika" name="pieces" inputmode="numeric" value="1" maxlength="4" autocomplete="off">
+        <button class="qty-step" type="button" data-qty-delta="1" aria-label="Плюс один лот">+1</button>
+      </div>
+          <button class="btn btn-primary" type="submit">В корзину</button>
+        </div>
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
@@ -151,9 +179,16 @@
     <div class="pallet-card-actions">
       <button type="button" class="btn btn-ghost pallet-open-media" data-pallet-media="bytovaya-himiya-miks-synergetic">Фото и видео</button>
       <button type="button" class="btn btn-ghost pallet-open-composition" data-pallet-open="bytovaya-himiya-miks-synergetic">Весь состав</button>
-      <form class="add-line pallet-reserve" method="post" data-product="pallet-bytovaya-himiya-miks-synergetic">
-        <input type="hidden" name="pieces" value="1">
-        <button class="btn btn-primary" type="submit">В корзину</button>
+      <form class="add-line pallet-reserve" method="post" data-product="pallet-bytovaya-himiya-miks-synergetic" data-pallet-max-lots="1">
+        <div class="product-order-row product-order-row--pallet">
+          <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество лотов">
+        <button class="qty-step" type="button" data-qty-delta="-1" aria-label="Минус один лот">−1</button>
+        <label class="visually-hidden" for="pallet-qty-pallet-bytovaya-himiya-miks-synergetic">Лотов</label>
+        <input class="field-input qty-input" id="pallet-qty-pallet-bytovaya-himiya-miks-synergetic" name="pieces" inputmode="numeric" value="1" maxlength="4" autocomplete="off">
+        <button class="qty-step" type="button" data-qty-delta="1" aria-label="Плюс один лот">+1</button>
+      </div>
+          <button class="btn btn-primary" type="submit">В корзину</button>
+        </div>
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
@@ -175,9 +210,16 @@
     <div class="pallet-card-actions">
       <button type="button" class="btn btn-ghost pallet-open-media" data-pallet-media="bytovaya-himiya-kanistry">Фото и видео</button>
       <button type="button" class="btn btn-ghost pallet-open-composition" data-pallet-open="bytovaya-himiya-kanistry">Весь состав</button>
-      <form class="add-line pallet-reserve" method="post" data-product="pallet-bytovaya-himiya-kanistry">
-        <input type="hidden" name="pieces" value="1">
-        <button class="btn btn-primary" type="submit">В корзину</button>
+      <form class="add-line pallet-reserve" method="post" data-product="pallet-bytovaya-himiya-kanistry" data-pallet-max-lots="1">
+        <div class="product-order-row product-order-row--pallet">
+          <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество лотов">
+        <button class="qty-step" type="button" data-qty-delta="-1" aria-label="Минус один лот">−1</button>
+        <label class="visually-hidden" for="pallet-qty-pallet-bytovaya-himiya-kanistry">Лотов</label>
+        <input class="field-input qty-input" id="pallet-qty-pallet-bytovaya-himiya-kanistry" name="pieces" inputmode="numeric" value="1" maxlength="4" autocomplete="off">
+        <button class="qty-step" type="button" data-qty-delta="1" aria-label="Плюс один лот">+1</button>
+      </div>
+          <button class="btn btn-primary" type="submit">В корзину</button>
+        </div>
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
@@ -194,9 +236,16 @@
     <div class="pallet-card-actions">
       
       <button type="button" class="btn btn-ghost pallet-open-composition" data-pallet-open="instrumenty">Весь состав</button>
-      <form class="add-line pallet-reserve" method="post" data-product="pallet-instrumenty">
-        <input type="hidden" name="pieces" value="1">
-        <button class="btn btn-primary" type="submit">В корзину</button>
+      <form class="add-line pallet-reserve" method="post" data-product="pallet-instrumenty" data-pallet-max-lots="1">
+        <div class="product-order-row product-order-row--pallet">
+          <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество лотов">
+        <button class="qty-step" type="button" data-qty-delta="-1" aria-label="Минус один лот">−1</button>
+        <label class="visually-hidden" for="pallet-qty-pallet-instrumenty">Лотов</label>
+        <input class="field-input qty-input" id="pallet-qty-pallet-instrumenty" name="pieces" inputmode="numeric" value="1" maxlength="4" autocomplete="off">
+        <button class="qty-step" type="button" data-qty-delta="1" aria-label="Плюс один лот">+1</button>
+      </div>
+          <button class="btn btn-primary" type="submit">В корзину</button>
+        </div>
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
@@ -213,9 +262,16 @@
     <div class="pallet-card-actions">
       
       <button type="button" class="btn btn-ghost pallet-open-composition" data-pallet-open="kgt">Весь состав</button>
-      <form class="add-line pallet-reserve" method="post" data-product="pallet-kgt">
-        <input type="hidden" name="pieces" value="1">
-        <button class="btn btn-primary" type="submit">В корзину</button>
+      <form class="add-line pallet-reserve" method="post" data-product="pallet-kgt" data-pallet-max-lots="1">
+        <div class="product-order-row product-order-row--pallet">
+          <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество лотов">
+        <button class="qty-step" type="button" data-qty-delta="-1" aria-label="Минус один лот">−1</button>
+        <label class="visually-hidden" for="pallet-qty-pallet-kgt">Лотов</label>
+        <input class="field-input qty-input" id="pallet-qty-pallet-kgt" name="pieces" inputmode="numeric" value="1" maxlength="4" autocomplete="off">
+        <button class="qty-step" type="button" data-qty-delta="1" aria-label="Плюс один лот">+1</button>
+      </div>
+          <button class="btn btn-primary" type="submit">В корзину</button>
+        </div>
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
@@ -232,9 +288,16 @@
     <div class="pallet-card-actions">
       
       <button type="button" class="btn btn-ghost pallet-open-composition" data-pallet-open="odezhda-obuv">Весь состав</button>
-      <form class="add-line pallet-reserve" method="post" data-product="pallet-odezhda-obuv">
-        <input type="hidden" name="pieces" value="1">
-        <button class="btn btn-primary" type="submit">В корзину</button>
+      <form class="add-line pallet-reserve" method="post" data-product="pallet-odezhda-obuv" data-pallet-max-lots="1">
+        <div class="product-order-row product-order-row--pallet">
+          <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество лотов">
+        <button class="qty-step" type="button" data-qty-delta="-1" aria-label="Минус один лот">−1</button>
+        <label class="visually-hidden" for="pallet-qty-pallet-odezhda-obuv">Лотов</label>
+        <input class="field-input qty-input" id="pallet-qty-pallet-odezhda-obuv" name="pieces" inputmode="numeric" value="1" maxlength="4" autocomplete="off">
+        <button class="qty-step" type="button" data-qty-delta="1" aria-label="Плюс один лот">+1</button>
+      </div>
+          <button class="btn btn-primary" type="submit">В корзину</button>
+        </div>
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
@@ -251,9 +314,16 @@
     <div class="pallet-card-actions">
       
       <button type="button" class="btn btn-ghost pallet-open-composition" data-pallet-open="obuv">Весь состав</button>
-      <form class="add-line pallet-reserve" method="post" data-product="pallet-obuv">
-        <input type="hidden" name="pieces" value="1">
-        <button class="btn btn-primary" type="submit">В корзину</button>
+      <form class="add-line pallet-reserve" method="post" data-product="pallet-obuv" data-pallet-max-lots="1">
+        <div class="product-order-row product-order-row--pallet">
+          <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество лотов">
+        <button class="qty-step" type="button" data-qty-delta="-1" aria-label="Минус один лот">−1</button>
+        <label class="visually-hidden" for="pallet-qty-pallet-obuv">Лотов</label>
+        <input class="field-input qty-input" id="pallet-qty-pallet-obuv" name="pieces" inputmode="numeric" value="1" maxlength="4" autocomplete="off">
+        <button class="qty-step" type="button" data-qty-delta="1" aria-label="Плюс один лот">+1</button>
+      </div>
+          <button class="btn btn-primary" type="submit">В корзину</button>
+        </div>
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
@@ -270,9 +340,16 @@
     <div class="pallet-card-actions">
       
       <button type="button" class="btn btn-ghost pallet-open-composition" data-pallet-open="igrushki-dochki-synochki-kgt">Весь состав</button>
-      <form class="add-line pallet-reserve" method="post" data-product="pallet-igrushki-dochki-synochki-kgt">
-        <input type="hidden" name="pieces" value="1">
-        <button class="btn btn-primary" type="submit">В корзину</button>
+      <form class="add-line pallet-reserve" method="post" data-product="pallet-igrushki-dochki-synochki-kgt" data-pallet-max-lots="1">
+        <div class="product-order-row product-order-row--pallet">
+          <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество лотов">
+        <button class="qty-step" type="button" data-qty-delta="-1" aria-label="Минус один лот">−1</button>
+        <label class="visually-hidden" for="pallet-qty-pallet-igrushki-dochki-synochki-kgt">Лотов</label>
+        <input class="field-input qty-input" id="pallet-qty-pallet-igrushki-dochki-synochki-kgt" name="pieces" inputmode="numeric" value="1" maxlength="4" autocomplete="off">
+        <button class="qty-step" type="button" data-qty-delta="1" aria-label="Плюс один лот">+1</button>
+      </div>
+          <button class="btn btn-primary" type="submit">В корзину</button>
+        </div>
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
@@ -289,9 +366,16 @@
     <div class="pallet-card-actions">
       
       <button type="button" class="btn btn-ghost pallet-open-composition" data-pallet-open="boksy-dochki-synochki">Весь состав</button>
-      <form class="add-line pallet-reserve" method="post" data-product="pallet-boksy-dochki-synochki">
-        <input type="hidden" name="pieces" value="1">
-        <button class="btn btn-primary" type="submit">В корзину</button>
+      <form class="add-line pallet-reserve" method="post" data-product="pallet-boksy-dochki-synochki" data-pallet-max-lots="1">
+        <div class="product-order-row product-order-row--pallet">
+          <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество лотов">
+        <button class="qty-step" type="button" data-qty-delta="-1" aria-label="Минус один лот">−1</button>
+        <label class="visually-hidden" for="pallet-qty-pallet-boksy-dochki-synochki">Лотов</label>
+        <input class="field-input qty-input" id="pallet-qty-pallet-boksy-dochki-synochki" name="pieces" inputmode="numeric" value="1" maxlength="4" autocomplete="off">
+        <button class="qty-step" type="button" data-qty-delta="1" aria-label="Плюс один лот">+1</button>
+      </div>
+          <button class="btn btn-primary" type="submit">В корзину</button>
+        </div>
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
@@ -308,9 +392,16 @@
     <div class="pallet-card-actions">
       
       <button type="button" class="btn btn-ghost pallet-open-composition" data-pallet-open="boksy-konstruktor">Весь состав</button>
-      <form class="add-line pallet-reserve" method="post" data-product="pallet-boksy-konstruktor">
-        <input type="hidden" name="pieces" value="1">
-        <button class="btn btn-primary" type="submit">В корзину</button>
+      <form class="add-line pallet-reserve" method="post" data-product="pallet-boksy-konstruktor" data-pallet-max-lots="1">
+        <div class="product-order-row product-order-row--pallet">
+          <div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество лотов">
+        <button class="qty-step" type="button" data-qty-delta="-1" aria-label="Минус один лот">−1</button>
+        <label class="visually-hidden" for="pallet-qty-pallet-boksy-konstruktor">Лотов</label>
+        <input class="field-input qty-input" id="pallet-qty-pallet-boksy-konstruktor" name="pieces" inputmode="numeric" value="1" maxlength="4" autocomplete="off">
+        <button class="qty-step" type="button" data-qty-delta="1" aria-label="Плюс один лот">+1</button>
+      </div>
+          <button class="btn btn-primary" type="submit">В корзину</button>
+        </div>
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
@@ -379,13 +470,14 @@
           <li><a href="../kontakty/index.html">Контакты</a></li>
           <li><a href="../voprosy-otvety/index.html">Вопросы и ответы</a></li>
           <li><a href="../dokumenty/index.html">Документы</a></li>
+          <li><a href="../politika-konfidentsialnosti/index.html">Политика конфиденциальности</a></li>
           <li><a href="../kabinet/index.html">Кабинет</a></li>
           <li><a href="../karta-sayta/index.html">Карта сайта</a></li>
         </ul>
       </nav>
     </div>
   </footer>
-  <h2 class="visually-hidden" id="mobile-cart-label">Быстрый переход</h2>
+  <h2 class="visually-hidden" id="mobile-cart-label">Корзина</h2>
   <div class="mobile-cart-bar" aria-labelledby="mobile-cart-label">
     <a class="mobile-cart-bar-link btn btn-primary" href="../korzina/index.html" id="mobile-cart-link">
       <span>Корзина</span>

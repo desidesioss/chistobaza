@@ -45,7 +45,7 @@
         </a>
       </div>
     </div>
-    <nav class="header-nav shell" aria-label="Разделы магазина"><span class="nav-link nav-link--current" aria-current="page">Каталог</span><a class="nav-link" href="../aktsii/index.html">Акции</a><a class="nav-link" href="../postupleniya/index.html">Поступления</a><a class="nav-link" href="../bonusy/index.html">Бонусы</a><a class="nav-link" href="../voprosy-otvety/index.html">Вопросы и ответы</a></nav>
+    <nav class="header-nav shell" aria-label="Разделы магазина"><a class="nav-link nav-link--in-catalog" href="../pallety-opt/index.html">Каталог</a><a class="nav-link" href="../aktsii/index.html">Акции</a><a class="nav-link" href="../postupleniya/index.html">Поступления</a><a class="nav-link" href="../bonusy/index.html">Бонусы</a><a class="nav-link" href="../voprosy-otvety/index.html">Вопросы и ответы</a></nav>
   </header>
   <main id="content">
     <noscript><p class="shell hint">Калькулятор и кабинет нужен JavaScript.</p></noscript>
@@ -56,19 +56,38 @@
     <p class="lede">Проверьте объём и правила палеты перед отправкой заявки.</p>
   </div></header>
   <section class="section section--cart">
-    <div class="shell shell--narrow cart-shell">
+    <div class="shell shell--cart cart-shell">
       <p class="hint cart-lede">Корзина хранится в браузере. Отправка заявки менеджеру — в <a href="../kabinet/index.html#order">кабинете</a>.</p>
-      <div class="calc-result cart-quote" id="cart-quote" aria-live="polite">
-        <p class="calc-title" id="cart-quote-title">Корзина пуста</p>
-        <p id="cart-quote-detail" hidden></p>
-        <p id="cart-quote-metrics" hidden></p>
-        <p id="cart-quote-mix" hidden></p>
-      </div>
-      <ul class="cart-lines" id="cart-lines"></ul>
-      <div class="cart-actions">
-        <a class="btn btn-ghost" href="../katalog/index.html">В каталог</a>
-        <a class="btn btn-ghost" href="../kak-zakazat/index.html">Как заказать</a>
-        <a class="btn btn-primary" href="../kabinet/index.html#order" id="cart-checkout">Оформить в кабинете</a>
+      <div class="cart-layout">
+        <div class="cart-main">
+          <div class="cart-panel" id="cart-panel">
+            <div class="cart-panel-head">
+              <h2 class="cart-panel-title">Позиции</h2>
+              <span class="cart-panel-meta" id="cart-items-meta" aria-live="polite"></span>
+            </div>
+            <ul class="cart-lines" id="cart-lines"></ul>
+          </div>
+        </div>
+        <aside class="cart-aside" aria-labelledby="cart-aside-label">
+          <h2 class="visually-hidden" id="cart-aside-label">Итог и действия</h2>
+          <div class="calc-result cart-quote" id="cart-quote" aria-live="polite">
+            <p class="calc-result-title" id="cart-quote-title">Корзина пуста</p>
+            <p class="calc-result-detail" id="cart-quote-detail" hidden></p>
+            <p class="calc-result-mix" id="cart-quote-metrics" hidden></p>
+            <p class="calc-result-mix" id="cart-quote-mix" hidden></p>
+          </div>
+          <div class="cart-sum" id="cart-sum" hidden>
+            <span class="cart-sum-label">Ориентир по витрине</span>
+            <strong class="cart-sum-value" id="cart-sum-value"></strong>
+            <span class="cart-sum-note">Без скидок и бонусов</span>
+          </div>
+          <nav class="cart-actions" aria-label="Действия с корзиной">
+            <a class="btn btn-primary" href="../kabinet/index.html#order" id="cart-checkout">Оформить в кабинете</a>
+            <a class="btn btn-ghost" href="../katalog/index.html">В каталог</a>
+            <a class="btn btn-ghost" href="../kak-zakazat/index.html">Как заказать</a>
+          </nav>
+          <p class="hint cart-aside-links"><a href="../bonusy/index.html">Бонусы и палеты</a> · <a href="../kak-zakazat/index.html#step-cart">Проверка корзины</a></p>
+        </aside>
       </div>
     </div>
   </section>
@@ -103,13 +122,14 @@
           <li><a href="../kontakty/index.html">Контакты</a></li>
           <li><a href="../voprosy-otvety/index.html">Вопросы и ответы</a></li>
           <li><a href="../dokumenty/index.html">Документы</a></li>
+          <li><a href="../politika-konfidentsialnosti/index.html">Политика конфиденциальности</a></li>
           <li><a href="../kabinet/index.html">Кабинет</a></li>
           <li><a href="../karta-sayta/index.html">Карта сайта</a></li>
         </ul>
       </nav>
     </div>
   </footer>
-  <h2 class="visually-hidden" id="mobile-cart-label">Быстрый переход</h2>
+  <h2 class="visually-hidden" id="mobile-cart-label">Корзина</h2>
   <div class="mobile-cart-bar" aria-labelledby="mobile-cart-label">
     <a class="mobile-cart-bar-link btn btn-primary" href="index.html" id="mobile-cart-link">
       <span>Корзина</span>

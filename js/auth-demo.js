@@ -1,16 +1,10 @@
 import { clampPercent } from "./bonuses.js";
 import { normalizeInn } from "./pricing.js";
-import { seedOrdersForDemoUser, writeUserOrders } from "./cabinet-store.js";
 import { readJson, writeJson } from "./local-store.js";
 
 export const STORAGE_PREFIX = "chistobaza_";
 export const USERS_KEY = `${STORAGE_PREFIX}users.v1`;
 export const SESSION_KEY = `${STORAGE_PREFIX}session.v1`;
-export const DEMO_EMAIL = "demo@chistobaza.ru";
-export const DEMO_PASSWORD = "demo";
-
-export const DEMO_MODE_BANNER_TEXT =
-  "Демо-режим: данные только в этом браузере. В проде — вход через сервер/CRM";
 
 function asText(value) {
   return typeof value === "string" ? value : "";
@@ -195,30 +189,4 @@ export function updateUserProfile(storage, email, patch) {
         : parseOptionalPercent(patch.customVolumeBonusPercent),
   };
   return writeUsers(storage, users);
-}
-
-export async function seedDemoUserIfNeeded(storage, { hashFn = hashPassword } = {}) {
-  const users = readUsers(storage);
-  if (Object.keys(users).length > 0) return { seeded: false };
-  const email = DEMO_EMAIL;
-  const passwordHash = await hashFn(DEMO_PASSWORD);
-  users[email] = {
-    email,
-    passwordHash,
-    company: "ООО Демо-Клиент",
-    inn: "7707083893",
-    person: "Анна Демо",
-    phone: "+7 900 000-00-00",
-    segment: "hotel",
-    volume: "pallets",
-    comment: "Тестовый аккаунт для показа кабинета.",
-    registeredAt: "2024-08-01T09:00:00.000Z",
-    secondOrder: true,
-    individualDiscountPercent: 3,
-    customVolumeBonusPercent: null,
-  };
-  if (!writeUsers(storage, users)) return { seeded: false };
-  const orders = seedOrdersForDemoUser();
-  writeUserOrders(storage, email, orders);
-  return { seeded: true };
 }

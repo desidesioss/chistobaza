@@ -3,19 +3,18 @@ import { pallets, palletProductId } from "../data/pallets.js";
 import { CATEGORIES, MANAGER_EMAIL, SEGMENTS, VOLUMES } from "../data/options.js";
 import {
   accountFromProfile,
-  DEMO_MODE_BANNER_TEXT,
   getSessionProfile,
   logoutUser,
-  seedDemoUserIfNeeded,
   updateUserProfile,
 } from "./auth-demo.js";
-import { addDemoOrder, completeNextOpenOrder, writeUserOrders } from "./cabinet-store.js";
+import { writeUserOrders } from "./cabinet-store.js";
 import { buildOrderSubmission, submissionResult } from "./order-mail.js";
 import {
   initCabinetDashboard,
   recordCabinetOrderOnSend,
   refreshCabinetDashboard,
 } from "./cabinet-dashboard.js";
+import { cartBadgeFromOrder, cartItemsMetaText } from "./header-cart.js";
 import {
   browserStorage,
   DRAFTS_KEY,
@@ -33,7 +32,9 @@ import {
 import { clampPercent } from "./bonuses.js";
 import { initCatalogFilters } from "./catalog-filters.js";
 import { initProductGallery } from "./product-gallery.js";
+import { kabinetRootUrl } from "./cabinet-url.js";
 import { initCabinetTabs } from "./cabinet-page.js";
+import { prefersReducedMotion } from "./dialog-motion.js";
 import { initMotionUi } from "./motion-ui.js";
 import { initPageTransitions } from "./page-transitions.js";
 import { initPalletsPage } from "./pallets-page.js";
@@ -57,6 +58,12 @@ const LOGGED_TITLE = "Текущая заявка";
 
 const PRODUCTS = new Map();
 const LINE_PRICES = new Map();
+const PALLET_MAX_LOTS = new Map();
+
+function palletMaxLotsFromStatus(status) {
+  const match = String(status).match(/(\d+)\s*шт/);
+  return match ? Number(match[1]) : 1;
+}
 categories.forEach((category) => {
   category.products.forEach((product) => {
     PRODUCTS.set(product.id, {
@@ -80,6 +87,7 @@ pallets.forEach((pallet) => {
     categoryName: "Паллеты (опт)",
   });
   LINE_PRICES.set(id, pallet.priceRub);
+  PALLET_MAX_LOTS.set(id, palletMaxLotsFromStatus(pallet.status));
 });
 
 const pieces = document.getElementById("pieces");
@@ -110,6 +118,16 @@ function sanitizePieces(value) {
   const digits = String(value ?? "").replace(/\D/g, "").slice(0, 6);
   if (!digits) return "";
   return String(Number(digits));
+}
+
+function palletLotWord(count) {
+  if (count === 1) return "лот";
+  if (count >= 2 && count < 5) return "лота";
+  return "лотов";
+}
+
+function minPiecesForProduct(productId) {
+  return isPalletProductId(productId) ? 1 : MIN_ORDER;
 }
 
 function keepPiecesDigits(input) {
@@ -236,7 +254,10 @@ function renderCalc() {
     detail.textContent = described.detail;
     detail.hidden = !described.detail;
   }
-  if (bonus) bonus.textContent = described.bonus;
+  if (bonus) {
+    bonus.textContent = described.bonus;
+    bonus.hidden = !described.bonus;
+  }
   if (result) {
     result.className = described.tone === "bad" ? "calc-result calc-result-bad" : "calc-result";
   }
@@ -392,22 +413,27 @@ function renderAccount(account, focus) {
   heading.textContent = account.company;
   const list = document.createElement("dl");
   list.className = "account-list";
+  const inCabinetProfile = Boolean(document.getElementById("profile-discount"));
   const rows = [
     ["ИНН", account.inn],
     ["Контакт", account.person],
     ["Телефон", account.phone],
     ["Почта", account.email],
-    ["Адрес доставки", "Не указан — менеджер уточнит при подтверждении заявки"],
+    ["Адрес доставки", "Не указан, уточнит менеджер"],
     ["Сегмент", labelOf(SEGMENTS, account.segment)],
     ["Ожидаемый объём", labelOf(VOLUMES, account.volume)],
   ];
   if (account.comment) rows.push(["Комментарий", account.comment]);
-  rows.push(["Инд. скидка", `${formatNumber(account.individualDiscountPercent ?? 0)}%`]);
-  if (account.customVolumeBonusPercent != null) {
-    rows.push(["Кэшбэк от 3001 шт", `${formatNumber(account.customVolumeBonusPercent)}%`]);
+  if (!inCabinetProfile) {
+    rows.push(["Инд. скидка", `${formatNumber(account.individualDiscountPercent ?? 0)}%`]);
+    if (account.customVolumeBonusPercent != null) {
+      rows.push(["Кэшбэк от 3001 шт", `${formatNumber(account.customVolumeBonusPercent)}%`]);
+    }
   }
+  const wideRows = new Set(["Адрес доставки", "Комментарий"]);
   rows.forEach(([title, value]) => {
     const wrap = document.createElement("div");
+    if (wideRows.has(title)) wrap.className = "account-list-wide";
     const term = document.createElement("dt");
     term.textContent = title;
     const desc = document.createElement("dd");
@@ -417,9 +443,12 @@ function renderAccount(account, focus) {
   });
   const note = document.createElement("p");
   note.className = "sample-note";
-  note.textContent = account.segment === "social"
-    ? "Для социального учреждения квартальная цена фиксируется договором и заменяет скидку на позиции, которые в него вошли. Заявка на сервер не отправляется."
-    : "Заявка хранится в этом браузере и на сервер не отправляется.";
+  note.className = inCabinetProfile ? "hint account-cabinet-note" : "sample-note";
+  note.textContent = inCabinetProfile
+    ? "Данные компании хранятся в этом браузере. Скидку и тариф меняйте в блоке ниже."
+    : account.segment === "social"
+      ? "Для социального учреждения квартальная цена фиксируется договором и заменяет скидку на позиции, которые в него вошли. Заявка на сервер не отправляется."
+      : "Заявка хранится в этом браузере и на сервер не отправляется.";
   const actions = document.createElement("div");
   actions.className = "actions";
   const erase = document.createElement("button");
@@ -428,7 +457,13 @@ function renderAccount(account, focus) {
   erase.textContent = "Стереть черновик заявки";
   erase.addEventListener("click", eraseOrderDraft);
   actions.append(erase);
-  accountEl.append(kicker, heading, list, note, actions);
+  if (inCabinetProfile) {
+    accountEl.className = "account account--cabinet";
+    accountEl.append(list, note, actions);
+  } else {
+    accountEl.className = "account";
+    accountEl.append(kicker, heading, list, note, actions);
+  }
   accountEl.hidden = false;
   if (focus) heading.focus();
 }
@@ -574,12 +609,16 @@ function orderQuote(order, account) {
   const catalogLines = order.lines.filter((line) => !isPalletProductId(line.productId));
   const palletLines = order.lines.filter((line) => isPalletProductId(line.productId));
   if (palletLines.length && !catalogLines.length) {
-    const titles = palletLines.map((line) => PRODUCTS.get(line.productId)?.name || line.productId);
+    const totalRub = palletLines.reduce((sum, line) => {
+      const unit = LINE_PRICES.get(line.productId);
+      return sum + (unit ? unit * line.pieces : 0);
+    }, 0);
+    const lots = palletLines.reduce((sum, line) => sum + line.pieces, 0);
     return {
-      title: palletLines.length === 1 ? "Бронь паллета" : "Бронь паллетов",
-      detail: titles.join(". "),
-      metrics: `Паллет в заявке: ${formatNumber(palletLines.length)}`,
-      bonus: "Стоимость по прайсу паллета. Менеджер подтвердит состав и отгрузку.",
+      title: lots === 1 ? "Бронь паллета" : `Бронь паллетов: ${formatNumber(lots)}`,
+      detail: totalRub > 0 ? `Ориентир по прайсу: ${formatNumber(Math.round(totalRub))} ₽` : "",
+      metrics: "",
+      bonus: "Менеджер подтвердит состав лота, остаток и срок отгрузки.",
       mix: "",
       bad: false,
       described: null,
@@ -612,24 +651,148 @@ function orderQuote(order, account) {
   };
 }
 
+function syncCabinetOrderKind(order) {
+  const panel = document.getElementById("cabinet-panel-order");
+  const lede = document.getElementById("cabinet-lede");
+  if (!panel) return;
+  const catalogLines = order.lines.filter((line) => !isPalletProductId(line.productId));
+  const palletLines = order.lines.filter((line) => isPalletProductId(line.productId));
+  let kind = "empty";
+  if (palletLines.length && !catalogLines.length) kind = "pallets";
+  else if (catalogLines.length && !palletLines.length) kind = "catalog";
+  else if (order.lines.length) kind = "mixed";
+  panel.dataset.orderKind = kind;
+  if (lede) lede.hidden = kind === "pallets";
+}
+
 function renderOrderQuote() {
   const box = document.getElementById("order-quote");
   if (!box) return;
-  const view = orderQuote(readOrder(), readAccount());
+  const order = readOrder();
+  syncCabinetOrderKind(order);
+  const view = orderQuote(order, readAccount());
   const title = document.getElementById("order-title");
   const detail = document.getElementById("order-detail");
   const metrics = document.getElementById("order-metrics");
   const bonus = document.getElementById("order-bonus");
   const mixLine = document.getElementById("order-mix");
   if (title) title.textContent = view.title;
-  if (detail) detail.textContent = view.detail;
-  if (metrics) metrics.textContent = view.metrics;
-  if (bonus) bonus.textContent = view.bonus;
+  if (detail) {
+    detail.textContent = view.detail;
+    detail.hidden = !view.detail;
+  }
+  if (metrics) {
+    metrics.textContent = view.metrics;
+    metrics.hidden = !view.metrics;
+  }
+  if (bonus) {
+    bonus.textContent = view.bonus;
+    bonus.hidden = !view.bonus;
+  }
   if (mixLine) {
     mixLine.hidden = !view.mix;
     mixLine.textContent = view.mix;
   }
-  box.className = view.bad ? "calc-result calc-result-bad" : "calc-result";
+  box.className = view.bad
+    ? "calc-result cabinet-order-summary calc-result-bad"
+    : "calc-result cabinet-order-summary";
+}
+
+function buildOrderQtyStepper(productId, nameText, pieces, pallet) {
+  const minPieces = minPiecesForProduct(productId);
+  const stepDelta = pallet ? 1 : MIN_ORDER;
+  const edit = document.createElement("div");
+  edit.className = "order-line-qty";
+  const stepper = document.createElement("div");
+  stepper.className = "qty-stepper qty-stepper--compact order-line-stepper";
+  stepper.setAttribute("role", "group");
+  stepper.setAttribute("aria-label", pallet ? "Количество лотов" : "Количество штук");
+  const minus = document.createElement("button");
+  minus.type = "button";
+  minus.className = "qty-step";
+  minus.textContent = pallet ? "−1" : `−${MIN_ORDER}`;
+  minus.setAttribute(
+    "aria-label",
+    pallet ? "Минус один лот" : `Минус ${formatNumber(MIN_ORDER)} штук`,
+  );
+  const input = document.createElement("input");
+  input.className = "field-input qty-input";
+  input.id = `order-qty-${productId}`;
+  input.inputMode = "numeric";
+  input.maxLength = pallet ? 4 : 6;
+  input.autocomplete = "off";
+  input.value = String(pieces);
+  input.setAttribute("aria-label", pallet ? `Лотов, ${nameText}` : `Штук, ${nameText}`);
+  const plus = document.createElement("button");
+  plus.type = "button";
+  plus.className = "qty-step";
+  plus.textContent = pallet ? "+1" : `+${MIN_ORDER}`;
+  plus.setAttribute(
+    "aria-label",
+    pallet ? "Плюс один лот" : `Плюс ${formatNumber(MIN_ORDER)} штук`,
+  );
+  const bumpAndSync = () => input.dispatchEvent(new Event("input", { bubbles: true }));
+  minus.addEventListener("click", () => {
+    bumpQtyInput(input, -stepDelta, minPieces);
+    bumpAndSync();
+  });
+  plus.addEventListener("click", () => {
+    bumpQtyInput(input, stepDelta, minPieces);
+    bumpAndSync();
+  });
+  stepper.append(minus, input, plus);
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "btn btn-ghost order-line-remove";
+  remove.textContent = "Убрать";
+  remove.setAttribute("aria-label", `Убрать ${nameText}`);
+  edit.append(stepper, remove);
+  return { edit, input, remove, minPieces };
+}
+
+function buildPalletOrderLine(line) {
+  const product = PRODUCTS.get(line.productId);
+  const nameText = product ? product.name : line.productId;
+  const unit = LINE_PRICES.get(line.productId);
+  const item = document.createElement("li");
+  item.className = "order-line order-line--pallet";
+  const row = document.createElement("div");
+  row.className = "order-line-row";
+  const body = document.createElement("div");
+  body.className = "order-line-body";
+  const name = document.createElement("strong");
+  name.className = "order-line-name";
+  name.textContent = nameText;
+  const meta = document.createElement("p");
+  meta.className = "order-line-meta";
+  meta.textContent = unit
+    ? `${formatLineMoney(unit)} за лот · ${formatLineMoney(unit * line.pieces)}`
+    : `${formatNumber(line.pieces)} ${palletLotWord(line.pieces)}`;
+  body.append(name, meta);
+  const { edit, input, remove } = buildOrderQtyStepper(line.productId, nameText, line.pieces, true);
+  row.append(body, edit);
+  item.append(row);
+  return { item, input, remove };
+}
+
+function buildCatalogOrderLine(line, nameText, product) {
+  const item = document.createElement("li");
+  item.className = "order-line order-line--catalog";
+  const row = document.createElement("div");
+  row.className = "order-line-row";
+  const body = document.createElement("div");
+  body.className = "order-line-body";
+  const name = document.createElement("strong");
+  name.className = "order-line-name";
+  name.textContent = nameText;
+  const meta = document.createElement("p");
+  meta.className = "order-line-meta hint";
+  meta.textContent = product ? product.pack : line.productId;
+  body.append(name, meta);
+  const { edit, input, remove } = buildOrderQtyStepper(line.productId, nameText, line.pieces, false);
+  row.append(body, edit);
+  item.append(row);
+  return { item, input, remove };
 }
 
 function syncComment() {
@@ -638,98 +801,79 @@ function syncComment() {
   comment.value = readOrder().comment;
 }
 
+function removeOrderLine(productId) {
+  const current = readOrder();
+  current.lines = current.lines.filter((entry) => entry.productId !== productId);
+  if (!writeOrder(current)) {
+    showAlert("order-alert", ["Браузер не дал сохранить заявку в этом устройстве."]);
+    return;
+  }
+  showAlert("order-alert", []);
+  clearOrderStatus();
+  renderOrderLines();
+  renderOrderQuote();
+  renderAddStatus();
+}
+
 function renderOrderLines() {
   const list = document.getElementById("order-lines");
   if (!list) return;
   const order = readOrder();
+  syncCabinetOrderKind(order);
   list.replaceChildren();
   if (!order.lines.length) {
     const empty = document.createElement("li");
-    empty.textContent = "Пусто. Добавьте позиции из каталога или корзины.";
+    empty.className = "order-line order-line--empty hint";
+    empty.textContent = "Пока пусто. Добавьте товар из каталога, корзины или брони паллета.";
     list.append(empty);
     return;
   }
   order.lines.forEach((line) => {
     const product = PRODUCTS.get(line.productId);
     const nameText = product ? product.name : "Позиция снята с каталога";
-    const item = document.createElement("li");
-    const name = document.createElement("strong");
-    name.textContent = nameText;
-    const pack = document.createElement("span");
-    pack.textContent = product ? product.pack : line.productId;
-    item.append(name, pack);
-    if (product) {
-      const group = document.createElement("span");
-      group.textContent = product.categoryName;
-      item.append(group);
+    const attachRemove = (remove, productId, label) => {
+      remove.addEventListener("click", () => removeOrderLine(productId));
+      remove.setAttribute("aria-label", `Убрать ${label}`);
+    };
+    const minPieces = minPiecesForProduct(line.productId);
+    const persistQty = (ok, opts) => {
+      if (!ok) {
+        showAlert("order-alert", ["Браузер не дал сохранить заявку в этом устройстве."]);
+        return;
+      }
+      if (opts?.removed) {
+        removeOrderLine(line.productId);
+        return;
+      }
+      showAlert("order-alert", []);
+      clearOrderStatus();
+      renderOrderQuote();
+      renderAddStatus();
+    };
+    if (isPalletProductId(line.productId)) {
+      const { item, input, remove } = buildPalletOrderLine(line);
+      attachRemove(remove, line.productId, nameText);
+      const syncPalletMeta = () => {
+        const unit = LINE_PRICES.get(line.productId);
+        const meta = item.querySelector(".order-line-meta");
+        const pieces = Number(sanitizePieces(input.value));
+        if (meta && unit && pieces) {
+          meta.textContent = `${formatLineMoney(unit)} за лот · ${formatLineMoney(unit * pieces)}`;
+        }
+      };
+      bindLinePiecesInput(input, line.productId, minPieces, (ok, opts) => {
+        persistQty(ok, opts);
+        if (!opts?.removed) syncPalletMeta();
+      });
+      list.append(item);
+      return;
     }
-    const edit = document.createElement("div");
-    edit.className = "line-edit";
-    const label = document.createElement("label");
-    label.className = "field";
-    const input = document.createElement("input");
-    input.className = "field-input";
-    input.inputMode = "numeric";
-    input.maxLength = 6;
-    input.autocomplete = "off";
-    input.value = String(line.pieces);
-    input.setAttribute("aria-label", `Штук, ${nameText}`);
-    label.append(document.createTextNode("Штук"), input);
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "btn btn-ghost";
-    remove.textContent = "Удалить";
-    remove.setAttribute("aria-label", `Удалить ${nameText}`);
-    input.addEventListener("input", () => {
-      keepPiecesDigits(input);
-      const cleaned = sanitizePieces(input.value);
-      if (!cleaned) return;
-      const current = readOrder();
-      const found = current.lines.find((entry) => entry.productId === line.productId);
-      if (!found) return;
-      found.pieces = Number(cleaned);
-      if (!writeOrder(current)) {
-        showAlert("order-alert", ["Браузер не дал сохранить заявку в этом устройстве."]);
-        return;
-      }
-      showAlert("order-alert", []);
-      clearOrderStatus();
-      renderOrderQuote();
-      renderAddStatus();
-    });
-    input.addEventListener("blur", () => {
-      const cleaned = sanitizePieces(input.value);
-      if (cleaned && Number(cleaned) >= 1) return;
-      const current = readOrder();
-      current.lines = current.lines.filter((entry) => entry.productId !== line.productId);
-      if (!writeOrder(current)) {
-        showAlert("order-alert", ["Браузер не дал сохранить заявку в этом устройстве."]);
-        return;
-      }
-      showAlert("order-alert", []);
-      clearOrderStatus();
-      renderOrderLines();
-      renderOrderQuote();
-      renderAddStatus();
-    });
-    remove.addEventListener("click", () => {
-      const current = readOrder();
-      current.lines = current.lines.filter((entry) => entry.productId !== line.productId);
-      if (!writeOrder(current)) {
-        showAlert("order-alert", ["Браузер не дал сохранить заявку в этом устройстве."]);
-        return;
-      }
-      showAlert("order-alert", []);
-      clearOrderStatus();
-      renderOrderLines();
-      renderOrderQuote();
-      renderAddStatus();
-    });
-    edit.append(label, remove);
-    item.append(edit);
+    const { item, input, remove } = buildCatalogOrderLine(line, nameText, product);
+    attachRemove(remove, line.productId, nameText);
+    bindLinePiecesInput(input, line.productId, minPieces, persistQty);
     pendingArrivals(line.productId).forEach((arrival) => {
       const note = document.createElement("p");
-      note.className = "hint";
+      note.className = "hint order-line-note";
       note.textContent = `Партия ${formatArrivalDate(arrival.iso)}: ${formatNumber(arrival.qty)} шт.`;
       item.append(note);
     });
@@ -741,7 +885,9 @@ function renderSecond(account) {
   const note = document.getElementById("second-order-note");
   const button = document.getElementById("toggle-second");
   if (!note || !button) return;
-  if (!account) {
+  const palletOnly =
+    document.getElementById("cabinet-panel-order")?.dataset.orderKind === "pallets";
+  if (!account || palletOnly) {
     note.hidden = true;
     button.hidden = true;
     return;
@@ -1024,9 +1170,25 @@ function orderTotalPieces(order) {
   return order.lines.reduce((sum, line) => sum + line.pieces, 0);
 }
 
+let lastCartTotalPieces = 0;
+let cartMotionReady = false;
+
+function bumpCartCount(node) {
+  if (!(node instanceof HTMLElement) || prefersReducedMotion()) return;
+  node.classList.remove("motion-cart-bump");
+  void node.offsetWidth;
+  node.classList.add("motion-cart-bump");
+  const onEnd = (event) => {
+    if (event.animationName !== "motion-cart-pop") return;
+    node.removeEventListener("animationend", onEnd);
+    node.classList.remove("motion-cart-bump");
+  };
+  node.addEventListener("animationend", onEnd);
+}
+
 function renderAddStatus() {
   const order = readOrder();
-  const total = orderTotalPieces(order);
+  const { value: badgeTotal, ariaLabel } = cartBadgeFromOrder(order);
   document.querySelectorAll("[data-order-count]").forEach((node) => {
     const id = node.getAttribute("data-order-count");
     const line = order.lines.find((item) => item.productId === id);
@@ -1036,58 +1198,130 @@ function renderAddStatus() {
     if (foot) foot.toggleAttribute("data-active", pieces > 0);
   });
   document.querySelectorAll("[data-order-cabinet-hint]").forEach((node) => {
-    node.textContent = total > 0
-      ? `Сейчас в заявке ${formatNumber(total)} шт — отправить менеджеру`
+    node.textContent = badgeTotal > 0
+      ? `Сейчас ${ariaLabel} — отправить менеджеру`
       : "Составить заявку и отправить";
   });
+  const paintCartCount = (node, count) => {
+    if (!(node instanceof HTMLElement)) return;
+    node.textContent = formatNumber(count);
+    const empty = count === 0;
+    node.classList.toggle("header-cart-count--empty", empty);
+    node.toggleAttribute("hidden", empty);
+    node.setAttribute("aria-label", ariaLabel);
+  };
   const cartCount = document.getElementById("header-cart-count");
-  if (cartCount) cartCount.textContent = formatNumber(total);
+  if (cartCount) {
+    paintCartCount(cartCount, badgeTotal);
+    if (cartMotionReady && badgeTotal > lastCartTotalPieces) bumpCartCount(cartCount);
+  }
   const mobileCount = document.getElementById("mobile-cart-count");
-  if (mobileCount) mobileCount.textContent = formatNumber(total);
+  if (mobileCount) {
+    paintCartCount(mobileCount, badgeTotal);
+    if (cartMotionReady && badgeTotal > lastCartTotalPieces) bumpCartCount(mobileCount);
+  }
+  const cartLink = document.getElementById("header-cart");
+  if (cartLink instanceof HTMLElement) {
+    cartLink.setAttribute(
+      "aria-label",
+      badgeTotal === 0 ? "Корзина" : `Корзина, ${ariaLabel}`,
+    );
+  }
+  lastCartTotalPieces = badgeTotal;
+  cartMotionReady = true;
 }
 
-function bumpQtyInput(input, delta) {
+function bumpQtyInput(input, delta, min = MIN_ORDER) {
   const current = Number(sanitizePieces(input.value)) || 0;
-  const next = Math.min(999999, Math.max(MIN_ORDER, current + delta));
+  const next = Math.min(999999, Math.max(min, current + delta));
   input.value = String(next);
+}
+
+function bindLinePiecesInput(input, productId, min, onPersist) {
+  input.addEventListener("input", () => {
+    keepPiecesDigits(input);
+    const cleaned = sanitizePieces(input.value);
+    if (!cleaned) return;
+    const current = readOrder();
+    const found = current.lines.find((entry) => entry.productId === productId);
+    if (!found) return;
+    let pieces = Number(cleaned);
+    if (isPalletProductId(productId)) {
+      const maxLots = PALLET_MAX_LOTS.get(productId);
+      if (maxLots && pieces > maxLots) pieces = maxLots;
+    }
+    found.pieces = pieces;
+    if (String(pieces) !== cleaned) input.value = String(pieces);
+    if (!writeOrder(current)) {
+      onPersist(false);
+      return;
+    }
+    onPersist(true);
+  });
+  input.addEventListener("blur", () => {
+    const cleaned = sanitizePieces(input.value);
+    if (cleaned && Number(cleaned) >= min) return;
+    if (cleaned && Number(cleaned) >= 1 && Number(cleaned) < min) {
+      input.value = String(min);
+      const current = readOrder();
+      const found = current.lines.find((entry) => entry.productId === productId);
+      if (found) {
+        found.pieces = min;
+        writeOrder(current);
+      }
+      onPersist(true);
+      return;
+    }
+    const current = readOrder();
+    current.lines = current.lines.filter((entry) => entry.productId !== productId);
+    writeOrder(current);
+    onPersist(true, { removed: true });
+  });
 }
 
 function initAddToOrder() {
   document.querySelectorAll(".add-line").forEach((form) => {
     const input = form.querySelector('input[name="pieces"]');
     if (!(input instanceof HTMLInputElement)) return;
+    const productId = form.getAttribute("data-product") || "";
+    const minAdd = minPiecesForProduct(productId);
     input.addEventListener("input", () => keepPiecesDigits(input));
     form.querySelectorAll("[data-qty-delta]").forEach((control) => {
       control.addEventListener("click", () => {
         const delta = Number(control.getAttribute("data-qty-delta"));
         if (!Number.isFinite(delta)) return;
-        bumpQtyInput(input, delta);
+        bumpQtyInput(input, delta, minAdd);
         input.focus();
       });
     });
     form.querySelectorAll("[data-qty-set]").forEach((control) => {
       control.addEventListener("click", () => {
         const value = Number(control.getAttribute("data-qty-set"));
-        if (!Number.isFinite(value) || value < 1) return;
+        if (!Number.isFinite(value) || value < minAdd) return;
         input.value = String(value);
         input.focus();
       });
     });
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      const productId = form.getAttribute("data-product") || "";
       const added = Number(sanitizePieces(input.value));
       if (!PRODUCTS.has(productId)) {
         showFormAlert(form, "Этой позиции нет в каталоге.");
         return;
       }
+      const palletLine = isPalletProductId(productId);
       if (!added) {
-        showFormAlert(form, "Укажите число штук.");
+        showFormAlert(form, palletLine ? "Укажите число лотов." : "Укажите число штук.");
         input.focus();
         return;
       }
-      if (added < MIN_ORDER) {
-        showFormAlert(form, `Минимум для мелкого опта — ${formatNumber(MIN_ORDER)} шт.`);
+      if (added < minAdd) {
+        showFormAlert(
+          form,
+          palletLine
+            ? "Для паллета укажите не меньше 1 лота."
+            : `Минимум для мелкого опта — ${formatNumber(MIN_ORDER)} шт.`,
+        );
         input.focus();
         return;
       }
@@ -1095,16 +1329,34 @@ function initAddToOrder() {
       const found = order.lines.find((line) => line.productId === productId);
       const next = (found ? found.pieces : 0) + added;
       if (next > 999999) {
-        showFormAlert(form, "В заявке не больше 999999 штук одной позиции.");
+        showFormAlert(
+          form,
+          palletLine
+            ? "В корзине не больше 9999 лотов одной позиции."
+            : "В заявке не больше 999999 штук одной позиции.",
+        );
         return;
       }
-      if (found) found.pieces = next;
-      else order.lines.push({ productId, pieces: added });
+      const maxLots = Number(form.getAttribute("data-pallet-max-lots"));
+      let finalNext = next;
+      if (palletLine && Number.isFinite(maxLots) && maxLots > 0 && next > maxLots) {
+        finalNext = maxLots;
+        showFormAlert(
+          form,
+          `По витрине на этот лот — ${formatNumber(maxLots)} ${palletLotWord(maxLots)}. В корзине будет не больше.`,
+        );
+      }
+      if (found) found.pieces = finalNext;
+      else order.lines.push({ productId, pieces: finalNext });
       if (!writeOrder(order)) {
         showFormAlert(form, "Браузер не дал сохранить заявку в этом устройстве.");
         return;
       }
-      showFormAlert(form, `Добавлено — в позиции ${formatNumber(next)} шт.`, "ok");
+      const inCart = finalNext;
+      const unit = palletLine ? palletLotWord(inCart) : "шт.";
+      if (!(palletLine && Number.isFinite(maxLots) && maxLots > 0 && next > maxLots)) {
+        showFormAlert(form, `Добавлено — в позиции ${formatNumber(inCart)} ${unit}`, "ok");
+      }
       window.setTimeout(() => showFormAlert(form, ""), 4000);
       renderAddStatus();
       if (document.getElementById("order-lines")) {
@@ -1119,6 +1371,30 @@ function initAddToOrder() {
 
 function formatLineMoney(value) {
   return `${formatNumber(Math.round(value))} ₽`;
+}
+
+function paintCartTotals() {
+  const order = readOrder();
+  const itemsMeta = document.getElementById("cart-items-meta");
+  const sumBox = document.getElementById("cart-sum");
+  const sumValue = document.getElementById("cart-sum-value");
+  let sum = 0;
+  order.lines.forEach((line) => {
+    const unit = LINE_PRICES.get(line.productId);
+    if (unit) sum += unit * line.pieces;
+  });
+  if (itemsMeta) {
+    itemsMeta.textContent = cartItemsMetaText(order);
+  }
+  if (sumBox && sumValue) {
+    if (sum > 0) {
+      sumValue.textContent = formatLineMoney(sum);
+      sumBox.hidden = false;
+    } else {
+      sumBox.hidden = true;
+      sumValue.textContent = "";
+    }
+  }
 }
 
 function renderCartPage() {
@@ -1146,32 +1422,113 @@ function renderCartPage() {
     mixLine.textContent = view.mix;
     mixLine.hidden = !view.mix;
   }
-  if (quoteBox) quoteBox.className = view.bad ? "calc-result cart-quote calc-result-bad" : "calc-result cart-quote";
+  if (quoteBox) {
+    quoteBox.className = view.bad
+      ? "calc-result cart-quote calc-result-bad"
+      : "calc-result cart-quote";
+  }
+
+  const itemsMeta = document.getElementById("cart-items-meta");
+  const sumBox = document.getElementById("cart-sum");
+  const sumValue = document.getElementById("cart-sum-value");
+  const panel = document.getElementById("cart-panel");
+
+  const resetAsideMoney = () => {
+    if (sumBox) sumBox.hidden = true;
+    if (sumValue) sumValue.textContent = "";
+    if (itemsMeta) itemsMeta.textContent = "";
+    if (panel) panel.classList.add("cart-panel--empty");
+  };
 
   if (!order.lines.length) {
+    resetAsideMoney();
     const empty = document.createElement("li");
     empty.className = "cart-lines-empty";
-    empty.textContent = "Корзина пуста. Добавьте позиции из каталога или паллетов.";
+    const emptyTitle = document.createElement("p");
+    emptyTitle.textContent = "Корзина пуста";
+    const emptyHint = document.createElement("p");
+    emptyHint.className = "hint";
+    emptyHint.textContent = "Добавьте штуки из каталога или лотовый паллет.";
+    empty.append(emptyTitle, emptyHint);
     list.append(empty);
     return;
   }
 
-  let sum = 0;
+  if (panel) panel.classList.remove("cart-panel--empty");
+
   order.lines.forEach((line) => {
     const product = PRODUCTS.get(line.productId);
+    const pallet = isPalletProductId(line.productId);
+    const minPieces = minPiecesForProduct(line.productId);
     const unit = LINE_PRICES.get(line.productId);
     const lineSum = unit ? unit * line.pieces : null;
-    if (lineSum) sum += lineSum;
+    const nameText = product ? product.name : line.productId;
     const item = document.createElement("li");
-    item.className = "cart-line";
+    item.className = pallet ? "cart-line cart-line--pallet" : "cart-line";
+    const row = document.createElement("div");
+    row.className = "cart-line-row";
+    const body = document.createElement("div");
+    body.className = "cart-line-body";
     const name = document.createElement("strong");
-    name.textContent = product ? product.name : line.productId;
+    name.className = "cart-line-name";
+    name.textContent = nameText;
     const meta = document.createElement("span");
-    meta.textContent = `${formatNumber(line.pieces)} шт${lineSum != null ? ` · ориентир ${formatLineMoney(lineSum)}` : ""}`;
+    meta.className = "cart-line-meta";
+    meta.textContent = pallet
+      ? lineSum != null
+        ? `${formatLineMoney(unit)} за лот · ${formatLineMoney(lineSum)}`
+        : `${formatNumber(line.pieces)} ${palletLotWord(line.pieces)}`
+      : `${formatNumber(line.pieces)} шт${lineSum != null ? ` · ${formatLineMoney(lineSum)}` : ""}`;
+    body.append(name, meta);
+    const qty = document.createElement("div");
+    qty.className = "cart-line-qty";
+    const stepDelta = pallet ? 1 : MIN_ORDER;
+    const stepper = document.createElement("div");
+    stepper.className = "qty-stepper qty-stepper--compact cart-line-stepper";
+    stepper.setAttribute("role", "group");
+    stepper.setAttribute("aria-label", pallet ? "Количество лотов" : "Количество штук");
+    const minus = document.createElement("button");
+    minus.type = "button";
+    minus.className = "qty-step";
+    minus.textContent = pallet ? "−1" : `−${MIN_ORDER}`;
+    minus.setAttribute(
+      "aria-label",
+      pallet ? "Минус один лот" : `Минус ${formatNumber(MIN_ORDER)} штук`,
+    );
+    const inputId = `cart-qty-${line.productId}`;
+    const input = document.createElement("input");
+    input.className = "field-input qty-input";
+    input.id = inputId;
+    input.inputMode = "numeric";
+    input.maxLength = pallet ? 4 : 6;
+    input.autocomplete = "off";
+    input.value = String(line.pieces);
+    input.setAttribute("aria-label", pallet ? `Лотов, ${nameText}` : `Штук, ${nameText}`);
+    const plus = document.createElement("button");
+    plus.type = "button";
+    plus.className = "qty-step";
+    plus.textContent = pallet ? "+1" : `+${MIN_ORDER}`;
+    plus.setAttribute(
+      "aria-label",
+      pallet ? "Плюс один лот" : `Плюс ${formatNumber(MIN_ORDER)} штук`,
+    );
+    const bumpAndSync = () => {
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    minus.addEventListener("click", () => {
+      bumpQtyInput(input, -stepDelta, minPieces);
+      bumpAndSync();
+    });
+    plus.addEventListener("click", () => {
+      bumpQtyInput(input, stepDelta, minPieces);
+      bumpAndSync();
+    });
+    stepper.append(minus, input, plus);
     const remove = document.createElement("button");
     remove.type = "button";
-    remove.className = "btn btn-ghost";
+    remove.className = "btn btn-ghost cart-line-remove";
     remove.textContent = "Удалить";
+    remove.setAttribute("aria-label", `Удалить ${nameText}`);
     remove.addEventListener("click", () => {
       const current = readOrder();
       current.lines = current.lines.filter((entry) => entry.productId !== line.productId);
@@ -1181,16 +1538,35 @@ function renderCartPage() {
       renderOrderLines();
       renderOrderQuote();
     });
-    item.append(name, meta, remove);
+    const syncCartMeta = () => {
+      const count = Number(sanitizePieces(input.value));
+      if (!count) return;
+      if (pallet && unit) {
+        meta.textContent = `${formatLineMoney(unit)} за лот · ${formatLineMoney(unit * count)}`;
+      } else if (!pallet && unit) {
+        meta.textContent = `${formatNumber(count)} шт · ${formatLineMoney(unit * count)}`;
+      }
+    };
+    bindLinePiecesInput(input, line.productId, minPieces, (_ok, opts) => {
+      if (opts?.removed) {
+        renderAddStatus();
+        renderCartPage();
+        renderOrderLines();
+        renderOrderQuote();
+        return;
+      }
+      syncCartMeta();
+      renderAddStatus();
+      paintCartTotals();
+      renderOrderQuote();
+    });
+    qty.append(stepper, remove);
+    row.append(body, qty);
+    item.append(row);
     list.append(item);
   });
 
-  const totalRow = document.createElement("li");
-  totalRow.className = "cart-line cart-line-total";
-  totalRow.textContent = sum > 0
-    ? `Ориентир по витрине: ${formatLineMoney(sum)} (без скидок и бонусов)`
-    : "Итог уточняет менеджер в счёте.";
-  list.append(totalRow);
+  paintCartTotals();
 }
 
 function initArrivalsPreorder() {
@@ -1247,47 +1623,50 @@ function initCabinet() {
   paint();
 }
 
-function wireCabinetDemoActions() {
-  document.getElementById("demo-add-order")?.addEventListener("click", () => {
-    const profile = readAccount();
-    if (!profile || !storage) return;
-    addDemoOrder(storage, profile.email, accountFromProfile(profile));
-    showAlert("dashboard-alert", []);
-    refreshCabinetDashboard(accountFromProfile(readAccount()));
-  });
-  document.getElementById("demo-complete-order")?.addEventListener("click", () => {
-    const profile = readAccount();
-    if (!profile || !storage) return;
-    const done = completeNextOpenOrder(storage, profile.email, accountFromProfile(profile));
-    if (!done) {
-      showAlert("dashboard-alert", ["Нет заказа со статусом «новый» или «в работе»."]);
-      return;
-    }
-    showAlert("dashboard-alert", [`Заказ № ${done.number} отмечен как выполненный.`]);
-    paint({ focusAccount: false });
-  });
+function resolveKabinetEntry(gate) {
+  if (!gate) return { ok: false, redirected: false, preorderApplied: false };
+  if (!storage) {
+    gate.hidden = false;
+    gate.textContent =
+      "Браузер не сохраняет данные сайта. Разрешите хранение для этого адреса и откройте кабинет снова.";
+    return { ok: false, redirected: false, preorderApplied: false };
+  }
+  const profile = readAccount();
+  if (!profile) {
+    const login = kabinetRootUrl("login/index.html");
+    login.search = window.location.search;
+    window.location.replace(login.href);
+    return { ok: false, redirected: true, preorderApplied: false };
+  }
+  gate.hidden = true;
+  const dashboard = document.getElementById("client-dashboard");
+  if (dashboard instanceof HTMLElement) dashboard.hidden = false;
+  const preorderApplied = applyCabinetPreorderIfNeeded();
+  return { ok: true, redirected: false, preorderApplied };
 }
 
 async function boot() {
-  let preorderApplied = false;
   const kabinetGate = document.getElementById("cabinet-auth-gate");
-  if (kabinetGate && storage) {
-    await seedDemoUserIfNeeded(storage);
-    const profile = readAccount();
-    if (!profile) {
-      const login = new URL("login/index.html", window.location.href);
-      login.search = window.location.search;
-      window.location.replace(login.href);
-      return;
+  let preorderApplied = false;
+  try {
+    if (kabinetGate) {
+      const entry = resolveKabinetEntry(kabinetGate);
+      if (!entry.ok) return;
+      preorderApplied = entry.preorderApplied;
     }
-    kabinetGate.hidden = true;
-    preorderApplied = applyCabinetPreorderIfNeeded();
-    const banner = document.getElementById("demo-mode-banner");
-    if (banner) {
-      banner.textContent = DEMO_MODE_BANNER_TEXT;
-      banner.hidden = false;
+  } catch (error) {
+    console.error(error);
+    if (kabinetGate) {
+      kabinetGate.hidden = false;
+      kabinetGate.textContent = "Не удалось открыть кабинет. Обновите страницу или войдите снова.";
+      const login = kabinetRootUrl("login/index.html");
+      kabinetGate.append(document.createElement("br"));
+      const link = document.createElement("a");
+      link.href = login.href;
+      link.textContent = "Перейти ко входу";
+      kabinetGate.append(link);
     }
-    wireCabinetDemoActions();
+    return;
   }
 
   closeMobileNav();
@@ -1328,7 +1707,7 @@ async function boot() {
     initCabinetTabs({
       onLogout: () => {
         logoutUser(storage);
-        window.location.href = new URL("login/index.html", window.location.href).href;
+        window.location.href = kabinetRootUrl("login/index.html").href;
       },
     });
   }

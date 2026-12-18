@@ -33,6 +33,7 @@ import { DISCOUNT_REASONS } from "../data/shop.js";
 import {
   DELIVERY_FAQ,
   DOCUMENTS_SECTIONS,
+  PRIVACY_POLICY_SECTIONS,
   HOW_TO_ORDER_STEPS,
   PAYMENT_FAQ,
   SITE_CONTACT,
@@ -47,9 +48,8 @@ import {
   cartPageMarkup,
   catalogToolbarMarkup,
   catalogHubNavMarkup,
-  demoModeBannerMarkup,
-  loginFormMarkup,
-  registerFormMarkup,
+  authLoginSectionMarkup,
+  authRegisterSectionMarkup,
   e,
   faqAccordionList,
   pageHero,
@@ -244,7 +244,7 @@ function productThumb(dir, product, productHref) {
   const href = e(productHref);
   if (product.imageFront) {
     const src = assetHref(dir, product.imageFront);
-    return `<a class="product-thumb-link" href="${href}"><img class="product-thumb" src="${e(src)}" alt="" width="320" height="320" loading="lazy" decoding="async"></a>`;
+    return `<a class="product-thumb-link" href="${href}" aria-label="${e(product.name)}"><img class="product-thumb" src="${e(src)}" alt="${e(product.name)}" width="320" height="320" loading="lazy" decoding="async"></a>`;
   }
   return `<a class="product-thumb-link product-thumb-link--empty" href="${href}"><span class="visually-hidden">${e(product.name)}</span><span class="product-thumb product-thumb--empty" aria-hidden="true">Фото</span></a>`;
 }
@@ -334,7 +334,7 @@ function homeHeroMarkup() {
       <h1 class="visually-hidden">${e(SITE_HOME_H1)} — ${e(SITE_NAME)}</h1>
       <p class="home-hero-lede">${e(SITE_HOME_HERO_LEDE)}</p>
       <div class="home-hero-actions">
-        <a class="btn btn-primary btn-hero-catalog" href="${e(catalogHref)}">Смотреть каталог</a>
+        <a class="btn btn-primary btn-hero-catalog" href="${e(catalogHref)}">Смотреть паллеты</a>
       </div>
     </div>
   </section>`;
@@ -387,6 +387,21 @@ function showcaseRowMarkup(dir, { title, href, linkLabel, items }) {
   </section>`;
 }
 
+function homeFaqColumnsMarkup() {
+  const purchase = homeStoreFaq.slice(0, 4);
+  const order = homeStoreFaq.slice(4);
+  return `<div class="faq-home-grid">
+    <div class="faq-home-col">
+      <h3 class="faq-home-col-title">Покупка и уценка</h3>
+      ${faqAccordionList(purchase)}
+    </div>
+    <div class="faq-home-col">
+      <h3 class="faq-home-col-title">Заказ и доставка</h3>
+      ${faqAccordionList(order)}
+    </div>
+  </div>`;
+}
+
 function homeBody() {
   const dir = "";
   const popular = homePopularProducts();
@@ -406,9 +421,9 @@ function homeBody() {
       items: discount,
     })}
     <section class="section section--faq section--faq-home" id="faq">
-      <div class="shell shell--narrow">
+      <div class="shell shell--wide">
         <h2 class="faq-accordion-title">Вопросы и ответы</h2>
-        ${faqAccordionList(homeStoreFaq)}
+        ${homeFaqColumnsMarkup()}
         <p class="hint faq-accordion-foot"><a href="${e(pageHref("", "voprosy-otvety"))}">Паллеты, бонусы и оплата</a></p>
       </div>
     </section>`;
@@ -555,6 +570,21 @@ function palletInlineGalleryMarkup(dir, pallet) {
   </figure>`;
 }
 
+function palletMaxLotsFromStatus(status) {
+  const match = String(status).match(/(\d+)\s*шт/);
+  return match ? Number(match[1]) : 1;
+}
+
+function palletQtyStepper(productId) {
+  const inputId = `pallet-qty-${productId}`;
+  return `<div class="qty-stepper qty-stepper--compact" role="group" aria-label="Количество лотов">
+        <button class="qty-step" type="button" data-qty-delta="-1" aria-label="Минус один лот">−1</button>
+        <label class="visually-hidden" for="${e(inputId)}">Лотов</label>
+        <input class="field-input qty-input" id="${e(inputId)}" name="pieces" inputmode="numeric" value="1" maxlength="4" autocomplete="off">
+        <button class="qty-step" type="button" data-qty-delta="1" aria-label="Плюс один лот">+1</button>
+      </div>`;
+}
+
 function palletCard(dir, pallet) {
   const pid = palletProductId(pallet.id);
   const preview = pallet.composition.slice(0, 5);
@@ -589,9 +619,11 @@ function palletCard(dir, pallet) {
     <div class="pallet-card-actions">
       ${mediaButton}
       <button type="button" class="btn btn-ghost pallet-open-composition" data-pallet-open="${e(pallet.id)}">Весь состав</button>
-      <form class="add-line pallet-reserve" method="post" data-product="${e(pid)}">
-        <input type="hidden" name="pieces" value="1">
-        <button class="btn btn-primary" type="submit">В корзину</button>
+      <form class="add-line pallet-reserve" method="post" data-product="${e(pid)}" data-pallet-max-lots="${e(String(palletMaxLotsFromStatus(pallet.status)))}">
+        <div class="product-order-row product-order-row--pallet">
+          ${palletQtyStepper(pid)}
+          <button class="btn btn-primary" type="submit">В корзину</button>
+        </div>
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
@@ -794,9 +826,11 @@ function palletPageBody(pallet) {
           <ul class="pallet-preview pallet-preview--full pallet-buy__list">${list}</ul>
         </section>
         <div class="pallet-buy__order">
-          <form class="add-line pallet-reserve pallet-buy__reserve" method="post" data-product="${e(pid)}">
-            <input type="hidden" name="pieces" value="1">
-            <button class="btn btn-primary pallet-buy__submit" type="submit">В корзину</button>
+          <form class="add-line pallet-reserve pallet-buy__reserve" method="post" data-product="${e(pid)}" data-pallet-max-lots="${e(String(palletMaxLotsFromStatus(pallet.status)))}">
+            <div class="product-order-row product-order-row--pallet pallet-buy__qty-row">
+              ${palletQtyStepper(pid)}
+              <button class="btn btn-primary pallet-buy__submit" type="submit">В корзину</button>
+            </div>
             <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
           </form>
           <a class="btn btn-ghost pallet-buy__cart" href="${e(pageHref(dir, "korzina"))}">Открыть корзину</a>
@@ -890,6 +924,22 @@ function documentsBody() {
   })}
   <section class="section"><div class="shell shell--narrow prose-info">
     ${infoProseSection(DOCUMENTS_SECTIONS)}
+    <p class="hint"><a href="${e(pageHref(dir, "politika-konfidentsialnosti"))}">Политика конфиденциальности</a></p>
+  </div></section>`;
+}
+
+function privacyPolicyBody() {
+  const dir = "politika-konfidentsialnosti";
+  return `${pageHero({
+    dir,
+    crumbs: [{ dir: "dokumenty", name: "Документы" }],
+    current: "Политика конфиденциальности",
+    title: "Политика конфиденциальности",
+    lead: "Обработка данных при заявках и в кабинете оптового покупателя. Редакция от 18 декабря 2026 г.",
+  })}
+  <section class="section"><div class="shell shell--narrow prose-info">
+    ${infoProseSection(PRIVACY_POLICY_SECTIONS)}
+    <p class="hint"><a href="${e(pageHref(dir, "dannye"))}">Данные заявки в браузере</a> · <a href="${e(pageHref(dir, "kontakty"))}">Контакты</a></p>
   </div></section>`;
 }
 
@@ -1023,6 +1073,20 @@ function arrivalsBody() {
   ${pageFaqSection(dir, arrivalsFaq)}`;
 }
 
+function bonusCalcAsideMarkup() {
+  return `<aside class="bonus-calc-aside" aria-label="Ориентиры по объёму">
+    <p class="bonus-calc-aside-title">Ориентиры</p>
+    <ul class="bonus-calc-ref">
+      <li><span class="bonus-calc-ref-label">Отгрузка штучного стока</span><span class="bonus-calc-ref-value">от ${e(formatNumber(MIN_ORDER))} шт</span></li>
+      <li><span class="bonus-calc-ref-label">Мелкий опт в прайсе</span><span class="bonus-calc-ref-value">от 50 шт</span></li>
+      <li><span class="bonus-calc-ref-label">Палета</span><span class="bonus-calc-ref-value">${e(formatNumber(PALLET))} шт</span></li>
+      <li><span class="bonus-calc-ref-label">Фура</span><span class="bonus-calc-ref-value">${e(formatNumber(TRUCK_PALLETS))} палет</span></li>
+      <li><span class="bonus-calc-ref-label">Штук в фуре</span><span class="bonus-calc-ref-value">${e(formatNumber(truckPieces))}</span></li>
+    </ul>
+    <p class="hint bonus-calc-aside-note">Считаем палеты, хвост и уровень цены по введённому количеству.</p>
+  </aside>`;
+}
+
 function bonusBody() {
   const dir = "bonusy";
   return `${pageHero({
@@ -1031,17 +1095,14 @@ function bonusBody() {
     current: "Бонусы",
     title: "Бонусы и паллеты",
   })}
-  <section class="section section--tight" id="paleta"><div class="shell">
-    <dl class="fact-row">
-      <div><strong>${e(formatNumber(MIN_ORDER))}</strong><span>мин., шт</span></div>
-      <div><strong>${e(formatNumber(PALLET))}</strong><span>палета</span></div>
-      <div><strong>${e(formatNumber(TRUCK_PALLETS))}</strong><span>палет / фура</span></div>
-      <div><strong>${e(formatNumber(truckPieces))}</strong><span>шт / фура</span></div>
-    </dl>
-  </div></section>
-  <section class="section section--calc"><div class="shell shell--narrow">
-    <h2 class="section-head-title">Калькулятор</h2>
-    ${calculatorMarkup()}
+  <section class="section section--calc section--calc-bonus" id="paleta"><div class="shell shell--calc">
+    <h2 class="section-head-title">Калькулятор объёма</h2>
+    <div class="bonus-calc-layout">
+      ${bonusCalcAsideMarkup()}
+      <div class="bonus-calc-main">
+        ${calculatorMarkup()}
+      </div>
+    </div>
     ${faqFootLink(dir, "voprosy-otvety", "Вопросы и ответы")}
   </div></section>
   ${pageFaqSection(dir, bonusRulesFaq())}`;
@@ -1049,41 +1110,30 @@ function bonusBody() {
 
 function cabinetBody() {
   const dir = "kabinet";
-  return `${demoModeBannerMarkup()}
-  <p class="shell hint" id="cabinet-auth-gate">Проверяем вход…</p>
-  ${pageHero({
-    dir,
-    crumbs: [],
-    current: "Кабинет",
-    title: "Кабинет",
-    lead: "",
-    showHeading: false,
-  })}
+  return `<p class="shell hint" id="cabinet-auth-gate">Проверяем вход…</p>
   ${cabinetDashboardMarkup(dir)}`;
 }
 
 function cabinetLoginBody() {
   const dir = "kabinet/login";
-  return `${demoModeBannerMarkup()}
-  ${pageHero({
-    dir: "kabinet",
+  return `${pageHero({
+    dir,
     crumbs: [{ dir: "kabinet", name: "Кабинет" }],
     current: "Вход",
     title: "Вход",
   })}
-  <section class="section"><div class="shell"><div class="form-card">${loginFormMarkup(dir)}</div></div></section>`;
+  ${authLoginSectionMarkup(dir)}`;
 }
 
 function cabinetRegisterBody() {
   const dir = "kabinet/register";
-  return `${demoModeBannerMarkup()}
-  ${pageHero({
-    dir: "kabinet",
+  return `${pageHero({
+    dir,
     crumbs: [{ dir: "kabinet", name: "Кабинет" }],
     current: "Регистрация",
     title: "Регистрация",
   })}
-  <section class="section"><div class="shell"><div class="form-card">${registerFormMarkup(dir)}</div></div></section>`;
+  ${authRegisterSectionMarkup(dir)}`;
 }
 
 function dataBody() {
@@ -1116,7 +1166,8 @@ function mapBody() {
   <section class="section"><div class="shell">
     ${group("Сайт", [
       link("", "Главная"),
-      link("pallety-opt", "Каталог"),
+      link("katalog", "Каталог"),
+      link("pallety-opt", "Паллеты"),
       link("korzina", "Корзина"),
       link("kak-zakazat", "Как заказать"),
       link("aktsii", "Акции"),
@@ -1126,6 +1177,8 @@ function mapBody() {
       link("oplata", "Оплата"),
       link("kontakty", "Контакты"),
       link("dokumenty", "Документы"),
+      link("politika-konfidentsialnosti", "Политика конфиденциальности"),
+      link("dannye", "Данные заявки"),
       link("voprosy-otvety", "Вопросы и ответы"),
       link("kabinet", "Кабинет"),
     ])}
@@ -1364,6 +1417,17 @@ pages.push(
     body: documentsBody(),
   },
   {
+    dir: "politika-konfidentsialnosti",
+    title: `Политика конфиденциальности — ${SITE_NAME}`,
+    description: "Какие персональные данные вы указываете в заявке и кабинете, где они хранятся, кому передаются и как запросить удаление.",
+    nav: null,
+    canonicalPath: "/politika-konfidentsialnosti/",
+    priority: "0.4",
+    crumbs: [{ dir: "dokumenty", name: "Документы" }],
+    crumbName: "Политика конфиденциальности",
+    body: privacyPolicyBody(),
+  },
+  {
     dir: "pallety-opt",
     title: `Паллеты оптом: лотовые паллеты — ${SITE_NAME}`,
     description:
@@ -1421,7 +1485,7 @@ pages.push(
   {
     dir: "kabinet",
     title: `Личный кабинет оптового покупателя — ${SITE_NAME}`,
-    description: "Кабинет B2B: профиль компании, история заказов, бонусы и заявка из каталога. Демо входа и заказов в браузере до подключения CRM.",
+    description: "Кабинет B2B: профиль компании, история заказов, бонусы и заявка из каталога.",
     nav: "cabinet",
     canonicalPath: "/kabinet/",
     robots: "noindex, follow",
@@ -1432,7 +1496,7 @@ pages.push(
   {
     dir: "kabinet/login",
     title: `Вход в личный кабинет опта — ${SITE_NAME}`,
-    description: "Вход для оптовых покупателей уценённого стока. Демо: demo@chistobaza.ru и пароль demo. Данные сессии только в этом браузере.",
+    description: "Вход для оптовых покупателей. Регистрация компании и заявки в личном кабинете.",
     nav: "cabinet",
     canonicalPath: "/kabinet/login/",
     robots: "noindex, follow",

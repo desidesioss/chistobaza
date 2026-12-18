@@ -1,5 +1,6 @@
 import { categories } from "../data/content.js";
 import { MIN_ORDER } from "./pricing.js";
+import { kabinetRootUrl } from "./cabinet-url.js";
 import { browserStorage, readOrder, writeOrder } from "./local-store.js";
 
 const PRODUCTS = new Map();
@@ -52,7 +53,11 @@ export function initPreorderRegisterHint() {
 export async function finishPreorderAfterAuth(storage) {
   const item = preorderProductFromUrl();
   if (item && storage) applyPreorderToOrder(storage, item.id);
-  const url = new URL("../korzina/index.html", window.location.href);
+  const url = kabinetRootUrl("index.html");
+  if (item) {
+    url.searchParams.set("preorder", item.id);
+    url.hash = "order";
+  }
   return url.href;
 }
 

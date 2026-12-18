@@ -1,4 +1,4 @@
-const MODAL_MS = 300;
+const MODAL_MS = 400;
 
 export function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;

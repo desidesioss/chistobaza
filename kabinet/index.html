@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Личный кабинет оптового покупателя — СТОКЛОТ</title>
-  <meta name="description" content="Кабинет B2B: профиль компании, история заказов, бонусы и заявка из каталога. Демо входа и заказов в браузере до подключения CRM.">
+  <meta name="description" content="Кабинет B2B: профиль компании, история заказов, бонусы и заявка из каталога.">
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#0a0a0a">
   <meta name="view-transition" content="same-origin">
   <link rel="canonical" href="/kabinet/">
   <meta property="og:title" content="Личный кабинет оптового покупателя — СТОКЛОТ">
-  <meta property="og:description" content="Кабинет B2B: профиль компании, история заказов, бонусы и заявка из каталога. Демо входа и заказов в браузере до подключения CRM.">
+  <meta property="og:description" content="Кабинет B2B: профиль компании, история заказов, бонусы и заявка из каталога.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:url" content="/kabinet/">
@@ -21,7 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="preload" href="../css/site.css" as="style">
   <link rel="stylesheet" href="../css/site.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Личный кабинет оптового покупателя — СТОКЛОТ","description":"Кабинет B2B: профиль компании, история заказов, бонусы и заявка из каталога. Демо входа и заказов в браузере до подключения CRM.","inLanguage":"ru-RU","url":"/kabinet/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"/"},{"@type":"ListItem","position":2,"name":"Кабинет","item":"/kabinet/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Личный кабинет оптового покупателя — СТОКЛОТ","description":"Кабинет B2B: профиль компании, история заказов, бонусы и заявка из каталога.","inLanguage":"ru-RU","url":"/kabinet/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"/"},{"@type":"ListItem","position":2,"name":"Кабинет","item":"/kabinet/"}]}]}</script>
 </head>
 <body>
   <a class="skip" href="#content">К содержанию</a>
@@ -45,53 +45,67 @@
         </a>
       </div>
     </div>
-    <nav class="header-nav shell" aria-label="Разделы магазина"><a class="nav-link" href="../pallety-opt/index.html">Каталог</a><a class="nav-link" href="../aktsii/index.html">Акции</a><a class="nav-link" href="../postupleniya/index.html">Поступления</a><a class="nav-link" href="../bonusy/index.html">Бонусы</a><a class="nav-link" href="../voprosy-otvety/index.html">Вопросы и ответы</a></nav>
+    <nav class="header-nav shell" aria-label="Разделы магазина"><a class="nav-link" href="../katalog/index.html">Каталог</a><a class="nav-link" href="../aktsii/index.html">Акции</a><a class="nav-link" href="../postupleniya/index.html">Поступления</a><a class="nav-link" href="../bonusy/index.html">Бонусы</a><a class="nav-link" href="../voprosy-otvety/index.html">Вопросы и ответы</a></nav>
   </header>
   <main id="content">
     <noscript><p class="shell hint">Калькулятор и кабинет нужен JavaScript.</p></noscript>
-    <div class="demo-mode-banner shell" id="demo-mode-banner" role="status" hidden>Демо: данные только в этом браузере</div>
-  <p class="shell hint" id="cabinet-auth-gate">Проверяем вход…</p>
-  <header class="page-hero page-hero--crumbs-only"><div class="shell"><nav class="crumbs" aria-label="Хлебные крошки"><a href="../index.html">Главная</a> <span aria-hidden="true">/</span> <span aria-current="page">Кабинет</span></nav>
-    
-    
-    
-    
-  </div></header>
+    <p class="shell hint" id="cabinet-auth-gate">Проверяем вход…</p>
   <section class="section cabinet-section">
   <div class="shell cabinet-shell dashboard-section" id="client-dashboard" hidden>
     <nav class="cabinet-nav" aria-label="Разделы кабинета">
+    <div class="cabinet-nav-head">
+      <span class="cabinet-nav-mark" aria-hidden="true"></span>
+      <p class="cabinet-nav-label">Кабинет опта</p>
+    </div>
     <div class="cabinet-nav-tabs" role="tablist" aria-orientation="vertical"><button class="cabinet-nav-link" type="button" role="tab" id="cabinet-tab-order" data-cabinet-tab="order" aria-controls="cabinet-panel-order" aria-selected="true" tabindex="0">Заявка</button><button class="cabinet-nav-link" type="button" role="tab" id="cabinet-tab-profile" data-cabinet-tab="profile" aria-controls="cabinet-panel-profile" aria-selected="false" tabindex="-1">Профиль</button><button class="cabinet-nav-link" type="button" role="tab" id="cabinet-tab-orders" data-cabinet-tab="orders" aria-controls="cabinet-panel-orders" aria-selected="false" tabindex="-1">Мои заказы</button><button class="cabinet-nav-link" type="button" role="tab" id="cabinet-tab-pallets" data-cabinet-tab="pallets" aria-controls="cabinet-panel-pallets" aria-selected="false" tabindex="-1">Бронь паллетов</button><button class="cabinet-nav-link" type="button" role="tab" id="cabinet-tab-bonuses" data-cabinet-tab="bonuses" aria-controls="cabinet-panel-bonuses" aria-selected="false" tabindex="-1">Бонусы</button></div>
     <button class="btn btn-ghost cabinet-nav-logout" type="button" id="cabinet-logout">Выйти</button>
   </nav>
     <div class="cabinet-main">
+      <header class="cabinet-welcome" id="cabinet-welcome" hidden>
+        <div class="cabinet-welcome-text">
+          <p class="cabinet-welcome-kicker">Вы вошли как</p>
+          <p class="cabinet-welcome-company" id="cabinet-welcome-company"></p>
+        </div>
+        <dl class="cabinet-welcome-stats">
+          <div><dt>Заказов</dt><dd id="welcome-orders">0</dd></div>
+          <div><dt>Бонусный баланс</dt><dd id="welcome-balance">0 ₽</dd></div>
+        </dl>
+      </header>
       <div class="form-alert cabinet-main-alert" id="dashboard-alert" role="alert" hidden></div>
       <div class="cabinet-panel cabinet-card" id="cabinet-panel-order" data-cabinet-panel="order" role="tabpanel" aria-labelledby="cabinet-tab-order" tabindex="0">
         <h2 class="cabinet-panel-title" id="cabinet-title">Заявка</h2>
         <p class="hint cabinet-panel-lede" id="cabinet-lede" hidden></p>
         <div class="cabinet-order-layout">
-          <div class="cabinet-card-inner"><div class="request" id="order">
+          <div class="cabinet-card-inner"><div class="request cabinet-request" id="order">
     <h3 class="visually-hidden" id="order-heading" tabindex="-1">Заявка</h3>
     <div class="form-alert" id="order-alert" role="alert" hidden></div>
-    <ul class="drafts" id="order-lines"></ul>
-    <label class="field" for="order-comment">Комментарий к заявке<textarea class="field-input" id="order-comment" rows="3" maxlength="1000"></textarea></label>
-    <div class="calc-result" id="order-quote" aria-live="polite">
-      <p class="calc-title" id="order-title">Итого по заявке</p>
-      <p id="order-detail"></p>
-      <p id="order-metrics" class="hint cabinet-order-metrics"></p>
-      <p id="order-bonus"></p>
-      <p id="order-mix" class="hint" hidden></p>
+    <div class="cabinet-request-grid">
+      <div class="cabinet-request-main">
+        <h3 class="cabinet-request-subhead">Состав заявки</h3>
+        <ul class="order-lines" id="order-lines"></ul>
+        <label class="field cabinet-request-comment" for="order-comment">Комментарий<textarea class="field-input" id="order-comment" rows="2" maxlength="1000" placeholder="Срок, склад, особые условия"></textarea></label>
+      </div>
+      <aside class="cabinet-request-aside" aria-label="Итог и отправка">
+        <div class="calc-result cabinet-order-summary" id="order-quote" aria-live="polite">
+          <p class="calc-result-title" id="order-title">Итого по заявке</p>
+          <p class="calc-result-detail" id="order-detail" hidden></p>
+          <p class="calc-result-mix hint cabinet-order-metrics" id="order-metrics" hidden></p>
+          <p class="calc-result-bonus" id="order-bonus" hidden></p>
+          <p class="calc-result-mix hint" id="order-mix" hidden></p>
+        </div>
+        <p class="hint" id="order-status"></p>
+        <div class="cabinet-order-actions">
+          <button class="btn btn-primary" type="button" id="send-order">Отправить заявку</button>
+          <button class="btn btn-ghost" type="button" id="save-draft">Сохранить черновик</button>
+        </div>
+        <p class="hint cabinet-order-mode" id="second-order-note" hidden>Режим «второй заказ»: бонус вместо скидки 7%. Только для расчёта в браузере.</p>
+        <button class="btn btn-ghost btn-compact" type="button" id="toggle-second" hidden>Режим второго заказа</button>
+        <details class="cabinet-drafts-fold">
+          <summary>Черновики</summary>
+          <ul class="drafts" id="drafts"></ul>
+        </details>
+      </aside>
     </div>
-    <p class="hint" id="order-status"></p>
-    <div class="cabinet-order-actions">
-      <button class="btn btn-primary" type="button" id="send-order">Отправить заявку</button>
-      <button class="btn btn-ghost" type="button" id="save-draft">Сохранить черновик</button>
-    </div>
-    <p class="hint cabinet-order-mode" id="second-order-note" hidden>Режим «второй заказ»: бонус вместо скидки 7%. Только для расчёта в браузере.</p>
-    <button class="btn btn-ghost btn-compact" type="button" id="toggle-second" hidden>Режим второго заказа</button>
-    <details class="cabinet-drafts-fold">
-      <summary>Черновики</summary>
-      <ul class="drafts" id="drafts"></ul>
-    </details>
   </div></div>
           <details class="cabinet-calc-fold calc-aside">
             <summary class="cabinet-calc-fold__summary">Калькулятор объёма</summary>
@@ -117,10 +131,10 @@
       <label class="checkline"><input type="checkbox" id="laundry"> Только стирка</label>
     </div>
     <div class="calc-result" id="calc-result" aria-live="polite">
-      <p class="calc-title" id="calc-title">Расчёт объёма</p>
-      <p id="calc-detail" hidden></p>
-      <p id="calc-bonus"></p>
-      <p id="calc-mix" hidden></p>
+      <p class="calc-result-title" id="calc-title">Расчёт объёма</p>
+      <p class="calc-result-detail" id="calc-detail" hidden></p>
+      <p class="calc-result-bonus" id="calc-bonus" hidden></p>
+      <p class="calc-result-mix" id="calc-mix" hidden></p>
     </div>
     <dl class="calc-metrics">
       <div><dt>Палет</dt><dd id="m-pallets">0</dd></div>
@@ -146,11 +160,7 @@
       </div>
       <div class="cabinet-panel cabinet-card" id="cabinet-panel-orders" data-cabinet-panel="orders" role="tabpanel" aria-labelledby="cabinet-tab-orders" tabindex="0" hidden>
         <h2 class="cabinet-panel-title">Мои заказы</h2>
-        <div class="actions demo-order-actions">
-          <button class="btn btn-ghost" type="button" id="demo-add-order">Демо-заказ</button>
-          <button class="btn btn-ghost" type="button" id="demo-complete-order">Выполнить демо</button>
-        </div>
-        <p class="hint" id="orders-empty" hidden>Заказов пока нет.</p>
+        <p class="hint" id="orders-empty" hidden>Заказов пока нет. После отправки заявки они появятся здесь.</p>
         <div id="orders-history" hidden>
           <div class="table-scroll">
             <table class="orders-table" id="orders-table">
@@ -218,13 +228,14 @@
           <li><a href="../kontakty/index.html">Контакты</a></li>
           <li><a href="../voprosy-otvety/index.html">Вопросы и ответы</a></li>
           <li><a href="../dokumenty/index.html">Документы</a></li>
+          <li><a href="../politika-konfidentsialnosti/index.html">Политика конфиденциальности</a></li>
           <li><a href="index.html">Кабинет</a></li>
           <li><a href="../karta-sayta/index.html">Карта сайта</a></li>
         </ul>
       </nav>
     </div>
   </footer>
-  <h2 class="visually-hidden" id="mobile-cart-label">Быстрый переход</h2>
+  <h2 class="visually-hidden" id="mobile-cart-label">Корзина</h2>
   <div class="mobile-cart-bar" aria-labelledby="mobile-cart-label">
     <a class="mobile-cart-bar-link btn btn-primary" href="../korzina/index.html" id="mobile-cart-link">
       <span>Корзина</span>

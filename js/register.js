@@ -1,4 +1,6 @@
-import { DEMO_MODE_BANNER_TEXT, registerUser, seedDemoUserIfNeeded } from "./auth-demo.js";
+import { registerUser } from "./auth-demo.js";
+import { initPasswordToggles } from "./password-toggle.js";
+import { paintHeaderCart } from "./header-cart.js";
 import { browserStorage } from "./local-store.js";
 import { finishPreorderAfterAuth, initPreorderRegisterHint } from "./preorder.js";
 
@@ -11,12 +13,14 @@ function showAlert(id, messages) {
     return;
   }
   box.hidden = false;
+  box.tabIndex = -1;
   box.replaceChildren();
   messages.forEach((text) => {
     const p = document.createElement("p");
     p.textContent = text;
     box.append(p);
   });
+  box.focus({ preventScroll: true });
 }
 
 function setInvalid(names) {
@@ -32,13 +36,9 @@ function setInvalid(names) {
 export async function initRegisterPage() {
   const storage = browserStorage();
   if (!storage) return;
-  await seedDemoUserIfNeeded(storage);
-  const banner = document.getElementById("demo-mode-banner");
-  if (banner) {
-    banner.textContent = DEMO_MODE_BANNER_TEXT;
-    banner.hidden = false;
-  }
+  paintHeaderCart(storage);
 
+  initPasswordToggles();
   initPreorderRegisterHint();
 
   const form = document.getElementById("register-form");

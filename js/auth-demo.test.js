@@ -2,17 +2,12 @@ import assert from "node:assert/strict";
 import { createHash, webcrypto } from "node:crypto";
 import test from "node:test";
 import {
-  DEMO_EMAIL,
-  DEMO_PASSWORD,
   USERS_KEY,
   hashPassword,
   loginUser,
   readSessionEmail,
   registerUser,
-  seedDemoUserIfNeeded,
 } from "./auth-demo.js";
-import { loadUserOrders } from "./cabinet-store.js";
-import { bonusBalanceRubFromOrders, countCompletedOrders } from "./bonuses.js";
 
 function memoryStorage() {
   const map = new Map();
@@ -63,18 +58,4 @@ test("регистрация и вход", async () => {
   assert.equal(bad.ok, false);
   const ok = await loginUser(storage, "test@example.com", "secret", { hashFn: nodeHash });
   assert.equal(ok.ok, true);
-});
-
-test("сид демо только при пустых users", async () => {
-  const storage = memoryStorage();
-  const first = await seedDemoUserIfNeeded(storage, { hashFn: nodeHash });
-  assert.equal(first.seeded, true);
-  const orders = loadUserOrders(storage, DEMO_EMAIL);
-  assert.equal(orders.length, 4);
-  assert.equal(countCompletedOrders(orders), 3);
-  assert.equal(bonusBalanceRubFromOrders(orders), 9312 + 18624 + 5238);
-  const login = await loginUser(storage, DEMO_EMAIL, DEMO_PASSWORD, { hashFn: nodeHash });
-  assert.equal(login.ok, true);
-  const again = await seedDemoUserIfNeeded(storage, { hashFn: nodeHash });
-  assert.equal(again.seeded, false);
 });

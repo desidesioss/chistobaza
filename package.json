@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node scripts/generate.js",
     "pallet-posters": "node scripts/extract-pallet-video-posters.js",
-    "test": "node --test js/pricing.test.js js/order-mail.test.js js/bonuses.test.js js/auth-demo.test.js",
+    "test": "node --test js/pricing.test.js js/order-mail.test.js js/bonuses.test.js js/auth-demo.test.js js/preorder.test.js js/header-cart.test.js",
     "check": "node scripts/check.js",
     "start": "node scripts/serve.js",
     "smeta": "node scripts/generate-smeta-xlsx.js"

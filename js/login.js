@@ -1,10 +1,6 @@
-import {
-  DEMO_EMAIL,
-  DEMO_MODE_BANNER_TEXT,
-  DEMO_PASSWORD,
-  loginUser,
-  seedDemoUserIfNeeded,
-} from "./auth-demo.js";
+import { loginUser } from "./auth-demo.js";
+import { initPasswordToggles } from "./password-toggle.js";
+import { paintHeaderCart } from "./header-cart.js";
 import { browserStorage } from "./local-store.js";
 import { finishPreorderAfterAuth, preorderProductFromUrl } from "./preorder.js";
 
@@ -17,12 +13,14 @@ function showAlert(id, messages) {
     return;
   }
   box.hidden = false;
+  box.tabIndex = -1;
   box.replaceChildren();
   messages.forEach((text) => {
     const p = document.createElement("p");
     p.textContent = text;
     box.append(p);
   });
+  box.focus({ preventScroll: true });
 }
 
 function setInvalid(names) {
@@ -42,18 +40,7 @@ async function redirectCabinet(storage) {
 export async function initLoginPage() {
   const storage = browserStorage();
   if (!storage) return;
-  await seedDemoUserIfNeeded(storage);
-  const banner = document.getElementById("demo-mode-banner");
-  if (banner) {
-    banner.textContent = DEMO_MODE_BANNER_TEXT;
-    banner.hidden = false;
-  }
-
-  const hint = document.getElementById("demo-credentials");
-  if (hint) {
-    hint.textContent = `Демо: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`;
-  }
-
+  paintHeaderCart(storage);
   const preorder = preorderProductFromUrl();
   if (preorder) {
     const hint = document.getElementById("preorder-hint");
@@ -62,6 +49,8 @@ export async function initLoginPage() {
       hint.textContent = `После входа откроем заявку с предзаказом: «${preorder.name}».`;
     }
   }
+
+  initPasswordToggles();
 
   const form = document.getElementById("login-form");
   if (!form) return;

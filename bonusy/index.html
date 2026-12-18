@@ -45,7 +45,7 @@
         </a>
       </div>
     </div>
-    <nav class="header-nav shell" aria-label="Разделы магазина"><a class="nav-link" href="../pallety-opt/index.html">Каталог</a><a class="nav-link" href="../aktsii/index.html">Акции</a><a class="nav-link" href="../postupleniya/index.html">Поступления</a><span class="nav-link nav-link--current" aria-current="page">Бонусы</span><a class="nav-link" href="../voprosy-otvety/index.html">Вопросы и ответы</a></nav>
+    <nav class="header-nav shell" aria-label="Разделы магазина"><a class="nav-link" href="../katalog/index.html">Каталог</a><a class="nav-link" href="../aktsii/index.html">Акции</a><a class="nav-link" href="../postupleniya/index.html">Поступления</a><span class="nav-link nav-link--current" aria-current="page">Бонусы</span><a class="nav-link" href="../voprosy-otvety/index.html">Вопросы и ответы</a></nav>
   </header>
   <main id="content">
     <noscript><p class="shell hint">Калькулятор и кабинет нужен JavaScript.</p></noscript>
@@ -55,17 +55,22 @@
     <h1 class="display">Бонусы и паллеты</h1>
     
   </div></header>
-  <section class="section section--tight" id="paleta"><div class="shell">
-    <dl class="fact-row">
-      <div><strong>4</strong><span>мин., шт</span></div>
-      <div><strong>100</strong><span>палета</span></div>
-      <div><strong>127</strong><span>палет / фура</span></div>
-      <div><strong>12 700</strong><span>шт / фура</span></div>
-    </dl>
-  </div></section>
-  <section class="section section--calc"><div class="shell shell--narrow">
-    <h2 class="section-head-title">Калькулятор</h2>
-    <form class="calc calc-panel" id="calc" method="post">
+  <section class="section section--calc section--calc-bonus" id="paleta"><div class="shell shell--calc">
+    <h2 class="section-head-title">Калькулятор объёма</h2>
+    <div class="bonus-calc-layout">
+      <aside class="bonus-calc-aside" aria-label="Ориентиры по объёму">
+    <p class="bonus-calc-aside-title">Ориентиры</p>
+    <ul class="bonus-calc-ref">
+      <li><span class="bonus-calc-ref-label">Отгрузка штучного стока</span><span class="bonus-calc-ref-value">от 4 шт</span></li>
+      <li><span class="bonus-calc-ref-label">Мелкий опт в прайсе</span><span class="bonus-calc-ref-value">от 50 шт</span></li>
+      <li><span class="bonus-calc-ref-label">Палета</span><span class="bonus-calc-ref-value">100 шт</span></li>
+      <li><span class="bonus-calc-ref-label">Фура</span><span class="bonus-calc-ref-value">127 палет</span></li>
+      <li><span class="bonus-calc-ref-label">Штук в фуре</span><span class="bonus-calc-ref-value">12 700</span></li>
+    </ul>
+    <p class="hint bonus-calc-aside-note">Считаем палеты, хвост и уровень цены по введённому количеству.</p>
+  </aside>
+      <div class="bonus-calc-main">
+        <form class="calc calc-panel" id="calc" method="post">
     <div class="calc-field">
       <label class="calc-label" for="pieces">Штук в заказе</label>
       <div class="calc-input">
@@ -86,10 +91,10 @@
       <label class="checkline"><input type="checkbox" id="laundry"> Только стирка</label>
     </div>
     <div class="calc-result" id="calc-result" aria-live="polite">
-      <p class="calc-title" id="calc-title">Расчёт объёма</p>
-      <p id="calc-detail" hidden></p>
-      <p id="calc-bonus"></p>
-      <p id="calc-mix" hidden></p>
+      <p class="calc-result-title" id="calc-title">Расчёт объёма</p>
+      <p class="calc-result-detail" id="calc-detail" hidden></p>
+      <p class="calc-result-bonus" id="calc-bonus" hidden></p>
+      <p class="calc-result-mix" id="calc-mix" hidden></p>
     </div>
     <dl class="calc-metrics">
       <div><dt>Палет</dt><dd id="m-pallets">0</dd></div>
@@ -98,6 +103,8 @@
       <div><dt>Палет сверх</dt><dd id="m-left">0</dd></div>
     </dl>
   </form>
+      </div>
+    </div>
     <p class="hint faq-accordion-foot"><a href="../voprosy-otvety/index.html">Вопросы и ответы</a></p>
   </div></section>
   <section class="section section--page-faq"><div class="shell shell--narrow">
@@ -136,13 +143,14 @@
           <li><a href="../kontakty/index.html">Контакты</a></li>
           <li><a href="../voprosy-otvety/index.html">Вопросы и ответы</a></li>
           <li><a href="../dokumenty/index.html">Документы</a></li>
+          <li><a href="../politika-konfidentsialnosti/index.html">Политика конфиденциальности</a></li>
           <li><a href="../kabinet/index.html">Кабинет</a></li>
           <li><a href="../karta-sayta/index.html">Карта сайта</a></li>
         </ul>
       </nav>
     </div>
   </footer>
-  <h2 class="visually-hidden" id="mobile-cart-label">Быстрый переход</h2>
+  <h2 class="visually-hidden" id="mobile-cart-label">Корзина</h2>
   <div class="mobile-cart-bar" aria-labelledby="mobile-cart-label">
     <a class="mobile-cart-bar-link btn btn-primary" href="../korzina/index.html" id="mobile-cart-link">
       <span>Корзина</span>

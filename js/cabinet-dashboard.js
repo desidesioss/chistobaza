@@ -42,6 +42,23 @@ function persistOrders(orders) {
   return state.writeUserOrders(state.storage, state.email, orders);
 }
 
+function renderCabinetWelcome(account) {
+  const welcome = document.getElementById("cabinet-welcome");
+  const company = document.getElementById("cabinet-welcome-company");
+  const ordersEl = document.getElementById("welcome-orders");
+  const balanceEl = document.getElementById("welcome-balance");
+  if (!welcome || !company) return;
+  if (!account) {
+    welcome.hidden = true;
+    return;
+  }
+  welcome.hidden = false;
+  company.textContent = account.company || account.email || "Компания";
+  const orders = allOrders();
+  if (ordersEl) ordersEl.textContent = formatNumber(orders.length);
+  if (balanceEl) balanceEl.textContent = formatMoney(bonusBalanceRubFromOrders(orders));
+}
+
 function renderSummary(account) {
   const bar = document.getElementById("dashboard-summary");
   if (!bar) return;
@@ -90,9 +107,20 @@ function renderPalletReservations() {
     head.textContent = pallet ? `Паллет «${title}»` : title;
     const dl = document.createElement("dl");
     dl.className = "order-card-meta";
+    const lots = line.pieces;
+    const lotLabel =
+      lots === 1 ? "1 паллет" : lots < 5 ? `${formatNumber(lots)} паллета` : `${formatNumber(lots)} паллетов`;
+    const totalRub = price != null ? price * lots : null;
     const rows = [
-      ["Статус", "В заявке, 1 паллет"],
-      ["Стоимость", price != null ? `${formatNumber(price)} ₽` : "По прайсу паллета"],
+      ["Статус", `В заявке, ${lotLabel}`],
+      [
+        "Стоимость",
+        totalRub != null
+          ? `${formatNumber(totalRub)} ₽`
+          : price != null
+            ? `${formatNumber(price)} ₽ за лот`
+            : "По прайсу паллета",
+      ],
     ];
     rows.forEach(([dt, dd]) => {
       const block = document.createElement("div");
@@ -268,6 +296,7 @@ export function refreshCabinetDashboard(account) {
   root.hidden = !account;
   if (!account) return;
   bindProfileFields(account);
+  renderCabinetWelcome(account);
   renderSummary(account);
   renderOrdersTable();
   renderBonusHistory();
