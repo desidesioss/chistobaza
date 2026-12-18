@@ -369,12 +369,40 @@ function wirePalletMediaDialog() {
   });
 }
 
+function initPalletGridSearch() {
+  const input = document.getElementById("pallet-grid-search");
+  const grid = document.getElementById("pallet-grid");
+  const meta = document.getElementById("pallet-grid-meta");
+  if (!(input instanceof HTMLInputElement) || !grid) return;
+  const cards = [...grid.querySelectorAll(".pallet-card[data-pallet-search]")];
+  if (!cards.length) return;
+
+  const apply = () => {
+    const q = normalizeSearch(input.value);
+    let visible = 0;
+    cards.forEach((card) => {
+      const hay = normalizeSearch(card.getAttribute("data-pallet-search") || "");
+      const show = !q || hay.includes(q);
+      card.hidden = !show;
+      if (show) visible += 1;
+    });
+    if (meta) {
+      meta.textContent =
+        visible > 0 ? `Показано ${visible} из ${cards.length} паллет` : "По запросу паллеты не найдены";
+    }
+  };
+
+  input.addEventListener("input", apply);
+  apply();
+}
+
 export function initPalletsPage() {
   loadPalletData();
   initPalletInlineGalleries();
   wirePalletMediaDialog();
 
   if (!document.querySelector(".pallet-grid")) return;
+  initPalletGridSearch();
 
   document.querySelectorAll("[data-pallet-open]").forEach((button) => {
     button.addEventListener("click", () => {

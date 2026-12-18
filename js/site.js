@@ -1,6 +1,6 @@
 import { arrivals, categories } from "../data/content.js";
 import { pallets, palletProductId } from "../data/pallets.js";
-import { CATEGORIES, MANAGER_EMAIL, SEGMENTS, VOLUMES } from "../data/options.js";
+import { CATEGORIES, FORMSUBMIT_INBOX, SEGMENTS, VOLUMES } from "../data/options.js";
 import {
   accountFromProfile,
   getSessionProfile,
@@ -8,7 +8,7 @@ import {
   updateUserProfile,
 } from "./auth-demo.js";
 import { writeUserOrders } from "./cabinet-store.js";
-import { buildOrderSubmission, submissionResult } from "./order-mail.js";
+import { buildOrderPlainText, buildOrderSubmission, submissionResult } from "./order-mail.js";
 import {
   initCabinetDashboard,
   recordCabinetOrderOnSend,
@@ -590,6 +590,9 @@ function formatArrivalDate(iso) {
 function lineLabel(line) {
   const product = PRODUCTS.get(line.productId);
   const name = product ? product.name : "Позиция снята с каталога";
+  if (isPalletProductId(line.productId)) {
+    return `${name} — ${formatNumber(line.pieces)} ${palletLotWord(line.pieces)}`;
+  }
   return `${name} — ${formatNumber(line.pieces)} шт.`;
 }
 
@@ -662,7 +665,24 @@ function syncCabinetOrderKind(order) {
   else if (catalogLines.length && !palletLines.length) kind = "catalog";
   else if (order.lines.length) kind = "mixed";
   panel.dataset.orderKind = kind;
-  if (lede) lede.hidden = kind === "pallets";
+  if (!lede) return;
+  const account = readAccount();
+  if (kind === "pallets") {
+    lede.hidden = true;
+    return;
+  }
+  lede.hidden = false;
+  if (kind === "empty") {
+    lede.textContent =
+      "Корзина пуста. Добавьте позиции из каталога или паллет, затем «Отправить заявку» или сохраните черновик в браузере.";
+  } else if (kind === "mixed") {
+    lede.textContent =
+      "Смешанная заявка: штучный опт и лотовые паллеты. Проверьте объём и состав перед отправкой менеджеру.";
+  } else if (account) {
+    lede.textContent = loggedLede(account);
+  } else if (lede.dataset.default) {
+    lede.textContent = lede.dataset.default;
+  }
 }
 
 function renderOrderQuote() {
@@ -914,10 +934,12 @@ function toggleSecondOrder() {
   renderOrderQuote();
 }
 
-function managerAddress() {
-  const email = asText(MANAGER_EMAIL).trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "";
-  return email;
+function formsubmitEndpoint() {
+  const inbox = asText(FORMSUBMIT_INBOX).trim();
+  if (!inbox) return "";
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inbox)) return inbox;
+  if (/^[a-zA-Z0-9._@-]{8,}$/.test(inbox)) return inbox;
+  return "";
 }
 
 function orderProblems(order, view) {
@@ -933,37 +955,26 @@ function mailLines(order) {
   return order.lines.map((line) => {
     const product = PRODUCTS.get(line.productId);
     const arrival = pendingArrivals(line.productId)[0];
+    const pallet = isPalletProductId(line.productId);
+    const qty = formatNumber(line.pieces);
     return {
       name: product ? product.name : line.productId,
       pack: product ? product.pack : "",
-      pieces: formatNumber(line.pieces),
+      pieces: qty,
+      quantityLabel: pallet ? `${qty} ${palletLotWord(line.pieces)}` : `${qty} шт.`,
       arrival: arrival ? `${formatArrivalDate(arrival.iso)}, ${formatNumber(arrival.qty)} шт.` : "",
     };
   });
 }
 
-function setSending(sending) {
-  const button = document.getElementById("send-order");
-  if (!button) return;
-  button.disabled = sending;
-  button.textContent = sending ? "Отправляем…" : "Отправить заявку";
-}
-
-async function sendOrder() {
+function buildCurrentOrderSubmission() {
   const order = readOrder();
   const account = readAccount();
   const view = orderQuote(order, account);
-  const errors = orderProblems(order, view);
-  const inbox = managerAddress();
-  if (!account) errors.unshift("Сначала войдите в кабинет: менеджеру нужны название и контакты.");
-  if (!inbox) errors.push("Почта менеджера на сайте не указана, письмо отправить некуда.");
-  if (errors.length) {
-    showAlert("order-alert", errors);
-    clearOrderStatus();
-    return;
-  }
-  const total = order.lines.reduce((sum, line) => sum + line.pieces, 0);
-  const submission = buildOrderSubmission({
+  const badge = cartBadgeFromOrder(order);
+  const volumeLabel =
+    badge.value > 0 ? badge.ariaLabel.replace(/ в корзине$/, "") : `${formatNumber(order.lines.reduce((s, l) => s + l.pieces, 0))} шт.`;
+  return {
     account: {
       company: account.company,
       inn: account.inn,
@@ -978,14 +989,61 @@ async function sendOrder() {
     lines: mailLines(order),
     comment: order.comment.trim(),
     summary: {
-      headline: `${formatNumber(total)} шт, ${view.title}`,
+      headline: `${volumeLabel}, ${view.title}`,
       title: view.title,
       detail: view.detail,
       metrics: view.metrics,
       bonus: view.bonus,
       mix: view.mix,
     },
-  });
+  };
+}
+
+async function copyOrderToClipboard({ statusId = "order-status", alertId = "order-alert" } = {}) {
+  const order = readOrder();
+  const account = readAccount();
+  const view = orderQuote(order, account);
+  const errors = orderProblems(order, view);
+  if (!account) {
+    showAlert(alertId, ["Сначала войдите в кабинет, чтобы скопировать заявку с контактами."]);
+    return;
+  }
+  if (errors.length) {
+    showAlert(alertId, errors);
+    return;
+  }
+  const text = buildOrderPlainText(buildCurrentOrderSubmission());
+  const status = document.getElementById(statusId);
+  try {
+    await navigator.clipboard.writeText(text);
+    showAlert(alertId, []);
+    if (status) status.textContent = "Состав скопирован. Вставьте в письмо или мессенджер менеджеру.";
+  } catch {
+    showAlert(alertId, ["Браузер не дал скопировать текст. Выделите состав вручную."]);
+  }
+}
+
+function setSending(sending) {
+  const button = document.getElementById("send-order");
+  if (!button) return;
+  button.disabled = sending;
+  button.textContent = sending ? "Отправляем…" : "Отправить заявку";
+}
+
+async function sendOrder() {
+  const order = readOrder();
+  const account = readAccount();
+  const view = orderQuote(order, account);
+  const errors = orderProblems(order, view);
+  const inbox = formsubmitEndpoint();
+  if (!account) errors.unshift("Сначала войдите в кабинет: менеджеру нужны название и контакты.");
+  if (!inbox) errors.push("Почта менеджера на сайте не указана, письмо отправить некуда.");
+  if (errors.length) {
+    showAlert("order-alert", errors);
+    clearOrderStatus();
+    return;
+  }
+  const submission = buildOrderSubmission(buildCurrentOrderSubmission());
   setSending(true);
   showAlert("order-alert", []);
   clearOrderStatus();
@@ -999,7 +1057,7 @@ async function sendOrder() {
       body: JSON.stringify({
         _subject: submission.subject,
         _template: "table",
-        _captcha: "false",
+        _captcha: "true",
         _replyto: account.email,
         email: account.email,
         ...submission.fields,
@@ -1397,7 +1455,43 @@ function paintCartTotals() {
   }
 }
 
+function bindCartCopyOrder() {
+  const copy = document.getElementById("cart-copy-order");
+  if (!copy || copy.dataset.bound === "1") return;
+  copy.dataset.bound = "1";
+  copy.addEventListener("click", async () => {
+    const hint = document.querySelector(".cart-lede");
+    const order = readOrder();
+    if (!order.lines.length) {
+      if (hint) hint.textContent = "Корзина пуста. Добавьте позиции из каталога или паллет.";
+      return;
+    }
+    if (!readAccount()) {
+      if (hint) {
+        hint.textContent = "Чтобы скопировать заявку с контактами, войдите в кабинет.";
+      }
+      return;
+    }
+    const view = orderQuote(order, readAccount());
+    const errors = orderProblems(order, view);
+    if (errors.length) {
+      if (hint) hint.textContent = errors[0];
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(buildOrderPlainText(buildCurrentOrderSubmission()));
+      if (hint) {
+        hint.textContent =
+          "Состав скопирован. Вставьте в мессенджер или оформите отправку в кабинете.";
+      }
+    } catch {
+      if (hint) hint.textContent = "Не удалось скопировать. Откройте кабинет и используйте кнопку там.";
+    }
+  });
+}
+
 function renderCartPage() {
+  bindCartCopyOrder();
   const list = document.getElementById("cart-lines");
   if (!list) return;
   const order = readOrder();
@@ -1604,6 +1698,8 @@ function initCabinet() {
   if (save) save.addEventListener("click", saveDraft);
   const send = document.getElementById("send-order");
   if (send) send.addEventListener("click", sendOrder);
+  const copyOrder = document.getElementById("copy-order");
+  if (copyOrder) copyOrder.addEventListener("click", () => copyOrderToClipboard());
   const toggle = document.getElementById("toggle-second");
   if (toggle) toggle.addEventListener("click", toggleSecondOrder);
   const comment = document.getElementById("order-comment");

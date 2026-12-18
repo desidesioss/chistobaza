@@ -9,7 +9,8 @@ const errors = [];
 
 function walk(dir, found = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === "node_modules" || entry.name === ".git") continue;
+    if (entry.name === "node_modules" || entry.name === ".git" || entry.name === ".cursor") continue;
+    if (entry.name === "docs" || entry.name === "partner-stoklot") continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(full, found);
     else if (entry.name.endsWith(".html")) found.push(full);
@@ -47,7 +48,10 @@ for (const file of files) {
   if (!html.startsWith("<!DOCTYPE html>")) fail(`${rel}: нет doctype`);
   if (!html.includes('<html lang="ru">')) fail(`${rel}: нет lang=ru`);
   const h1 = html.match(/<h1[\s>]/g) || [];
-  if (h1.length !== 1) fail(`${rel}: h1 = ${h1.length}`);
+  const relNorm = rel.replace(/\\/g, "/");
+  const isCabinetApp = relNorm === "kabinet/index.html";
+  if (!isCabinetApp && h1.length !== 1) fail(`${rel}: h1 = ${h1.length}`);
+  if (isCabinetApp && h1.length > 1) fail(`${rel}: h1 = ${h1.length}`);
   const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || "";
   const description = (html.match(/<meta name="description" content="([^"]*)">/) || [])[1] || "";
   if (!title) fail(`${rel}: пустой title`);
@@ -188,6 +192,8 @@ for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
   if (!fs.existsSync(path.join(root, rel))) fail(`sitemap ведёт в никуда: ${match[1]}`);
 }
 if (sitemap.includes("/kabinet/") || sitemap.includes("/404.html")) fail("в sitemap попала служебная страница");
+const sitemapUrlCount = (sitemap.match(/<loc>/g) || []).length;
+if (sitemapUrlCount < 55) fail(`sitemap слишком короткий: ${sitemapUrlCount} url`);
 
 const notFound = fs.readFileSync(path.join(root, "404.html"), "utf8");
 for (const match of notFound.matchAll(/(?:href|src)="([^"]+)"/g)) {

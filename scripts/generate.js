@@ -294,7 +294,7 @@ function productCard(dir, product) {
     ${productThumb(dir, product, productHref)}
   </div>
     <div class="product-stock-body">
-      <h3 class="product-title"><a class="product-title-link" href="${e(productHref)}">${e(product.name)}</a></h3>
+      <h2 class="product-title"><a class="product-title-link" href="${e(productHref)}">${e(product.name)}</a></h2>
       <div class="product-card-pills">${productPillsHtml(product)}</div>
       ${productPriceBlockHtml(product)}
       ${stockBuyForm(dir, product)}
@@ -606,7 +606,8 @@ function palletCard(dir, pallet) {
     ? `<button type="button" class="btn btn-ghost pallet-open-media" data-pallet-media="${e(pallet.id)}">Фото и видео</button>`
     : "";
   const palletHref = pageHref(dir, palletPageDir(pallet));
-  return `<article class="pallet-card" data-pallet-id="${e(pallet.id)}">
+  const searchBlob = [pallet.title, pallet.status, ...pallet.composition].join(" ");
+  return `<article class="pallet-card" data-pallet-id="${e(pallet.id)}" data-pallet-search="${e(searchBlob)}">
     <header class="pallet-card-head">
       <h2 class="pallet-card-title"><a href="${e(palletHref)}">Паллет «${e(pallet.title)}»</a></h2>
       <p class="pallet-card-status">${e(pallet.status)}</p>
@@ -655,7 +656,12 @@ function palletsBody() {
   })}
   <section class="section section--pallets"><div class="shell shell--wide">
     <p class="pallet-page-lead">Лотовые паллеты: фиксированный прайс и состав из прайса. Штучный каталог и микс по 100 шт — в разделе «Каталог» и «Бонусы».</p>
-    <div class="pallet-grid">${cards}</div>
+    <label class="field pallet-grid-search">
+      <span class="visually-hidden">Поиск по паллетам</span>
+      <input class="field-input" type="search" id="pallet-grid-search" placeholder="Поиск по названию и составу" autocomplete="off" enterkeyhint="search">
+    </label>
+    <p class="hint" id="pallet-grid-meta" aria-live="polite"></p>
+    <div class="pallet-grid" id="pallet-grid">${cards}</div>
   </section>
   <dialog class="pallet-dialog" id="pallet-dialog" aria-labelledby="pallet-dialog-title">
     <div class="pallet-dialog-panel">
@@ -966,7 +972,7 @@ function categoryBody(category) {
   }).join("");
   const batch = arrivals.filter((item) => productById(item.productId).category.slug === category.slug);
   const batchBlock = batch.length
-    ? `<div class="fold-block"><h3 class="fold-heading">Ближайшие партии</h3>${arrivalList(dir, batch)}</div>`
+    ? `<div class="fold-block"><h2 class="fold-heading">Ближайшие партии</h2>${arrivalList(dir, batch)}</div>`
     : "";
   const faqItems = [...category.faqs, ...pageFaqOrder];
   const relatedBlock = related ? `<ul class="chip-list chip-list--compact">${related}</ul>` : "";
@@ -1485,7 +1491,7 @@ pages.push(
   {
     dir: "kabinet",
     title: `Личный кабинет оптового покупателя — ${SITE_NAME}`,
-    description: "Кабинет B2B: профиль компании, история заказов, бонусы и заявка из каталога.",
+    description: "Кабинет B2B: профиль компании, история отправленных заявок, бонусы и сбор корзины из каталога. Данные хранятся в браузере до подключения CRM.",
     nav: "cabinet",
     canonicalPath: "/kabinet/",
     robots: "noindex, follow",
@@ -1496,7 +1502,7 @@ pages.push(
   {
     dir: "kabinet/login",
     title: `Вход в личный кабинет опта — ${SITE_NAME}`,
-    description: "Вход для оптовых покупателей. Регистрация компании и заявки в личном кабинете.",
+    description: "Вход для оптовых покупателей: почта и пароль, заявка из корзины и история заказов в личном кабинете на этом устройстве.",
     nav: "cabinet",
     canonicalPath: "/kabinet/login/",
     robots: "noindex, follow",

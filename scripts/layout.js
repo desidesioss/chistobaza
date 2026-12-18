@@ -1,4 +1,5 @@
 import path from "node:path";
+import { MIN_PASSWORD_LENGTH } from "../js/auth-demo.js";
 import { SEGMENTS, VOLUMES } from "../data/options.js";
 import { categories, clients } from "../data/content.js";
 import { DISCOUNT_REASONS, SHOP_CATEGORIES } from "../data/shop.js";
@@ -173,7 +174,7 @@ export function sectionFold(title, body, open = false) {
 export function stepsList(items, textKey = "text") {
   return `<ol class="steps">${items.map((item) => {
     const id = item.anchor ? ` id="${e(item.anchor)}"` : "";
-    return `<li${id}><span>${e(item.id)}</span><div><h3>${e(item.title)}</h3><p>${e(item[textKey])}</p></div></li>`;
+    return `<li${id}><span>${e(item.id)}</span><div><h2 class="steps-item-title">${e(item.title)}</h2><p>${e(item[textKey])}</p></div></li>`;
   }).join("")}</ol>`;
 }
 
@@ -242,9 +243,14 @@ function cabinetNavMarkup() {
 export function cabinetDashboardMarkup(dir) {
   const bonusyHref = pageHref(dir, "bonusy");
   return `<section class="section cabinet-section">
+  <h1 class="visually-hidden">Личный кабинет опта</h1>
   <div class="shell cabinet-shell dashboard-section" id="client-dashboard" hidden>
     ${cabinetNavMarkup()}
     <div class="cabinet-main">
+      <div class="cabinet-demo-banner auth-demo" role="note">
+        <p class="auth-demo-label">Демо-режим</p>
+        <p class="auth-demo-values">Личный кабинет хранит профиль и заказы только в этом браузере, на сервер ничего не отправляется кроме заявки менеджеру. Не используйте важные пароли.</p>
+      </div>
       <header class="cabinet-welcome" id="cabinet-welcome" hidden>
         <div class="cabinet-welcome-text">
           <p class="cabinet-welcome-kicker">Вы вошли как</p>
@@ -282,7 +288,7 @@ export function cabinetDashboardMarkup(dir) {
       </div>
       <div class="cabinet-panel cabinet-card" id="cabinet-panel-orders" data-cabinet-panel="orders" role="tabpanel" aria-labelledby="cabinet-tab-orders" tabindex="0" hidden>
         <h2 class="cabinet-panel-title">Мои заказы</h2>
-        <p class="hint" id="orders-empty" hidden>Заказов пока нет. После отправки заявки они появятся здесь.</p>
+        <p class="hint" id="orders-empty" hidden>Заказов пока нет. После успешной отправки заявки запись появится здесь. Если письмо не ушло, проверьте интернет или подтверждение почты FormSubmit.</p>
         <div id="orders-history" hidden>
           <div class="table-scroll">
             <table class="orders-table" id="orders-table">
@@ -343,7 +349,9 @@ export function cabinetOrderMarkup() {
         <div class="cabinet-order-actions">
           <button class="btn btn-primary" type="button" id="send-order">Отправить заявку</button>
           <button class="btn btn-ghost" type="button" id="save-draft">Сохранить черновик</button>
+          <button class="btn btn-ghost" type="button" id="copy-order">Скопировать заявку</button>
         </div>
+        <p class="hint cabinet-order-storage">Корзина и черновики в этом браузере. «Отправить» уходит менеджеру письмом, партию не бронирует.</p>
         <p class="hint cabinet-order-mode" id="second-order-note" hidden>Режим «второй заказ»: бонус вместо скидки 7%. Только для расчёта в браузере.</p>
         <button class="btn btn-ghost btn-compact" type="button" id="toggle-second" hidden>Режим второго заказа</button>
         <details class="cabinet-drafts-fold">
@@ -360,8 +368,9 @@ const PASSWORD_TOGGLE_BUTTON = `<button class="field-password-toggle" type="butt
   <svg class="field-password-icon field-password-icon--hide" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.9 9.9A3 3 0 0114.1 14M6.7 6.7C4.6 8.1 3 10 3 10s3.5 7 10 7c1.3 0 2.5-.3 3.6-.9M17 6.8C19.2 8.2 21 10 21 10s-1.2 2.4-3 4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 </button>`;
 
-function passwordInputMarkup(name, autocomplete) {
-  return `<span class="field-password"><input class="field-input field-input--password" name="${e(name)}" type="password" autocomplete="${e(autocomplete)}" maxlength="64" aria-required="true">${PASSWORD_TOGGLE_BUTTON}</span>`;
+function passwordInputMarkup(name, autocomplete, { minLength = 0 } = {}) {
+  const minAttr = minLength > 0 ? ` minlength="${minLength}"` : "";
+  return `<span class="field-password"><input class="field-input field-input--password" name="${e(name)}" type="password" autocomplete="${e(autocomplete)}" maxlength="64"${minAttr} aria-required="true">${PASSWORD_TOGGLE_BUTTON}</span>`;
 }
 
 export function registerFormMarkup(dir) {
@@ -374,8 +383,8 @@ export function registerFormMarkup(dir) {
       <label class="field" data-field="person">Контактное лицо<input class="field-input" name="person" autocomplete="name" maxlength="120" aria-required="true"></label>
       <label class="field" data-field="phone">Телефон<input class="field-input" name="phone" inputmode="tel" autocomplete="tel" maxlength="20" aria-required="true"></label>
       <label class="field" data-field="email">Почта (логин)<input class="field-input" name="email" type="email" autocomplete="email" maxlength="120" aria-required="true"></label>
-      <label class="field" data-field="password">Пароль${passwordInputMarkup("password", "new-password")}</label>
-      <label class="field" data-field="passwordConfirm">Повтор пароля${passwordInputMarkup("passwordConfirm", "new-password")}</label>
+      <label class="field" data-field="password">Пароль${passwordInputMarkup("password", "new-password", { minLength: MIN_PASSWORD_LENGTH })}</label>
+      <label class="field" data-field="passwordConfirm">Повтор пароля${passwordInputMarkup("passwordConfirm", "new-password", { minLength: MIN_PASSWORD_LENGTH })}</label>
       <label class="field" data-field="segment">Кто заказывает
         <select class="field-input" name="segment" aria-required="true">
           <option value="">Выберите сегмент</option>
@@ -445,7 +454,7 @@ export function authRegisterSectionMarkup(dir) {
   const intro = authIntroMarkup({
     kicker: "Регистрация B2B",
     title: "Профиль для оптовых заявок",
-    lead: "Укажите компанию и контакты. После входа можно собрать заявку из каталога.",
+    lead: "Укажите компанию и контакты. Аккаунт сохранится в этом браузере на этом устройстве.",
     points: [
       "ИНН и сегмент помогают менеджеру быстрее ответить",
       "Черновик заявки из каталога сохраняется отдельно",
@@ -476,6 +485,7 @@ export function catalogToolbarMarkup() {
   ];
   const sortHtml = sortOptions.map((item) => `<option value="${e(item.id)}">${e(item.label)}</option>`).join("");
   return `<div class="catalog-filters-bar" id="catalog-toolbar">
+    <p class="hint catalog-filter-meta" id="catalog-filter-meta" aria-live="polite" hidden></p>
     <label class="catalog-filter-select">
       <span class="visually-hidden">Категория</span>
       <select class="field-input catalog-filter-input" id="shop-category-select" aria-label="Категория">${filterOptions(SHOP_CATEGORIES)}</select>
@@ -619,6 +629,7 @@ export function cartPageMarkup(dir) {
           </div>
           <nav class="cart-actions" aria-label="Действия с корзиной">
             <a class="btn btn-primary" href="${e(cabinetHref)}" id="cart-checkout">Оформить в кабинете</a>
+            <button class="btn btn-ghost" type="button" id="cart-copy-order">Скопировать состав</button>
             <a class="btn btn-ghost" href="${e(catalogHref)}">В каталог</a>
             <a class="btn btn-ghost" href="${e(howHref)}">Как заказать</a>
           </nav>

@@ -14,6 +14,8 @@ export function normalizeEmail(email) {
   return asText(email).trim().toLowerCase();
 }
 
+export const MIN_PASSWORD_LENGTH = 8;
+
 export async function hashPassword(password, digest = globalThis.crypto?.subtle) {
   if (!digest) throw new Error("Web Crypto недоступен");
   const data = new TextEncoder().encode(password);
@@ -119,7 +121,9 @@ function registrationShape(fields, { requirePassword = false, password = "" } = 
   if (!email || !email.includes("@")) errors.push(["email", "Укажите рабочую почту."]);
   if (!segment) errors.push(["segment", "Выберите сегмент."]);
   if (!volume) errors.push(["volume", "Выберите ожидаемый объём."]);
-  if (requirePassword && password.length < 4) errors.push(["password", "Пароль не короче 4 символов."]);
+  if (requirePassword && password.length < MIN_PASSWORD_LENGTH) {
+    errors.push(["password", `Пароль не короче ${MIN_PASSWORD_LENGTH} символов.`]);
+  }
   return { errors, company, inn, person, phone, email, segment, volume, comment: asText(fields.comment).trim() };
 }
 

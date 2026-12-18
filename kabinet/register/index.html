@@ -61,7 +61,7 @@
         <div class="auth-intro">
     <p class="auth-intro-kicker">Регистрация B2B</p>
     <h2 class="auth-intro-title">Профиль для оптовых заявок</h2>
-    <p class="auth-intro-lead">Укажите компанию и контакты. После входа можно собрать заявку из каталога.</p>
+    <p class="auth-intro-lead">Укажите компанию и контакты. Аккаунт сохранится в этом браузере на этом устройстве.</p>
     <ul class="auth-intro-list"><li>ИНН и сегмент помогают менеджеру быстрее ответить</li><li>Черновик заявки из каталога сохраняется отдельно</li><li>Пароль хранится как хэш в localStorage на этом устройстве</li></ul>
   </div>
         <div class="auth-card auth-card--wide"><form class="register" id="register-form" method="post" novalidate>
@@ -73,11 +73,11 @@
       <label class="field" data-field="person">Контактное лицо<input class="field-input" name="person" autocomplete="name" maxlength="120" aria-required="true"></label>
       <label class="field" data-field="phone">Телефон<input class="field-input" name="phone" inputmode="tel" autocomplete="tel" maxlength="20" aria-required="true"></label>
       <label class="field" data-field="email">Почта (логин)<input class="field-input" name="email" type="email" autocomplete="email" maxlength="120" aria-required="true"></label>
-      <label class="field" data-field="password">Пароль<span class="field-password"><input class="field-input field-input--password" name="password" type="password" autocomplete="new-password" maxlength="64" aria-required="true"><button class="field-password-toggle" type="button" data-password-toggle aria-label="Показать пароль" aria-pressed="false">
+      <label class="field" data-field="password">Пароль<span class="field-password"><input class="field-input field-input--password" name="password" type="password" autocomplete="new-password" maxlength="64" minlength="8" aria-required="true"><button class="field-password-toggle" type="button" data-password-toggle aria-label="Показать пароль" aria-pressed="false">
   <svg class="field-password-icon field-password-icon--show" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>
   <svg class="field-password-icon field-password-icon--hide" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.9 9.9A3 3 0 0114.1 14M6.7 6.7C4.6 8.1 3 10 3 10s3.5 7 10 7c1.3 0 2.5-.3 3.6-.9M17 6.8C19.2 8.2 21 10 21 10s-1.2 2.4-3 4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 </button></span></label>
-      <label class="field" data-field="passwordConfirm">Повтор пароля<span class="field-password"><input class="field-input field-input--password" name="passwordConfirm" type="password" autocomplete="new-password" maxlength="64" aria-required="true"><button class="field-password-toggle" type="button" data-password-toggle aria-label="Показать пароль" aria-pressed="false">
+      <label class="field" data-field="passwordConfirm">Повтор пароля<span class="field-password"><input class="field-input field-input--password" name="passwordConfirm" type="password" autocomplete="new-password" maxlength="64" minlength="8" aria-required="true"><button class="field-password-toggle" type="button" data-password-toggle aria-label="Показать пароль" aria-pressed="false">
   <svg class="field-password-icon field-password-icon--show" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>
   <svg class="field-password-icon field-password-icon--hide" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.9 9.9A3 3 0 0114.1 14M6.7 6.7C4.6 8.1 3 10 3 10s3.5 7 10 7c1.3 0 2.5-.3 3.6-.9M17 6.8C19.2 8.2 21 10 21 10s-1.2 2.4-3 4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 </button></span></label>

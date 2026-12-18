@@ -57,7 +57,12 @@
   </div></header>
   <section class="section section--pallets"><div class="shell shell--wide">
     <p class="pallet-page-lead">Лотовые паллеты: фиксированный прайс и состав из прайса. Штучный каталог и микс по 100 шт — в разделе «Каталог» и «Бонусы».</p>
-    <div class="pallet-grid"><article class="pallet-card" data-pallet-id="standart">
+    <label class="field pallet-grid-search">
+      <span class="visually-hidden">Поиск по паллетам</span>
+      <input class="field-input" type="search" id="pallet-grid-search" placeholder="Поиск по названию и составу" autocomplete="off" enterkeyhint="search">
+    </label>
+    <p class="hint" id="pallet-grid-meta" aria-live="polite"></p>
+    <div class="pallet-grid" id="pallet-grid"><article class="pallet-card" data-pallet-id="standart" data-pallet-search="Стандарт В наличии — 1 шт. 16 коробок 60×40×40 Посылки, которые не забрали в ПВЗ, или утерянные отправления Одежда Небольшая техника Негабаритные посылки Около 500 единиц товара на паллете Допустимый брак 20%">
     <header class="pallet-card-head">
       <h2 class="pallet-card-title"><a href="standart/index.html">Паллет «Стандарт»</a></h2>
       <p class="pallet-card-status">В наличии — 1 шт.</p>
@@ -83,7 +88,7 @@
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
-  </article><article class="pallet-card" data-pallet-id="premium">
+  </article><article class="pallet-card" data-pallet-id="premium" data-pallet-search="Премиум В наличии — 1 шт. 16 коробок Техника Электроника (может присутствовать) Обувь Одежда, в основном сезонная Крупные посылки с маркетплейсов Около 200 единиц товара Допустимый брак 20%">
     <header class="pallet-card-head">
       <h2 class="pallet-card-title"><a href="premium/index.html">Паллет «Премиум»</a></h2>
       <p class="pallet-card-status">В наличии — 1 шт.</p>
@@ -109,7 +114,7 @@
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
-  </article><article class="pallet-card" data-pallet-id="mix">
+  </article><article class="pallet-card" data-pallet-id="mix" data-pallet-search="Микс В наличии — 1 шт. 16 коробок: 8 коробок премиум и 8 коробок стандарт Товары категории стандарт (небольшие посылки с Ozon Global) Товары категории премиум Около 300 единиц на паллете Допустимый брак 20%">
     <header class="pallet-card-head">
       <h2 class="pallet-card-title"><a href="mix/index.html">Паллет «Микс»</a></h2>
       <p class="pallet-card-status">В наличии — 1 шт.</p>
@@ -135,7 +140,7 @@
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
-  </article><article class="pallet-card" data-pallet-id="bytovaya-tehnika">
+  </article><article class="pallet-card" data-pallet-id="bytovaya-tehnika" data-pallet-search="Бытовая техника В наличии — 1 шт. 25 единиц техники в ассортименте Состав может меняться по наличию: аэрогриль, кофеварка, блендеры, миксеры, соковыжималки и т. д. Техника новая, без брака">
     <header class="pallet-card-head">
       <h2 class="pallet-card-title"><a href="bytovaya-tehnika/index.html">Паллет «Бытовая техника»</a></h2>
       <p class="pallet-card-status">В наличии — 1 шт.</p>
@@ -161,7 +166,7 @@
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
-  </article><article class="pallet-card" data-pallet-id="bytovaya-himiya-miks-synergetic">
+  </article><article class="pallet-card" data-pallet-id="bytovaya-himiya-miks-synergetic" data-pallet-search="Бытовая химия МИКС Synergetic В наличии — 1 шт. В палет за 40 000₽ входят: Гели для стирки, кондиционеры, стиральный порошок, таблетки для ПММ, крем-мыло для посуды, мыло-пенка для посуды, отбеливатели">
     <header class="pallet-card-head">
       <h2 class="pallet-card-title"><a href="bytovaya-himiya-miks-synergetic/index.html">Паллет «Бытовая химия МИКС Synergetic»</a></h2>
       <p class="pallet-card-status">В наличии — 1 шт.</p>
@@ -192,7 +197,7 @@
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
-  </article><article class="pallet-card" data-pallet-id="bytovaya-himiya-kanistry">
+  </article><article class="pallet-card" data-pallet-id="bytovaya-himiya-kanistry" data-pallet-search="Бытовая химия Synergetic канистры В наличии — 1 шт. В палет за 35 000₽ входят только канистры по 5 литров Кондиционеры, гели для стирки, мыло, средство для полов">
     <header class="pallet-card-head">
       <h2 class="pallet-card-title"><a href="bytovaya-himiya-kanistry/index.html">Паллет «Бытовая химия Synergetic канистры»</a></h2>
       <p class="pallet-card-status">В наличии — 1 шт.</p>
@@ -223,7 +228,7 @@
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
-  </article><article class="pallet-card" data-pallet-id="instrumenty">
+  </article><article class="pallet-card" data-pallet-id="instrumenty" data-pallet-search="Инструменты В наличии — 1 шт. 30 инструментов в ассортименте Шуруповёрты Сварочный аппарат Рыхлители Фены Наборы инструментов и т. д.">
     <header class="pallet-card-head">
       <h2 class="pallet-card-title"><a href="instrumenty/index.html">Паллет «Инструменты»</a></h2>
       <p class="pallet-card-status">В наличии — 1 шт.</p>
@@ -249,7 +254,7 @@
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
-  </article><article class="pallet-card" data-pallet-id="kgt">
+  </article><article class="pallet-card" data-pallet-id="kgt" data-pallet-search="КГТ В наличии — 1 шт. Крупногабаритный товар, количество зависит от объёма В среднем 20–30 единиц Мебель Техника Любой крупный товар Допустимый брак 20%">
     <header class="pallet-card-head">
       <h2 class="pallet-card-title"><a href="kgt/index.html">Паллет «КГТ»</a></h2>
       <p class="pallet-card-status">В наличии — 1 шт.</p>
@@ -275,7 +280,7 @@
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
-  </article><article class="pallet-card" data-pallet-id="odezhda-obuv">
+  </article><article class="pallet-card" data-pallet-id="odezhda-obuv" data-pallet-search="Одежда / обувь В наличии — 1 шт. 16 коробок 60×40×40 Около 200 единиц: одежда и обувь Куртки, кофты, футболки, джинсы и т. д. Сезонная и вне сезона Различная обувь (могут быть повторы)">
     <header class="pallet-card-head">
       <h2 class="pallet-card-title"><a href="odezhda-obuv/index.html">Паллет «Одежда / обувь»</a></h2>
       <p class="pallet-card-status">В наличии — 1 шт.</p>
@@ -301,7 +306,7 @@
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
-  </article><article class="pallet-card" data-pallet-id="obuv">
+  </article><article class="pallet-card" data-pallet-id="obuv" data-pallet-search="Обувь В наличии — 1 шт. 50 пар разной обуви Обувь новая">
     <header class="pallet-card-head">
       <h2 class="pallet-card-title"><a href="obuv/index.html">Паллет «Обувь»</a></h2>
       <p class="pallet-card-status">В наличии — 1 шт.</p>
@@ -327,7 +332,7 @@
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
-  </article><article class="pallet-card" data-pallet-id="igrushki-dochki-synochki-kgt">
+  </article><article class="pallet-card" data-pallet-id="igrushki-dochki-synochki-kgt" data-pallet-search="Игрушки Дочки-сыночки КГТ В наличии — 1 шт. Около 200 позиций крупных детских игрушек Детские машинки Игрушечные наборы Куклы Крупные развивающие игрушки и т. д.">
     <header class="pallet-card-head">
       <h2 class="pallet-card-title"><a href="igrushki-dochki-synochki-kgt/index.html">Паллет «Игрушки Дочки-сыночки КГТ»</a></h2>
       <p class="pallet-card-status">В наличии — 1 шт.</p>
@@ -353,7 +358,7 @@
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
-  </article><article class="pallet-card" data-pallet-id="boksy-dochki-synochki">
+  </article><article class="pallet-card" data-pallet-id="boksy-dochki-synochki" data-pallet-search="Боксы Дочки-сыночки В наличии — 1 шт. 20 готовых боксов с детскими игрушками «Дочки-сыночки» Градации: 0–3 года; 3–6 лет; 6–10 лет Без брака">
     <header class="pallet-card-head">
       <h2 class="pallet-card-title"><a href="boksy-dochki-synochki/index.html">Паллет «Боксы Дочки-сыночки»</a></h2>
       <p class="pallet-card-status">В наличии — 1 шт.</p>
@@ -379,7 +384,7 @@
         <p class="form-alert pallet-reserve-alert" role="alert" hidden></p>
       </form>
     </div>
-  </article><article class="pallet-card" data-pallet-id="boksy-konstruktor">
+  </article><article class="pallet-card" data-pallet-id="boksy-konstruktor" data-pallet-search="Боксы + конструктор В наличии — 1 шт. 8 готовых боксов с игрушками «Дочки-сыночки» 4 коробки с конструктором 60×40×40 В коробке с конструктором около 80–100 единиц">
     <header class="pallet-card-head">
       <h2 class="pallet-card-title"><a href="boksy-konstruktor/index.html">Паллет «Боксы + конструктор»</a></h2>
       <p class="pallet-card-status">В наличии — 1 шт.</p>

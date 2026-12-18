@@ -47,7 +47,7 @@ test("регистрация и вход", async () => {
     segment: "hotel",
     volume: "small",
     comment: "",
-    password: "secret",
+    password: "secretxx",
   },
     { hashFn: nodeHash },
   );
@@ -56,6 +56,6 @@ test("регистрация и вход", async () => {
   storage.setItem(USERS_KEY, storage.getItem(USERS_KEY));
   const bad = await loginUser(storage, "test@example.com", "wrong", { hashFn: nodeHash });
   assert.equal(bad.ok, false);
-  const ok = await loginUser(storage, "test@example.com", "secret", { hashFn: nodeHash });
+  const ok = await loginUser(storage, "test@example.com", "secretxx", { hashFn: nodeHash });
   assert.equal(ok.ok, true);
 });

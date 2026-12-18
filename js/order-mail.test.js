@@ -68,6 +68,60 @@ test("вторая заявка подписана в теме расчёта", 
   assert.equal(second.fields.Условия, "Без дополнительной пометки");
 });
 
+test("паллеты в письме идут лотами, не штуками", () => {
+  const pallet = buildOrderSubmission({
+    account: {
+      company: "ООО Склад",
+      inn: "7707083893",
+      person: "Анна",
+      phone: "1",
+      email: "a@b.co",
+      segment: "Отель",
+      volume: "1–4 палеты",
+      comment: "",
+      secondOrder: false,
+    },
+    lines: [
+      {
+        name: "Паллет «Стандарт»",
+        pack: "50 000 ₽",
+        pieces: "2",
+        quantityLabel: "2 паллета",
+        arrival: "",
+      },
+    ],
+    comment: "",
+    summary: { headline: "2 лота", title: "Паллеты", detail: "", metrics: "", bonus: "", mix: "" },
+  });
+  assert.match(pallet.fields.Позиции, /2 паллета/);
+  assert.doesNotMatch(pallet.fields.Позиции, /2 шт\./);
+});
+
+test("поля заявки экранируют HTML из пользовательского ввода", () => {
+  const xss = buildOrderSubmission({
+    account: {
+      company: '<img src=x onerror=alert(1)> ООО',
+      inn: "7707083893",
+      person: "Иван",
+      phone: "1",
+      email: "a@b.co",
+      segment: "Отель",
+      volume: "малый",
+      comment: "<script>x</script>",
+      secondOrder: false,
+    },
+    lines: [{ name: "<b>Мыло</b>", pack: "", pieces: "50", arrival: "" }],
+    comment: "<i>склад</i>",
+    summary: { headline: "50 шт", title: "<hr>", detail: "", metrics: "", bonus: "", mix: "" },
+  });
+  assert.doesNotMatch(xss.fields.Компания, /<|onerror/i);
+  assert.match(xss.fields.Компания, /ООО/);
+  assert.equal(xss.fields["Комментарий к заявке"], "склад");
+  assert.doesNotMatch(xss.fields.Позиции, /<|>/);
+  assert.match(xss.fields.Позиции, /Мыло/);
+  assert.doesNotMatch(xss.fields.Итог, /<|>/);
+});
+
 test("ответ сервиса отличает отправку, подтверждение адреса и сбой", () => {
   assert.equal(submissionResult({ success: true }).kind, "sent");
   assert.equal(submissionResult({ success: "true" }).kind, "sent");

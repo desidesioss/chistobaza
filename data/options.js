@@ -17,7 +17,14 @@ export const VOLUMES = [
   { value: "unsure", label: "пока считаю объём" },
 ];
 
+/** Публичный контакт менеджера (страницы «О компании», футер). */
 export const MANAGER_EMAIL = "igor060601@gmail.com";
+
+/**
+ * FormSubmit: подтверждённый ящик или защищённый идентификатор из кабинета FormSubmit.
+ * Подставьте сюда значение вместо личной почты в репозитории при необходимости.
+ */
+export const FORMSUBMIT_INBOX = "igor060601@gmail.com";
 
 export const CATEGORIES = [
   { slug: "sredstva-dlya-stirki", name: "Средства для стирки", short: "Стирка" },

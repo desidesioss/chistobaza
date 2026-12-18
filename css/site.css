@@ -1382,6 +1382,12 @@ button.pallet-media-open:focus-visible .pallet-media-cover {
   min-width: 0;
 }
 
+.catalog-filter-meta {
+  flex: 1 1 100%;
+  margin: 0;
+  text-align: center;
+}
+
 .catalog-filters-bar {
   display: flex;
   flex-wrap: wrap;
@@ -1645,6 +1651,7 @@ button.pallet-media-open:focus-visible .pallet-media-cover {
 .editorial-list em { display: none; }
 .editorial-list h2,
 .editorial-list h3,
+.steps h2.steps-item-title,
 .steps h3,
 .client-columns h3,
 .promo-band h3 {
@@ -3652,6 +3659,10 @@ input[type="checkbox"] { accent-color: var(--accent); width: 1.05rem; height: 1.
   min-height: 2.75rem;
 }
 
+.cabinet-demo-banner {
+  margin-bottom: 1rem;
+}
+
 .auth-demo {
   padding: 0.65rem 0.75rem;
   border-radius: calc(var(--radius) - 2px);
@@ -3848,6 +3859,15 @@ input[type="checkbox"] { accent-color: var(--accent); width: 1.05rem; height: 1.
 .cabinet-section {
   padding-top: 0.95rem;
   padding-bottom: 2rem;
+}
+
+.cabinet-order-storage {
+  margin: 0.35rem 0 0;
+}
+
+.pallet-grid-search {
+  max-width: 28rem;
+  margin: 0 0 0.5rem;
 }
 
 .cabinet-order-layout {

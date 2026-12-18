@@ -49,12 +49,22 @@ export function initCatalogFilters() {
   const sortSelect = document.getElementById("shop-sort-select");
   const instockOnly = document.getElementById("shop-instock-only");
   const empty = document.getElementById("catalog-empty");
+  const meta = document.getElementById("catalog-filter-meta");
 
   let category = "all";
   let reason = "all";
   let sort = "default";
   let inStock = false;
-  let query = search instanceof HTMLInputElement ? search.value : "";
+  let query = search instanceof HTMLInputElement ? normalizeSearch(params.get("q") || search.value) : "";
+  if (search instanceof HTMLInputElement && params.get("q")) search.value = params.get("q");
+
+  function syncSearchUrl() {
+    const url = new URL(window.location.href);
+    const trimmed = search instanceof HTMLInputElement ? search.value.trim() : String(query).trim();
+    if (trimmed) url.searchParams.set("q", trimmed);
+    else url.searchParams.delete("q");
+    window.history.replaceState(null, "", url);
+  }
 
   function sortCards(list) {
     const rows = [...list];
@@ -91,6 +101,20 @@ export function initCatalogFilters() {
       if (show) visible += 1;
     });
     if (empty) empty.hidden = visible > 0;
+    if (meta) {
+      if (visible > 0) {
+        meta.hidden = false;
+        meta.textContent = `Показано ${visible} из ${products.length}`;
+      } else {
+        meta.hidden = !q;
+        meta.textContent = q ? "По запросу ничего не найдено" : "";
+      }
+    }
+    syncSearchUrl();
+  }
+
+  function syncQueryFromInput() {
+    if (search instanceof HTMLInputElement) query = search.value;
   }
 
   if (categorySelect instanceof HTMLSelectElement) {
@@ -109,7 +133,7 @@ export function initCatalogFilters() {
 
   if (search instanceof HTMLInputElement) {
     search.addEventListener("input", () => {
-      query = search.value;
+      syncQueryFromInput();
       apply();
     });
   }
