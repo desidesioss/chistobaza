@@ -56,8 +56,8 @@
     
   </div></header>
   <section class="section section--catalog"><div class="shell shell--wide">
-    <div class="catalog-filters-bar" id="catalog-toolbar">
-    <p class="hint catalog-filter-meta" id="catalog-filter-meta" aria-live="polite" hidden></p>
+    <div class="catalog-toolbar" id="catalog-toolbar">
+    <div class="catalog-filters-bar">
     <label class="catalog-filter-select">
       <span class="visually-hidden">Категория</span>
       <select class="field-input catalog-filter-input" id="shop-category-select" aria-label="Категория"><option value="all">Все</option><option value="chem">Бытовая химия</option><option value="dom">Дом</option><option value="elec">Электроника</option><option value="misc">Разное</option></select>
@@ -73,6 +73,8 @@
     <label class="checkline catalog-filter-instock">
       <input type="checkbox" id="shop-instock-only"> Только в наличии
     </label>
+    </div>
+    <p class="catalog-filter-meta" id="catalog-filter-meta" aria-live="polite" hidden></p>
   </div>
     <p class="hint" id="catalog-empty" hidden>Ничего не найдено</p>
     <div class="product-grid product-grid--stock" data-catalog-grid><article class="product product--stock product--stock-card" id="synergetic-gel-universal-5l"

@@ -37,6 +37,7 @@ import { initCabinetTabs } from "./cabinet-page.js";
 import { prefersReducedMotion } from "./dialog-motion.js";
 import { initMotionUi } from "./motion-ui.js";
 import { initPageTransitions } from "./page-transitions.js";
+import { initSiteSplash } from "./site-splash.js";
 import { initPalletsPage } from "./pallets-page.js";
 import { applyCabinetPreorderIfNeeded, applyPreorderToOrder } from "./preorder.js";
 import { labelOf } from "./site-account.js";
@@ -1295,9 +1296,16 @@ function bumpQtyInput(input, delta, min = MIN_ORDER) {
   input.value = String(next);
 }
 
+function debounce(fn, ms) {
+  let timer = 0;
+  return (...args) => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => fn(...args), ms);
+  };
+}
+
 function bindLinePiecesInput(input, productId, min, onPersist) {
-  input.addEventListener("input", () => {
-    keepPiecesDigits(input);
+  const persistPieces = debounce(() => {
     const cleaned = sanitizePieces(input.value);
     if (!cleaned) return;
     const current = readOrder();
@@ -1315,6 +1323,11 @@ function bindLinePiecesInput(input, productId, min, onPersist) {
       return;
     }
     onPersist(true);
+  }, 200);
+
+  input.addEventListener("input", () => {
+    keepPiecesDigits(input);
+    persistPieces();
   });
   input.addEventListener("blur", () => {
     const cleaned = sanitizePieces(input.value);
@@ -1704,7 +1717,7 @@ function initCabinet() {
   if (toggle) toggle.addEventListener("click", toggleSecondOrder);
   const comment = document.getElementById("order-comment");
   if (comment) {
-    comment.addEventListener("input", () => {
+    const saveComment = debounce(() => {
       const order = readOrder();
       order.comment = comment.value.slice(0, 1000);
       if (!writeOrder(order)) {
@@ -1713,7 +1726,8 @@ function initCabinet() {
       }
       showAlert("order-alert", []);
       clearOrderStatus();
-    });
+    }, 250);
+    comment.addEventListener("input", saveComment);
   }
   form?.addEventListener("submit", onRegister);
   paint();
@@ -1767,38 +1781,41 @@ async function boot() {
 
   closeMobileNav();
   initCalc();
-  initAddToOrder();
+  if (document.querySelector(".add-line")) initAddToOrder();
   initPageTransitions();
+  initSiteSplash();
   initMotionUi();
   initCatalogFilters();
   initProductGallery();
   initPalletsPage();
   initArrivalsPreorder();
-  renderCartPage();
+  if (document.getElementById("cart-lines")) renderCartPage();
   initCabinet();
   const profile = readAccount();
   if (preorderApplied) paint();
-  initCabinetDashboard({
-    storage,
-    email: profile?.email ?? "",
-    readAccount: () => {
-      const current = readAccount();
-      return current ? accountFromProfile(current) : null;
-    },
-    readOrder,
-    readJson,
-    writeJson,
-    writeUserOrders,
-    writeAccount: (account) => {
-      const current = readAccount();
-      if (!current || !storage) return false;
-      return updateUserProfile(storage, current.email, account);
-    },
-    paint,
-    showAlert,
-    writeOrder,
-    renderAddStatus,
-  });
+  if (document.getElementById("client-dashboard")) {
+    initCabinetDashboard({
+      storage,
+      email: profile?.email ?? "",
+      readAccount: () => {
+        const current = readAccount();
+        return current ? accountFromProfile(current) : null;
+      },
+      readOrder,
+      readJson,
+      writeJson,
+      writeUserOrders,
+      writeAccount: (account) => {
+        const current = readAccount();
+        if (!current || !storage) return false;
+        return updateUserProfile(storage, current.email, account);
+      },
+      paint,
+      showAlert,
+      writeOrder,
+      renderAddStatus,
+    });
+  }
   if (kabinetGate && storage && readAccount()) {
     initCabinetTabs({
       onLogout: () => {

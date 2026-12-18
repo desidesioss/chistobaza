@@ -5,6 +5,14 @@ function normalizeSearch(value) {
     .replace(/\s+/g, " ");
 }
 
+function debounce(fn, ms) {
+  let timer = 0;
+  return (...args) => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => fn(...args), ms);
+  };
+}
+
 function catalogPageUrl(fromInput) {
   const url = new URL("katalog/index.html", window.location.href);
   const q = fromInput.value.trim();
@@ -51,6 +59,8 @@ export function initCatalogFilters() {
   const empty = document.getElementById("catalog-empty");
   const meta = document.getElementById("catalog-filter-meta");
 
+  const params = new URLSearchParams(window.location.search);
+
   let category = "all";
   let reason = "all";
   let sort = "default";
@@ -66,32 +76,34 @@ export function initCatalogFilters() {
     window.history.replaceState(null, "", url);
   }
 
+  const syncSearchUrlDebounced = debounce(syncSearchUrl, 280);
+
   function sortCards(list) {
+    if (sort === "default") return list;
     const rows = [...list];
-    const byDefault = () => 0;
     const readers = {
-      default: byDefault,
       "price-asc": (a, b) => Number(a.getAttribute("data-price-new")) - Number(b.getAttribute("data-price-new")),
       "price-desc": (a, b) => Number(b.getAttribute("data-price-new")) - Number(a.getAttribute("data-price-new")),
-      "discount-desc": (a, b) => Number(b.getAttribute("data-discount-percent")) - Number(a.getAttribute("data-discount-percent")),
+      "discount-desc": (a, b) =>
+        Number(b.getAttribute("data-discount-percent")) - Number(a.getAttribute("data-discount-percent")),
       "stock-desc": (a, b) => Number(b.getAttribute("data-stock")) - Number(a.getAttribute("data-stock")),
     };
-    const cmp = readers[sort] || byDefault;
-    if (sort === "default") return rows;
+    const cmp = readers[sort];
+    if (!cmp) return rows;
     rows.sort(cmp);
     rows.forEach((card) => grid.append(card));
     return rows;
   }
 
-  function apply() {
+  function apply({ syncUrl = true } = {}) {
     const q = normalizeSearch(query);
     let visible = 0;
-    sortCards(products);
-    products.forEach((card) => {
+    const sorted = sortCards(products);
+    sorted.forEach((card) => {
       const cardCategory = card.getAttribute("data-shop-category") || "";
       const cardReason = card.getAttribute("data-discount-reason") || "";
       const stock = Number(card.getAttribute("data-stock")) || 0;
-      const hay = normalizeSearch(card.getAttribute("data-search") || card.textContent);
+      const hay = normalizeSearch(card.getAttribute("data-search") || "");
       const matchCategory = category === "all" || cardCategory === category;
       const matchReason = reason === "all" || cardReason === reason;
       const matchSearch = !q || hay.includes(q);
@@ -104,18 +116,23 @@ export function initCatalogFilters() {
     if (meta) {
       if (visible > 0) {
         meta.hidden = false;
-        meta.textContent = `Показано ${visible} из ${products.length}`;
+        meta.textContent =
+          visible === products.length
+            ? `${visible} позиций`
+            : `${visible} из ${products.length} позиций`;
       } else {
         meta.hidden = !q;
         meta.textContent = q ? "По запросу ничего не найдено" : "";
       }
     }
-    syncSearchUrl();
+    if (syncUrl) syncSearchUrlDebounced();
   }
 
   function syncQueryFromInput() {
     if (search instanceof HTMLInputElement) query = search.value;
   }
+
+  const applySearchDebounced = debounce(() => apply(), 160);
 
   if (categorySelect instanceof HTMLSelectElement) {
     categorySelect.addEventListener("change", () => {
@@ -134,7 +151,7 @@ export function initCatalogFilters() {
   if (search instanceof HTMLInputElement) {
     search.addEventListener("input", () => {
       syncQueryFromInput();
-      apply();
+      applySearchDebounced();
     });
   }
 
@@ -152,5 +169,5 @@ export function initCatalogFilters() {
     });
   }
 
-  apply();
+  apply({ syncUrl: false });
 }

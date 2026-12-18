@@ -484,8 +484,8 @@ export function catalogToolbarMarkup() {
     { id: "stock-desc", label: "Остаток: сначала больше" },
   ];
   const sortHtml = sortOptions.map((item) => `<option value="${e(item.id)}">${e(item.label)}</option>`).join("");
-  return `<div class="catalog-filters-bar" id="catalog-toolbar">
-    <p class="hint catalog-filter-meta" id="catalog-filter-meta" aria-live="polite" hidden></p>
+  return `<div class="catalog-toolbar" id="catalog-toolbar">
+    <div class="catalog-filters-bar">
     <label class="catalog-filter-select">
       <span class="visually-hidden">Категория</span>
       <select class="field-input catalog-filter-input" id="shop-category-select" aria-label="Категория">${filterOptions(SHOP_CATEGORIES)}</select>
@@ -501,6 +501,8 @@ export function catalogToolbarMarkup() {
     <label class="checkline catalog-filter-instock">
       <input type="checkbox" id="shop-instock-only"> Только в наличии
     </label>
+    </div>
+    <p class="catalog-filter-meta" id="catalog-filter-meta" aria-live="polite" hidden></p>
   </div>`;
 }
 

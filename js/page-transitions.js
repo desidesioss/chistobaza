@@ -2,7 +2,15 @@ import { prefersReducedMotion } from "./dialog-motion.js";
 
 const NAV_FLAG = "stoknik:internal-nav";
 const REVEAL_MS = 240;
+const MAX_PREFETCH = 10;
 const prefetched = new Set();
+
+function prefetchAllowed() {
+  const conn = navigator.connection;
+  if (conn?.saveData) return false;
+  if (conn?.effectiveType && /2g|slow-2g/.test(conn.effectiveType)) return false;
+  return true;
+}
 
 function supportsCrossDocumentViewTransitions() {
   return typeof PageRevealEvent !== "undefined";
@@ -70,9 +78,11 @@ function isHeavyListingUrl(url) {
 }
 
 function prefetchDocument(url) {
+  if (!prefetchAllowed()) return;
   if (isHeavyListingUrl(url)) return;
   const key = url.href;
   if (prefetched.has(key)) return;
+  if (prefetched.size >= MAX_PREFETCH) return;
   prefetched.add(key);
   const el = document.createElement("link");
   el.rel = "prefetch";
@@ -105,9 +115,12 @@ function runSoftReveal() {
 
 function prefetchNavOnIdle() {
   const run = () => {
-    document.querySelectorAll(".header-nav a[href], .site-footer a[href]").forEach((anchor) => {
+    if (!prefetchAllowed()) return;
+    const anchors = document.querySelectorAll(".header-nav a[href]");
+    for (const anchor of anchors) {
+      if (prefetched.size >= MAX_PREFETCH) break;
       prefetchFromLink(anchor);
-    });
+    }
   };
   if ("requestIdleCallback" in window) {
     requestIdleCallback(run, { timeout: 2500 });

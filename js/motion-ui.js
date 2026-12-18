@@ -41,12 +41,13 @@ function initFaqAccordion() {
 
 const CARD_IN_GRID = ":scope > .product--stock, :scope > .pallet-card";
 const CARD_GRID = ".product-grid--stock, .pallet-grid";
-const STAGGER_MS = 32;
-const FAILSAFE_MS = 2200;
+const STAGGER_MS = 24;
+const STAGGER_CAP = 10;
+const FAILSAFE_MS = 900;
 
 function prepareCard(card, index) {
   card.classList.add("motion-card--pending");
-  card.style.setProperty("--motion-stagger", `${Math.min(index, 20) * STAGGER_MS}ms`);
+  card.style.setProperty("--motion-stagger", `${Math.min(index, STAGGER_CAP) * STAGGER_MS}ms`);
 }
 
 function revealCard(card) {
