@@ -119,18 +119,18 @@
             <div class="cabinet-calc-fold__body">
               <form class="calc calc-panel" id="calc" method="post">
     <div class="calc-field">
-      <label class="calc-label" for="pieces">Штук в заказе</label>
+      <label class="calc-label" for="pieces">Паллет в заказе</label>
       <div class="calc-input">
-        <button class="calc-step" type="button" data-step="-50" aria-label="Минус 50">−50</button>
-        <input id="pieces" inputmode="numeric" value="350" autocomplete="off" aria-describedby="calc-result">
-        <button class="calc-step" type="button" data-step="50" aria-label="Плюс 50">+50</button>
+        <button class="calc-step" type="button" data-step="-1" aria-label="Минус одна палета">−1</button>
+        <input id="pieces" inputmode="numeric" value="7" autocomplete="off" aria-describedby="calc-result">
+        <button class="calc-step" type="button" data-step="1" aria-label="Плюс одна палета">+1</button>
       </div>
     </div>
     <div class="calc-chips" role="group" aria-label="Быстрый выбор">
-      <button type="button" data-chip="50">50</button>
-      <button type="button" data-chip="100">100</button>
-      <button type="button" data-chip="500">500</button>
-      <button type="button" data-chip="12700">фура</button>
+      <button type="button" data-chip="5">5</button>
+      <button type="button" data-chip="10">10</button>
+      <button type="button" data-chip="20">20</button>
+      <button type="button" data-chip="30">30</button>
     </div>
     <div class="calc-options">
       <label class="checkline"><input type="checkbox" id="mix"> Микс-палета</label>
@@ -161,7 +161,7 @@
         <h3 class="cabinet-subhead">Скидка и тариф</h3>
         <div class="form-grid dashboard-profile">
           <label class="field">Инд. скидка, %<input class="field-input" id="profile-discount" inputmode="decimal" maxlength="6" autocomplete="off"></label>
-          <label class="field">Кэшбэк от 3001 шт, %<input class="field-input" id="profile-custom-bonus" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="по договору"></label>
+          <label class="field">Кэшбэк по договору, %<input class="field-input" id="profile-custom-bonus" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="если отличается"></label>
         </div>
         <button class="btn btn-ghost" type="button" id="save-profile-bonuses">Сохранить скидку и тариф</button>
       </div>

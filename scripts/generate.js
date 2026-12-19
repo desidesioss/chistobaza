@@ -1114,16 +1114,17 @@ function arrivalsBody() {
 }
 
 function bonusCalcAsideMarkup() {
-  return `<aside class="bonus-calc-aside" aria-label="Ориентиры по объёму">
-    <p class="bonus-calc-aside-title">Ориентиры</p>
+  return `<aside class="bonus-calc-aside" aria-label="Ступени бонуса">
+    <p class="bonus-calc-aside-title">Бонус со 2-го заказа</p>
     <ul class="bonus-calc-ref">
-      <li><span class="bonus-calc-ref-label">Отгрузка штучного стока</span><span class="bonus-calc-ref-value">от ${e(formatNumber(MIN_ORDER))} шт</span></li>
-      <li><span class="bonus-calc-ref-label">Мелкий опт в прайсе</span><span class="bonus-calc-ref-value">от 50 шт</span></li>
-      <li><span class="bonus-calc-ref-label">Палета</span><span class="bonus-calc-ref-value">${e(formatNumber(PALLET))} шт</span></li>
-      <li><span class="bonus-calc-ref-label">Фура</span><span class="bonus-calc-ref-value">${e(formatNumber(TRUCK_PALLETS))} палет</span></li>
-      <li><span class="bonus-calc-ref-label">Штук в фуре</span><span class="bonus-calc-ref-value">${e(formatNumber(truckPieces))}</span></li>
+      <li><span class="bonus-calc-ref-label">5–9 паллет</span><span class="bonus-calc-ref-value">3%</span></li>
+      <li><span class="bonus-calc-ref-label">10–19 паллет</span><span class="bonus-calc-ref-value">5%</span></li>
+      <li><span class="bonus-calc-ref-label">20–29 паллет</span><span class="bonus-calc-ref-value">7%</span></li>
+      <li><span class="bonus-calc-ref-label">от 30 паллет (фура)</span><span class="bonus-calc-ref-value">10%</span></li>
+      <li><span class="bonus-calc-ref-label">1 палета каталога</span><span class="bonus-calc-ref-value">${e(formatNumber(PALLET))} шт</span></li>
+      <li><span class="bonus-calc-ref-label">Полная фура на складе</span><span class="bonus-calc-ref-value">${e(formatNumber(TRUCK_PALLETS))} пал.</span></li>
     </ul>
-    <p class="hint bonus-calc-aside-note">Считаем палеты, хвост и уровень цены по введённому количеству.</p>
+    <p class="hint bonus-calc-aside-note">Калькулятор считает по числу палет. Первый заказ: −7%, бонус на нём не начисляется.</p>
   </aside>`;
 }
 
@@ -1514,7 +1515,7 @@ pages.push(
   {
     dir: "bonusy",
     title: `Мелкий опт и опт: бонусы и палеты — ${SITE_NAME}`,
-    description: "Мелкий опт от 50 штук, палета 100, опт от 500, фура 127 палет. Скидка 7% только на первый заказ, дальше бонус 1–3% без второй скидки сверху.",
+    description: "Бонусы по паллетам: 5–9 паллет 3%, 10–19 — 5%, 20–29 — 7%, от 30 паллет (фура) — 10%. Первый заказ −7%, без бонуса на нём.",
     nav: "bonus",
     canonicalPath: "/bonusy/",
     priority: "0.9",

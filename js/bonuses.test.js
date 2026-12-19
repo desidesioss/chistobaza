@@ -24,29 +24,22 @@ test("первый выполненный: 60 шт — 10%", () => {
   assert.equal(r.hint, "");
 });
 
-test("второй заказ: 150 шт — 3%", () => {
-  const r = resolveCashbackPercent({ pieces: 150, completedOrderCount: 1, customVolumeBonusPercent: null });
+test("второй заказ: 500 шт (5 паллет) — 3%", () => {
+  const r = resolveCashbackPercent({ pieces: 500, completedOrderCount: 1, customVolumeBonusPercent: null });
   assert.equal(r.percent, 3);
 });
 
-test("объём 3001+ без custom — без процента", () => {
-  const tier = volumeTierPercent(3100, null);
-  assert.equal(tier.kind, "custom-missing");
-  const r = resolveCashbackPercent({ pieces: 3100, completedOrderCount: 2, customVolumeBonusPercent: "" });
-  assert.equal(r.percent, null);
-  assert.match(r.hint, /менеджера/);
-});
-
-test("объём 3001+ с custom %", () => {
-  const r = resolveCashbackPercent({ pieces: 4000, completedOrderCount: 2, customVolumeBonusPercent: 12 });
-  assert.equal(r.percent, 12);
+test("второй заказ: меньше 5 паллет — 0% и подсказка", () => {
+  const r = resolveCashbackPercent({ pieces: 150, completedOrderCount: 1, customVolumeBonusPercent: null });
+  assert.equal(r.percent, 0);
+  assert.match(r.hint, /5 паллет/);
 });
 
 test("инд. скидка уменьшает оплату, кэшбэк от суммы после скидки", () => {
   const pay = orderPayment({
     grossSumRub: 100000,
     individualDiscountPercent: 10,
-    pieces: 150,
+    pieces: 500,
     completedOrderCount: 1,
     customVolumeBonusPercent: null,
   });
@@ -55,12 +48,12 @@ test("инд. скидка уменьшает оплату, кэшбэк от с
   assert.equal(pay.cashbackRub, 2700);
 });
 
-test("ступени объёма", () => {
-  assert.equal(volumeTierPercent(100, null).percent, 2);
-  assert.equal(volumeTierPercent(101, null).percent, 3);
-  assert.equal(volumeTierPercent(301, null).percent, 5);
-  assert.equal(volumeTierPercent(501, null).percent, 7);
-  assert.equal(volumeTierPercent(1001, null).percent, 10);
+test("ступени объёма по паллетам", () => {
+  assert.equal(volumeTierPercent(400, null).kind, "below-min");
+  assert.equal(volumeTierPercent(500, null).percent, 3);
+  assert.equal(volumeTierPercent(1000, null).percent, 5);
+  assert.equal(volumeTierPercent(2000, null).percent, 7);
+  assert.equal(volumeTierPercent(3000, null).percent, 10);
 });
 
 test("баланс из выполненных заказов", () => {

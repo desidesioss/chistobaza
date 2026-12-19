@@ -50,6 +50,7 @@ import {
   MIN_ORDER,
   normalizeInn,
   orderLinesError,
+  PALLET,
   quote,
 } from "./pricing.js";
 
@@ -237,9 +238,14 @@ function closeMobileNav() {
   });
 }
 
+function calcOrderPieces() {
+  const palletsEntered = Math.max(0, Math.floor(Number(sanitizePieces(pieces.value)) || 0));
+  return palletsEntered * PALLET;
+}
+
 function renderCalc() {
   if (!pieces || !calcForm) return;
-  const described = describeQuote(pieces.value, {
+  const described = describeQuote(calcOrderPieces(), {
     mix: Boolean(mix && mix.checked),
     firstOrder: secondOrder ? !secondOrder.checked : true,
     registered: Boolean(readAccount()),
@@ -271,7 +277,7 @@ function renderCalc() {
   if (trucks) trucks.textContent = formatNumber(described.fullTrucks);
   if (left) left.textContent = formatNumber(described.leftover);
   calcForm.querySelectorAll("[data-chip]").forEach((button) => {
-    if (button.getAttribute("data-chip") === String(described.n)) button.setAttribute("data-active", "true");
+    if (button.getAttribute("data-chip") === String(described.pallets)) button.setAttribute("data-active", "true");
     else button.removeAttribute("data-active");
   });
   if (mixLine) {
@@ -290,7 +296,8 @@ function initCalc() {
     if (stepButton && calcForm.contains(stepButton)) {
       const step = Number(stepButton.getAttribute("data-step"));
       if (!Number.isFinite(step)) return;
-      const next = Math.max(0, Math.min(999999, quote(pieces.value).n + step));
+      const current = Math.max(0, Math.floor(Number(sanitizePieces(pieces.value)) || 0));
+      const next = Math.max(0, Math.min(9999, current + step));
       pieces.value = String(next);
       renderCalc();
       return;

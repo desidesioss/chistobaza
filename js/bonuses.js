@@ -1,3 +1,5 @@
+import { PALLET, bonusPercentForPallets } from "./pricing.js";
+
 export const FIRST_ORDER_CASHBACK_MIN_PIECES = 50;
 export const FIRST_ORDER_CASHBACK_PERCENT = 10;
 
@@ -18,18 +20,12 @@ function parseOptionalPercent(value) {
   return clampPercent(n);
 }
 
-export function volumeTierPercent(pieces, customVolumeBonusPercent) {
+export function volumeTierPercent(pieces, _customVolumeBonusPercent) {
   const n = Math.max(0, Math.floor(Number(pieces) || 0));
-  if (n >= 3001) {
-    const custom = parseOptionalPercent(customVolumeBonusPercent);
-    if (custom == null) return { kind: "custom-missing", percent: null };
-    return { kind: "ok", percent: custom };
-  }
-  if (n <= 100) return { kind: "ok", percent: 2 };
-  if (n <= 300) return { kind: "ok", percent: 3 };
-  if (n <= 500) return { kind: "ok", percent: 5 };
-  if (n <= 1000) return { kind: "ok", percent: 7 };
-  return { kind: "ok", percent: 10 };
+  const pallets = Math.floor(n / PALLET);
+  const percent = bonusPercentForPallets(pallets);
+  if (percent === 0) return { kind: "below-min", percent: 0 };
+  return { kind: "ok", percent };
 }
 
 export function firstOrderCashbackHint(pieces) {
@@ -55,8 +51,8 @@ export function resolveCashbackPercent({ pieces, completedOrderCount, customVolu
 
   const tier = volumeTierPercent(n, customVolumeBonusPercent);
   switch (tier.kind) {
-    case "custom-missing":
-      return { percent: null, hint: "Уточните у менеджера индивидуальный процент для объёма от 3001 шт." };
+    case "below-min":
+      return { percent: 0, hint: "Кэшбэк по ступеням начинается от 5 паллет в заказе." };
     case "ok":
       return { percent: tier.percent, hint: "" };
     default:
